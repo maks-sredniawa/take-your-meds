@@ -1195,15 +1195,24 @@ def type_text(value: str) -> None:
     settle(1.2)
 
 
+FIRST_RUN_ACTION = "Continue"
+
+
 def wipe() -> None:
-    """Back to a first run: no preferences, no database, so the setup wizard shows.
+    """An empty install past its first run, on Today."""
+    clear_data()
+    tap(FIRST_RUN_ACTION)
+
+
+def clear_data() -> None:
+    """Back to a first run: no preferences, no database, so the first-run screen shows.
 
     Destructive, and deliberately only reachable from the `empty` suite — the `full` suite runs
     against seeded sample data and a wipe in the middle of it would quietly capture empty screens
     under populated names.
     """
     # **The shipped install is not ours to clear.** Raising here rather than checking at every call
-    # site is deliberate: `wipe` has several routes into it — the `empty` suite's own first step,
+    # site is deliberate: this has several routes into it — the `empty` suite's own first step,
     # [reset_to_seeded], [ensure_seed] — and a guard on two of them is a guard on none.
     if not WIPEABLE:
         raise StepFailed(
@@ -1226,7 +1235,7 @@ def wipe() -> None:
 
 
 def reset_to_seeded() -> None:
-    """Wipe, skip the wizard, and seed the debug sample data — a known state, not just a clean one.
+    """Wipe, pass the first run, and seed the debug sample data — a known state, not just a clean one.
 
     The inverse of [wipe]: the `empty` suite ends with the install wiped, so without this a matrix
     run leaves the phone with no sample data and no media directories at all.
@@ -1378,8 +1387,8 @@ def invalidate_seed() -> None:
 def ensure_seed(variant: str) -> None:
     """Put the phone on the seed this scene asked for, reseeding only when it is not already there.
 
-    Reseeding costs a wipe, a wizard and the sample data — the better part of a minute — so scenes
-    are sorted by the seed they want and this is a no-op for every scene but the first of each
+    Reseeding costs a wipe, the first run and the sample data — the better part of a minute — so
+    scenes are sorted by the seed they want and this is a no-op for every scene but the first of each
     group. Variant scenes therefore cost one reseed each per cell rather than one per scene.
     """
     if _SEEDED == variant:
@@ -1445,6 +1454,7 @@ STEP_RUNNERS = {
     "type": type_text,
     "wait": lambda arg: settle(float(arg)),
     "wipe": lambda arg: wipe(),
+    "clear_data": lambda arg: clear_data(),
     "fake_schema_mismatch": lambda arg: fake_schema_mismatch(),
     "deny": deny,
     "expect": lambda arg: expect(arg),
@@ -1465,7 +1475,7 @@ class Scene:
     steps: list[tuple[str, str]] = field(default_factory=list)
     note: str = ""
     # "full" runs against seeded sample data; "empty" runs against a wiped install, which is the
-    # only way to see the first-run wizard and the only honest way to see an empty list.
+    # only way to see the first-run screen and the only honest way to see an empty list.
     suite: str = "full"
     # For an app whose sample data stages a **one-shot prompt** — a dialog waiting on top of every
     # launch until someone answers it, where answering is permanent. A scene that photographs the
@@ -1524,6 +1534,13 @@ SCENES = [
     ),
 
     # --- a wiped install: the empty states, which no seeded run can show ------------------------
+    Scene("first-run", "ask", [("clear_data", ""), ("expect", "A reminder for your medicines")], suite="empty"),
+    Scene(
+        "first-run-bottom",
+        "ask",
+        [("clear_data", ""), ("swipe_end", ""), ("expect", FIRST_RUN_ACTION)],
+        suite="empty",
+    ),
     Scene("today-empty", "tab", [("wipe", "")], suite="empty"),
     Scene("medicines-empty", "tab", [("wipe", ""), ("tap", "Medicines")], suite="empty"),
     # The first Schedule's save on a wiped install, which is the only state that asks: notifications
@@ -1619,7 +1636,8 @@ DEBUG_RES_DIR = Path(__file__).resolve().parent.parent / "app" / "src" / "debug"
 PROMPT_DISMISS: "str | None" = None
 
 # The walk from a wiped install to the seeded fixture: into Settings and through the debug-only
-# sample-data block at the end of it. Extend this as your app grows a first-run wizard in front of it.
+# sample-data block at the end of it. The first run in front of it is passed in [wipe], which the
+# `empty` scenes share.
 SEED_WALK = ("Settings", "Seed sample data")
 
 
@@ -1684,7 +1702,7 @@ def load_strings(locale: str | None) -> dict[str, str]:
 
 def scene_needles() -> set[str]:
     """Every string this driver will look for on screen, across all suites."""
-    needles = {TAB_BAR, HOME_TAB, *SEED_WALK}
+    needles = {TAB_BAR, HOME_TAB, FIRST_RUN_ACTION, *SEED_WALK}
     if PROMPT_DISMISS is not None:
         needles.add(PROMPT_DISMISS)
     for scene in SCENES:
@@ -1856,9 +1874,9 @@ def reach_scene(scene: Scene) -> str | None:
             #
             # **`full` only, and that is a rule about which suites can be lost rather than a
             # shortcut.** Every `empty` scene opens with its own `wipe`, which clears saved state
-            # outright and lands on the wizard — where there is no tab bar and this would fail every
-            # scene in the suite. `mismatch` replaces the whole screen with a chrome-free one before
-            # anything is captured. Both isolate themselves; only `full` inherits.
+            # outright, and `first-run` stops where there is no tab bar and this would fail.
+            # `mismatch` replaces the whole screen with a chrome-free one before anything is
+            # captured. Both isolate themselves; only `full` inherits.
             if scene.suite == "full":
                 return_to_home()
         # `keeps_seeded_prompt` scenes get neither step, deliberately. **Back can be a destructive
@@ -1934,7 +1952,7 @@ def main() -> int:
         default="full",
         choices=["full", "empty", "mismatch"],
         help=(
-            "'full' needs the debug sample data seeded; 'empty' WIPES the app to reach the wizard; "
+            "'full' needs the debug sample data seeded; 'empty' WIPES the app to reach the first run; "
             "'mismatch' corrupts the database's version field and puts it back afterwards"
         ),
     )
@@ -2179,7 +2197,7 @@ def run_matrix(
         # stale screen however they are ordered. But the seed
         # starts with a `pm clear`, and a wipe costs the rotation (see [wipe]), so seeding after
         # `apply_config` silently unpins every landscape cell. `full` only: `empty` wipes on purpose
-        # to reach the wizard, and `mismatch` manages its own database surgery.
+        # to reach the first run, and `mismatch` manages its own database surgery.
         if suite == "full":
             # Invalidated rather than compared: a cell must reseed even when the last one left the
             # right variant on the phone, because answering a seeded prompt is permanent and only a

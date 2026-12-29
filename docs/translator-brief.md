@@ -86,6 +86,8 @@ most languages.
 | Reminder | `today_blocked_*`, `today_late_*`, `ask_*`, `channel_reminders_name` | pl: *przypomnienie*, the notification for one Dose. *Alarm* only where Android's own setting is meant (*dokładne alarmy*) | *Przypomnienia mogą się spóźniać* |
 | Time (of a Dose) | `schedule_*` | pl: *godzina*, the clock time, never *czas* (a duration) | *Dodaj godzinę* |
 | Medicines (the tab) | `tab_medicines`, quoted in `today_empty` | one word everywhere: the empty line names the tab, so it uses the tab's exact word | *w zakładce Leki* |
+| Today (the tab) | `tab_today`, quoted in `first_run_what_body` | the first run names the tab, so it uses the tab's exact word | *w zakładce Dziś* |
+| Continue | `first_run_action`, `ask_notifications_action` | one word everywhere | *Dalej* |
 
 Words that genuinely *are* one word everywhere — *Settings*, *Close*, *Edit*, *Delete* — belong in
 the same table with a note saying so, otherwise someone will vary them for variety.

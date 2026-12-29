@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -24,6 +26,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.takeyourmeds.ui.asks.AsksScreen
+import app.takeyourmeds.ui.firstrun.FirstRunScreen
+import app.takeyourmeds.ui.firstrun.FirstRunViewModel
+import app.takeyourmeds.ui.firstrun.Start
 import app.takeyourmeds.ui.medicines.MedicineDetailScreen
 import app.takeyourmeds.ui.medicines.MedicineEditorScreen
 import app.takeyourmeds.ui.medicines.MedicinesScreen
@@ -58,6 +63,24 @@ internal fun appEntryDecorators(): List<NavEntryDecorator<NavKey>> =
     )
 
 /**
+ * The first run, or the app behind it. A gate in front of the back stack rather than a key on it, so
+ * neither a Reminder's tap nor a restored stack can step past it.
+ */
+@Composable
+fun MainNavigation(
+    openTodayRequests: Flow<Unit>,
+    modifier: Modifier = Modifier,
+    firstRun: FirstRunViewModel = viewModel(factory = FirstRunViewModel.Factory),
+) {
+    val state by firstRun.state.collectAsStateWithLifecycle()
+    when (state.start) {
+        Start.Unread -> Unit
+        Start.FirstRun -> FirstRunScreen(onContinue = firstRun::finish, modifier = modifier)
+        Start.App -> AppShell(openTodayRequests, modifier)
+    }
+}
+
+/**
  * The app shell: a bottom bar over a [NavDisplay].
  *
  * The back stack is rooted at [Today], so Back from any top-level destination returns there and
@@ -66,7 +89,7 @@ internal fun appEntryDecorators(): List<NavEntryDecorator<NavKey>> =
  * Today → Settings → Today → Settings and need four Backs to leave.
  */
 @Composable
-fun MainNavigation(
+private fun AppShell(
     openTodayRequests: Flow<Unit>,
     modifier: Modifier = Modifier,
 ) {

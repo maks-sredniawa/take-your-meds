@@ -18,6 +18,15 @@
     <string name="action_delete">Usuń</string>
     <string name="action_cancel">Anuluj</string>
 
+    <string name="first_run_title">Przypomnienia o twoich lekach</string>
+    <string name="first_run_what_title">Co robi aplikacja</string>
+    <string name="first_run_what_body">Wpisz swoje leki i godziny ich przyjmowania. Take your meds pokazuje przypomnienie o każdej z tych godzin, a w zakładce Dziś widać każdą dawkę i to, czy oznaczono ją jako przyjętą.</string>
+    <string name="first_run_data_title">Gdzie są twoje dane</string>
+    <string name="first_run_data_body">Aplikacja niczego nigdzie nie wysyła: nie wymaga konta i nie ma dostępu do internetu. To, co wpiszesz, jest przechowywane na tym telefonie oraz w kopii zapasowej Androida, jeśli jest włączona.</string>
+    <string name="first_run_medical_title">To nie jest porada medyczna</string>
+    <string name="first_run_medical_body">Take your meds to przypomnienie. Nie jest poradą medyczną ani wyrobem medycznym. O swoje leki zapytaj lekarza lub farmaceutę.</string>
+    <string name="first_run_action">Dalej</string>
+
     <string name="medicine_add">Dodaj lek</string>
     <string name="medicine_detail_title">Lek</string>
     <string name="medicine_name_label">Nazwa</string>
