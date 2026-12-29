@@ -166,3 +166,17 @@ Without permission to set exact alarms, Android can deliver a reminder an hour l
 ```
 Bez zgody na dokładne alarmy Android może dostarczyć przypomnienie z godzinnym lub większym opóźnieniem. Mówią o tym teraz baner na karcie Dziś i ekran, który prosi o tę zgodę, zamiast o kilku minutach.
 ```
+
+### 0.5.0
+
+**English** — 242/500:
+
+```
+Skip: a dose you decide not to take can now be marked as skipped, with the Skip button on its reminder or on Today. It stays on Today as skipped. Undo on Today works for both taken and skipped, and brings back the dose's snooze if it had one.
+```
+
+**Polish** — 292/500:
+
+```
+Pomijanie: dawkę, której postanawiasz nie przyjąć, można teraz oznaczyć jako pominiętą przyciskiem Pomiń na przypomnieniu lub na karcie Dziś. Zostaje na karcie Dziś jako pominięta. Cofnij na karcie Dziś działa dla dawki przyjętej i pominiętej, a jeśli dawka miała drzemkę, przywraca także ją.
+```
