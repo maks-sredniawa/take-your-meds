@@ -18,8 +18,10 @@
         The three items below are the app's edge-to-edge window, standing in for
         `enableEdgeToEdge()`: every path in androidx.activity 1.13.0's version of that call reaches
         `Window.setStatusBarColor` and `setNavigationBarColor`, deprecated in Android 15 and flagged
-        by Play. A theme *attribute* is not the deprecated *method*. The bars are transparent because
-        the platform owns their contrast, and from API 35 it ignores both colours.
+        by Play. A theme *attribute* is not the deprecated *method*. Both bars can be
+        transparent: the platform enforces the navigation bar's contrast, and the Scaffold in
+        Navigation.kt keeps content below the status bar. From API 35 the platform ignores both
+        colours.
 
         `windowDrawsSystemBarBackgrounds` is what makes the other two mean anything: without it the
         platform owns the bar backgrounds and the colours are ignored. The bar *icons* are not set
