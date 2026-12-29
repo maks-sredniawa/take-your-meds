@@ -45,6 +45,9 @@
         <item quantity="one">%d medicine</item>
         <item quantity="other">%d medicines</item>
     </plurals>
+    <string name="medicine_delete_confirm_title">Delete this medicine?</string>
+    <string name="medicine_delete_confirm_body">This deletes the medicine, its times and its missed doses, and its reminders stop. Doses marked as taken or skipped stay saved on this phone. This cannot be undone.</string>
+    <string name="medicine_delete_confirm_hint">To stop the reminders and keep the medicine, remove its times instead.</string>
     <!-- A Medicine's Times, in the editor. %1$s is a Time, formatted for the phone. -->
     <string name="schedule_times_label">Times</string>
     <string name="schedule_add_time">Add a time</string>
