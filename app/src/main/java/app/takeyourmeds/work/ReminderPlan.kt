@@ -19,6 +19,12 @@ sealed interface Replan {
     data object Repost : Replan
 
     data object Arm : Replan
+
+    /** An Undo: only a Snooze end after [answeredAt] is still unposted, whatever was posted since. */
+    data class Undone(
+        val key: DoseKey,
+        val answeredAt: Instant,
+    ) : Replan
 }
 
 /** [postedThrough] is the mark to store: every Reminder time up to it has had its posting pass. */
@@ -46,7 +52,13 @@ fun planReminders(
 ): ReminderPlan {
     val (schedules, records, snoozes) = sources
     val from = listOfNotNull((trigger as? Replan.Fired)?.armedFor, lastArmed?.takeIf { it <= now }).minOrNull()
-    val post =
+    val passedOver =
+        (trigger as? Replan.Undone)
+            ?.let { undone ->
+                dosesToRepost(now, zone, schedules, records, snoozes)
+                    .filter { it.key == undone.key && it.reminderAt > undone.answeredAt }
+            }.orEmpty()
+    val fallenDue =
         when {
             trigger == Replan.Repost -> dosesToRepost(now, zone, schedules, records, snoozes)
             from != null -> {
@@ -55,9 +67,9 @@ fun planReminders(
             }
             else -> emptyList()
         }
-    val passed = trigger == Replan.Repost || from != null
+    val passed = trigger == Replan.Repost || from != null || passedOver.isNotEmpty()
     return ReminderPlan(
-        post = post,
+        post = (fallenDue + passedOver).distinct(),
         armFor = nextReminderTime(now, zone, schedules, records, snoozes),
         postedThrough = if (passed) now else postedThrough,
     )

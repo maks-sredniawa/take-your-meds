@@ -245,6 +245,7 @@ private val Replan.label: String
             is Replan.Fired -> "fired"
             Replan.Repost -> "repost"
             Replan.Arm -> "arm"
+            is Replan.Undone -> "undone"
         }
 
 /** The planner, or null while the database is not this build's to open (ADR-0001). */

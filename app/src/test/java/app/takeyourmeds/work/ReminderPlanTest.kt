@@ -119,6 +119,72 @@ class ReminderPlanTest {
         )
     }
 
+    private val snoozed = sources.copy(snoozes = listOf(SnoozeEntity("a", at(9), instant(12, 10))))
+
+    @Test
+    fun `an Undo posts the Snooze end that passed while the Dose was answered`() {
+        val answered = sources.copy(records = listOf(taken("a", at(9))))
+        val afterAnswer =
+            planReminders(Replan.Arm, instant(12, 9, second = 55), WARSAW, answered, instant(12, 10), instant(9, 5))
+
+        val undone =
+            planReminders(
+                Replan.Undone(DoseKey("a", at(9)), answeredAt = instant(12, 9, second = 55)),
+                instant(12, 10, second = 5),
+                WARSAW,
+                snoozed,
+                afterAnswer.armFor,
+                afterAnswer.postedThrough,
+            )
+
+        assertEquals(listOf(DoseKey("a", at(9))), undone.post.map { it.key })
+        assertEquals(instant(12, 10, second = 5), undone.postedThrough)
+    }
+
+    @Test
+    fun `an Undo posts that Snooze end even when another Reminder was posted after it`() {
+        assertEquals(
+            listOf("a" to at(9)) to instant(21),
+            plan(
+                Replan.Undone(DoseKey("a", at(9)), answeredAt = instant(12, 9, second = 55)),
+                instant(12, 10, second = 6),
+                snoozed,
+                lastArmed = instant(21),
+                postedThrough = instant(12, 10, second = 4),
+            ),
+        )
+    }
+
+    @Test
+    fun `an Undo does not post again a Snooze end posted before the answer`() {
+        val posted = planReminders(Replan.Fired(instant(12, 10)), instant(12, 10), WARSAW, snoozed, instant(12, 10))
+        assertEquals(listOf(DoseKey("a", at(9))), posted.post.map { it.key })
+
+        assertEquals(
+            emptyList<Pair<String, LocalDateTime>>() to instant(21),
+            plan(
+                Replan.Undone(DoseKey("a", at(9)), answeredAt = instant(12, 10, second = 15)),
+                instant(12, 10, second = 20),
+                snoozed,
+                posted.armFor,
+                posted.postedThrough,
+            ),
+        )
+    }
+
+    @Test
+    fun `an Undo before the Snooze's end posts nothing and arms for that end`() {
+        assertEquals(
+            emptyList<Pair<String, LocalDateTime>>() to instant(12, 10),
+            plan(
+                Replan.Undone(DoseKey("a", at(9)), answeredAt = instant(12, 9, second = 50)),
+                instant(12, 9, second = 55),
+                snoozed,
+                lastArmed = instant(21),
+            ),
+        )
+    }
+
     @Test
     fun `a boot re-posts every Due Dose whatever was posted before it, and marks its own time`() {
         val boot = planReminders(Replan.Repost, instant(9, 30), WARSAW, sources, null, instant(9, 10))
