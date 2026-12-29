@@ -70,7 +70,7 @@ val APP_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
  *
  * The one that is not
  * -------------------
- * **SQLite at minSdk 26 has no ALTER TABLE … DROP COLUMN.** Removing or retyping a column means
+ * **SQLite at minSdk 30 has no ALTER TABLE … DROP COLUMN.** Removing or retyping a column means
  * rebuilding the table: create the new shape under a temporary name, INSERT INTO … SELECT the rows
  * across, DROP the original, ALTER TABLE … RENAME. Three things go wrong there, and all three have
  * shipped in real apps:

@@ -8,13 +8,10 @@ import app.takeyourmeds.data.ThemeMode
  *
  * [AppTheme] picks the Compose colour scheme, and that is all Compose can reach. It is not all the
  * user sees. The window background is painted from `Theme.App`, a `DayNight` theme, *before*
- * Compose composes anything, and the system-bar scrim behind the status and navigation bars is a
- * `values-night/` colour resolved at inflation. Both follow Android's own configuration, so a
- * Compose-only override leaves them following the **phone** while the app follows the **user** —
- * the exact mismatch the four `colors.xml` qualifiers exist to prevent, and it shows plainly on
- * API 26–28 where there is no system dark mode to have agreed with by accident.
+ * Compose composes anything. It follows Android's own configuration, so a Compose-only override
+ * leaves it following the **phone** while the app follows the **user**.
  *
- * `AppCompatDelegate.setDefaultNightMode` moves the configuration itself, so all three agree. It is
+ * `AppCompatDelegate.setDefaultNightMode` moves the configuration itself, so both agree. It is
  * process-wide and process-*only*: AppCompat persists an application locale but not a night mode,
  * which is why `AppPreferences.themeMode` exists at all and why this has to be called again on
  * every cold start.

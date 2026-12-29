@@ -32,8 +32,8 @@ class SettingsViewModel(
     /**
      * **Both halves, and in this order.**
      *
-     * [applyThemeMode] moves the *window* — the background painted before Compose composes, and the
-     * system-bar scrim — which Compose cannot reach. Writing the preference alone repaints the app
+     * [applyThemeMode] moves the *window* — the background painted before Compose composes — which
+     * Compose cannot reach. Writing the preference alone repaints the app
      * and leaves the window following the phone. Applying it alone repaints the window and forgets
      * the choice on the next cold start. See `theme/NightMode.kt`.
      */

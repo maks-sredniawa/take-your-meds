@@ -104,10 +104,9 @@ fun MainNavigation(
             // **The keyboard is an inset like any other, and this Scaffold owns them.**
             //
             // `MainActivity` sets `decorFitsSystemWindows = false` for edge-to-edge, which makes the
-            // manifest's `adjustResize` inoperative from API 30 — the window manager downgrades it
-            // to a *pan*. With nothing consuming `WindowInsets.ime`, the system then pans the whole
-            // window to keep the focused field in view, which slides the top of a long form under
-            // the status bar and pushes its top bar — Save included — off the screen entirely.
+            // window manager downgrade `adjustResize` to a *pan*: it slides the top of a long form
+            // under the status bar and pushes its top bar — Save included — off the screen. So the
+            // manifest asks for `adjustNothing`, and `imePadding` handles the keyboard here.
             //
             // `consumeWindowInsets` before `imePadding` is what stops it double-counting: the
             // keyboard's inset is measured from the bottom of the *screen*, so it already contains

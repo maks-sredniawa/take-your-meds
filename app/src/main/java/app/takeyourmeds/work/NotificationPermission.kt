@@ -127,9 +127,8 @@ fun Context.openAppNotificationSettings() {
  * screen below it, and landing a user one screen above the toggle they need is how a two-tap fix
  * becomes a hunt through a list of four channel names.
  *
- * `ACTION_CHANNEL_NOTIFICATION_SETTINGS` and channels both arrived in API 26, which is `minSdk`, so
- * there is no version branch to write — but a skin can still decline to export it, so it falls
- * through to the same two screens as above.
+ * A skin can decline to export `ACTION_CHANNEL_NOTIFICATION_SETTINGS`, so it falls through to the same
+ * two screens as above.
  */
 fun Context.openChannelNotificationSettings(channel: ReminderChannel) {
     startFirstAvailable(

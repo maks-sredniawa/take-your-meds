@@ -25,8 +25,8 @@ import androidx.compose.material3.Typography
  * ```
  *
  * **The trap, if the font is a variable font** — one file with a continuous `wght` axis rather than
- * one file per weight, which is how most families now ship. Android has supported those since API
- * 26 (this project's `minSdk`), but Compose's `FontVariation.Settings` is *silently ignored* for
+ * one file per weight, which is how most families now ship. Android supports those on every version
+ * this app runs on, but Compose's `FontVariation.Settings` is *silently ignored* for
  * resource fonts. Set the axis that way and the family renders at the font's default instance —
  * often ExtraLight — looking thinner than the Roboto it replaced, with no error anywhere. The fix
  * is one XML font resource per weight, each pinning `android:fontVariationSettings="'wght' 700"`,

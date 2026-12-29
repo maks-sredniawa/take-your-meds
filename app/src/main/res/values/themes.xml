@@ -16,8 +16,10 @@
         step with the colour scheme Theme.kt picks.
 
         The three items below are the app's edge-to-edge window, standing in for
-        `enableEdgeToEdge()` — see `values/colors.xml` for why that call is not made and why the
-        scrim is a colour resource rather than three items redefined per qualifier.
+        `enableEdgeToEdge()`: every path in androidx.activity 1.13.0's version of that call reaches
+        `Window.setStatusBarColor` and `setNavigationBarColor`, deprecated in Android 15 and flagged
+        by Play. A theme *attribute* is not the deprecated *method*. The bars are transparent because
+        the platform owns their contrast, and from API 35 it ignores both colours.
 
         `windowDrawsSystemBarBackgrounds` is what makes the other two mean anything: without it the
         platform owns the bar backgrounds and the colours are ignored. The bar *icons* are not set
@@ -26,7 +28,7 @@
     -->
     <style name="Theme.App" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:statusBarColor">@color/system_bar_scrim</item>
-        <item name="android:navigationBarColor">@color/system_bar_scrim</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

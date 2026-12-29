@@ -24,10 +24,10 @@ import app.takeyourmeds.data.ThemeMode
  * A Settings toggle that lets a user turn Material You back on passes `true` here.
  *
  * [themeMode] is the other Settings lever. It decides which of the two schemes applies; the window
- * background and the system-bar scrim are outside Compose's reach and are moved by [applyThemeMode]
- * instead. Resolved here rather than read back from the configuration so the scheme is right on the
- * *first* composition — AppCompat's `onConfigurationChanged` arrives a beat later, and one frame in
- * the wrong palette is what this whole setting exists to stop.
+ * background is outside Compose's reach and is moved by [applyThemeMode] instead. Resolved here
+ * rather than read back from the configuration so the scheme is right on the *first* composition —
+ * AppCompat's `onConfigurationChanged` arrives a beat later, and one frame in the wrong palette is
+ * what this whole setting exists to stop.
  */
 @Composable
 fun AppTheme(
@@ -64,8 +64,8 @@ fun AppTheme(
  *
  * **This is the runtime half of the edge-to-edge window**, and it lives here rather than in
  * `themes.xml` because the answer follows the app's own palette rather than the system's, and a
- * theme attribute is fixed at inflation. The other half — the scrim behind the bars — is static and
- * does live in the theme; `values/colors.xml` explains why both halves exist at all.
+ * theme attribute is fixed at inflation. The other half — the bars' transparent background — is
+ * static and does live in the theme; `themes.xml` explains why both halves exist at all.
  *
  * Kotlin/Compose note: `DisposableEffect` is the "run this side effect and clean up after it" hook
  * — the closest analogue is `useEffect` with a cleanup return. Its keys are the dependency array:
