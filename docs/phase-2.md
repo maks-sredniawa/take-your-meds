@@ -5,7 +5,8 @@ ADR-0009 (Due and Missed are computed, Taken and Skipped stored), ADR-0010 (the 
 Reminder time on the one alarm), ADR-0003 (what autostart costs) and ADR-0011 (the app never
 advises). Amends ADR-0001, ADR-0008, ADR-0009 and ADR-0010 (*Documents this phase amends*).
 [`CONTEXT.md`](../CONTEXT.md) already names every term used here; it is owed the numbers behind
-*Follow-up* and *Missed*, and *Reminder* losing its "(later)" before Skip.
+*Follow-up* and *Missed*, *Reminder* losing its "(later)" before Skip, and *Today* gaining yesterday's
+late Doses.
 
 **What closing this phase means.** Today a Dose nobody answers stays Due until midnight and then
 vanishes, one tap deletes a Medicine for good, and nothing in the app says that a phone may stop it
@@ -80,14 +81,15 @@ Each leaves the app working and ships its copy in English and Polish.
 | **A** | **The gate** — which Android versions can be promised a Reminder on its minute? | `minSdk`, `build:` | — |
 | **B** | **Skip** — the answer, the third action, Today, Undo for both answers | `feat:` | — |
 | **C** | **The Follow-up and Missed** — the derivation, the planner, Today, yesterday's late Doses | `feat:` | B |
-| **D** | **The delete confirmation** | `feat:` | — |
+| **D** | **The delete confirmation** | `feat:` | B, C |
 | **E** | **Keep reminders coming** — the card, the screen, the Settings row | `feat:` | A |
 | **F** | **The first run** | `feat:` | — |
 | **G** | **The readings**, and the documents | `docs:` | all |
 
 **C is one checkpoint although it is the largest.** Missed without the Follow-up would call a Dose
 Missed after a single Reminder, which is not what the word means. **B goes first** because C's Missed
-card carries both answers. **D and F are small and independent**, and can run beside B and C.
+card carries both answers. **D follows both**, because its text names skipped and missed Doses. **F is
+small and independent**, and can run beside B and C.
 
 No release needs holding: there is no schema change, and no checkpoint leaves half a promise.
 
@@ -141,17 +143,25 @@ free.
 **A Dose gets one Follow-up, `FOLLOW_UP_AFTER` after its Reminder time.** *Proposed: 30 minutes, the owner's to decide.* Long
 enough that finishing breakfast is not nagged, short enough to leave 90 minutes in which to act on it
 before the Dose is Missed. A Snooze moves the Reminder time, so the Follow-up moves with it: 30
-minutes after the Snooze's end.
+minutes after the Snooze's end. A Snooze tapped on the Follow-up earns another Follow-up for the same
+reason: it sets a new Reminder time.
 
 It is derived, never stored, beside `Dose.reminderAt`:
 
 | Function | Change |
 | --- | --- |
-| `nextReminderTime` | the earliest of every unanswered Dose's Reminder time **and Follow-up time** after `now` |
+| `nextReminderTime` | the earliest of every unanswered Dose's Reminder time **and Follow-up time** after `now`, without the Follow-ups the first two rules below leave out |
 | `dosesToPost(armedFor, now)` | a Dose whose Reminder time **or Follow-up time** is in the window, still under `isCurrent` |
 | `dosesToRepost` | unchanged: a boot posts each current Dose once |
 
-- **A Follow-up at or after the same Medicine's next Dose is not posted.** `isCurrent` already says so.
+- **A Follow-up at or after the same Medicine's next Dose is neither posted nor armed.** `isCurrent`
+  already says so for posting, and `nextReminderTime` asks it at the Follow-up's own time. A wake-up
+  that posts nothing would spend Android 11's nine-minute allowance (§1) and make another Medicine's
+  Reminder late.
+- **A Dose gets no Follow-up once its Time is no longer in the Medicine's Schedule in force.** Removing
+  or moving 9:00 at 9:10 cancels the 9:30 Follow-up, for posting and arming alike; adding 21:00 at 9:10
+  does not. The Dose itself stays Due and answerable (ADR-0009). A pending Snooze is kept, because the
+  user asked for it.
 - **A firing that covers both times posts once**, as the plain Reminder.
 - **`reminderPostedThrough` needs no change**: it is a time, and a Follow-up's time is later than its
   Reminder's.
@@ -186,13 +196,16 @@ a late answer is allowed).
 
 **Yesterday's late Doses stay on Today while they are current.** A 23:30 Dose has its Follow-up at
 00:00 and is Missed at 01:30; without this the Follow-up opens a Today that does not contain the Dose
-it names. The rule is the bound alone, whatever the answer, so answering one does not make its row
-vanish under the finger.
+it names. An answered one stays until `DUE_REPOST_LIMIT` after the later of its Time and its answer, so
+answering does not make its row vanish under the finger. The answer's time is what counts, because the
+answer deletes the Snooze the bound was measured from.
 
 **Skip** is the Reminder's third action and an answer on Today. It writes a `DoseRecord` with
 `Skipped` under the planner's lock, removes the Reminder, deletes any Snooze and re-plans: Taken's own
 path, so `DoseRepository.markTaken` and `ReminderPlanner.markTaken` take the answer as an argument
-rather than gaining a twin. Undo follows either answer. The tip's count stays Taken only (ADR-0007).
+rather than gaining a twin. Undo follows either answer. It also puts back the Snooze the answer deleted,
+so the Dose returns to exactly the state it had; the answer hands that Snooze back with the record.
+The tip's count stays Taken only (ADR-0007).
 
 **Layout, proposed after a design pass (Fable).** A filled `Card` on Today means a Due Dose and nothing
 else; an icon on a Dose means an answer is recorded.
@@ -224,10 +237,11 @@ else; an icon on a Dose means an answer is recorded.
 | `dose_marked_skipped` | Marked as skipped |
 | `today_header_yesterday` | Yesterday, %1$s |
 | `reminder_action_skip` | Skip |
-| `reminder_text_followup` | Still due · %1$s · your %2$s dose |
-| `reminder_text_followup_public` | A dose from %1$s is still due |
+| `reminder_text_followup` | Not answered yet · %1$s · your %2$s dose |
+| `reminder_text_followup_public` | A dose from %1$s is not answered yet |
 
-*Still due* comes first because a collapsed notification cuts the end of the line. In Polish leaflets
+*Not answered yet* comes first because a collapsed notification cuts the end of the line. It does not
+say *due*, because the Follow-up stays in the tray after its Dose is Missed. In Polish leaflets
 *pominięcie dawki* means a **missed** dose, while *Pomiń* is the natural word for Skip: the translator
 brief fixes the two apart before anything is translated.
 
@@ -272,8 +286,8 @@ the Reminder came on its minute although still Restricted. So asking everybody f
 ask for something the readings say they do not need.
 
 - **Restricted** (`ActivityManager.isBackgroundRestricted()`, API 28+) → a banner on Today, beside the
-  two phase 1 has: the app can read the state, knows what it costs, and the banner clears itself on
-  resume (`PLAN.md` rule 4).
+  two phase 1 has and, like them, only while a Schedule exists: the app can read the state, knows what
+  it costs, and the banner clears itself on resume (`PLAN.md` rule 4).
 - **The battery row** shows on the setup screen when the app is Restricted, or on a phone with the
   autostart screen, whose vendor battery saver no emulator can read (R8).
 - **The card** therefore appears only on a phone with the autostart screen.
@@ -340,6 +354,11 @@ screen returns until the button is tapped.
 
 The data line names the backup because *stays on this phone* alone would be false (ADR-0005, ADR-0008).
 
+**F also updates `scripts/edge-to-edge.py`, in the same PR.** It runs `pm clear` and then taps the tab
+bar, which the first run now covers. `wipe()` taps *Continue*, because the `empty` scenes start there
+as well as the seeded ones; a new scene stops before it to show the first run. The label joins
+`scene_needles()`, so a Polish run finds it. `scripts/screenshots.py` imports the same walk and scenes.
+
 ---
 
 ## Tests
@@ -349,10 +368,10 @@ The data line names the backup because *stays on this phone* alone would be fals
 | Test | Proves | Fails in the direction of |
 | --- | --- | --- |
 | `MissedTest` (`stateAt`) | Due just inside the bound and Missed at it; Missed once the next Dose of the same Medicine is reached, across midnight too, and not for another Medicine's; measured from a Snooze's end; an answer outranks both | a Dose called Missed while its Reminder is still coming, or Due beside the next one, which invites a second dose |
-| `FollowUpTest` (`nextReminderTime`, `dosesToPost`) | armed after the Reminder has fired; none for an answered Dose, nor at or past the next Dose; moved by a Snooze; a window covering both times posts once; past midnight | a Follow-up for a Dose already Taken, which invites a second dose |
+| `FollowUpTest` (`nextReminderTime`, `dosesToPost`) | armed after the Reminder has fired; none for an answered Dose, nor at or past the next Dose; not armed there either; none once its Time is removed or moved, still one when another Time is added, and a pending Snooze kept; moved by a Snooze; a window covering both times posts once; past midnight | a Follow-up for a Dose already Taken, which invites a second dose, or one for a Time the user removed |
 | `ReminderPlanTest`, extended | a Follow-up is marked as one, a first Reminder and a re-post are not; a queued firing does not post it twice | a silent Follow-up, or two |
 | `DoseRecordDaoTest`, extended | a Skipped record reads back; Taken after Skipped keeps the first; the Taken count ignores Skipped | an answer rewritten |
-| `TodayViewModelTest`, extended | yesterday's 23:30 shows at 00:20 and is gone at 01:30; Undo of a Skip restores Due | a Follow-up that opens onto nothing |
+| `TodayViewModelTest`, extended | yesterday's 23:30 shows at 00:20 and is gone at 01:30; snoozed to 00:15 and Taken at 01:40, it still shows at 01:41 and is gone at 03:40; Undo of a Skip restores Due; Undo of an answer to a snoozed Dose restores the Snooze: 9:00 snoozed to 11:00, answered and undone at 11:10, is Due | a Follow-up that opens onto nothing, or a Dose called Missed by a mistaken tap |
 
 Whether the Follow-up makes a sound is a reading.
 
@@ -362,13 +381,17 @@ Whether the Follow-up makes a sound is a reading.
   at 1.0, because a tester's Dose history is real.
 - **ADR-0008**: it says the app names Android's backup *once, in Settings*, and Settings never has. The
   first run does (§6).
-- **ADR-0009**: Missed's definition; Skipped is stored.
-- **ADR-0010**: the Follow-up's time, and that it alerts again; the gate on API 26–30 answered.
-- **`CONTEXT.md`**: *Follow-up* and *Missed* gain their numbers; *Reminder* carries Skip now.
+- **ADR-0009**: Missed's definition; Skipped is stored; Undo puts back the Snooze an answer deleted.
+- **ADR-0010**: the Follow-up's time, and that it alerts again; the gate on API 26–30 answered; *Today
+  is not bound by it*, said of the two-hour bound, which now decides Missed and yesterday's Doses there.
+- **`CONTEXT.md`**: *Follow-up* and *Missed* gain their numbers; *Reminder* carries Skip now; *Today*
+  also shows yesterday's late Doses.
 - **`PLAN.md`**: the three corrections above, and Phase D.
 - **`docs/play-app-content.md`**: its template answer *No to all three* under *Government, financial
   and health features* is wrong for a medication reminder. Phase D answers it; this phase marks it.
 - **`docs/privacy-policy.md`**: the battery and autostart hand-offs, if E changes what it says.
+- **`scripts/edge-to-edge.py`**: passes the first run after `pm clear`, and gains the new screens'
+  scenes; F's part is in F's PR (§6).
 - **`docs/translator-brief.md`**: the Polish for Skip, Skipped, Missed and Follow-up, fixed once.
 - **`DOD.md`**: the `minSdk` item ticked with A's reading.
 
@@ -381,6 +404,8 @@ Whether the Follow-up makes a sound is a reading.
   hour late (`phase-1.md`, R4), past the Follow-up's time, and one firing posts a Dose once. Today's
   banner already offers the grant.
 - **A phone switched on after the Follow-up's time gets one Reminder for that Dose**, the re-post.
+- **On a spring-forward day, a Medicine with both 02:30 and 03:00 goes straight to Missed for 02:30**,
+  with no Reminder: the clock skips 02:30, so it falls at 03:30, after the 03:00 Dose.
 - **A Skip or a Taken tapped by mistake on a Reminder cannot be undone.** Undo is on Today only;
   changing an answer is History's.
 - **A Missed Dose leaves Today at midnight, or at its bound if later,** and cannot be answered until
