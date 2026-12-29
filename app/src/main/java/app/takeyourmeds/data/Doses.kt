@@ -92,7 +92,7 @@ fun stateAt(
             }
     }
 
-/** The Doses Today shows, out of yesterday's and today's: all of today's, and yesterday's late ones. */
+/** The Doses Today shows, out of the days around it: all of today's, and yesterday's late ones. */
 fun dosesOnToday(
     now: Instant,
     zone: ZoneId,
@@ -103,11 +103,19 @@ fun dosesOnToday(
         val answeredAt = dose.record?.answeredAt
         when {
             dose.scheduledAt.toLocalDate() == today -> true
+            dose.scheduledAt.toLocalDate() > today -> false
             answeredAt == null -> dose.isCurrent(now, doses)
             else -> Duration.between(maxOf(dose.timeAt, answeredAt), now) < DUE_REPOST_LIMIT
         }
     }
 }
+
+/** The end of [dose]'s Snooze while a Reminder will come then: not once the same Medicine's next Dose, in [doses], is reached first. */
+fun snoozeAheadOf(
+    dose: Dose,
+    now: Instant,
+    doses: List<Dose>,
+): Instant? = dose.snoozedUntil?.takeIf { it > now && dose.isCurrent(it, doses) }
 
 fun nextReminderTime(
     now: Instant,
@@ -190,9 +198,9 @@ private fun dosesAround(
 }
 
 /**
- * Whether no derivation reads this Snooze any more: its end is past the re-post bound, so no re-plan
- * posts it, and its Dose is before today, so Today no longer shows *Snoozed until*. Besides an
- * answer, the re-plan deletes these (ADR-0009), or an unanswered Dose's row stays forever.
+ * Whether no derivation reads this Snooze any more: its end is past the re-post bound, so its Dose is
+ * Missed and no re-plan posts it, and its Dose is before today. Besides an answer, the re-plan
+ * deletes these (ADR-0009), or an unanswered Dose's row stays forever.
  */
 fun SnoozeEntity.outlivedAt(
     now: Instant,

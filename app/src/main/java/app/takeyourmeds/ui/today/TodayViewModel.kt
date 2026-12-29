@@ -16,6 +16,7 @@ import app.takeyourmeds.data.MedicineEntity
 import app.takeyourmeds.data.MedicineRepository
 import app.takeyourmeds.data.WrittenAnswer
 import app.takeyourmeds.data.dosesOnToday
+import app.takeyourmeds.data.snoozeAheadOf
 import app.takeyourmeds.data.stateAt
 import app.takeyourmeds.tip.HomeTipAsk
 import app.takeyourmeds.work.Grants
@@ -112,16 +113,17 @@ class TodayViewModel(
     /** Each answer given here, once, for the snackbar that offers its Undo. */
     val undoOffers: Flow<UndoOffer> = offers.receiveAsFlow()
 
-    // One collection of the clock, so a Dose list is never paired with another day's minute.
-    private val yesterdayAndToday: Flow<Pair<Moment, List<Dose>>> =
+    // One collection of the clock, so a Dose list is never paired with another day's minute. Tomorrow is
+    // read because its first Dose can end a Snooze that runs past midnight.
+    private val dosesAroundToday: Flow<Pair<Moment, List<Dose>>> =
         ticks.flatMapLatest { now ->
             val moment = Moment(now, zone())
-            doses.observeDays(moment.day.minusDays(1), moment.day, moment.zone).map { moment to it }
+            doses.observeDays(moment.day.minusDays(1), moment.day.plusDays(1), moment.zone).map { moment to it }
         }
 
     val state: StateFlow<TodayUiState> =
         combine(
-            yesterdayAndToday,
+            dosesAroundToday,
             medicines.observeAll(),
             tipAsk.due,
             doses.observeAnyScheduled(),
@@ -212,7 +214,7 @@ private fun groupsOf(
     moment: Moment,
 ): List<TimeGroup> =
     dosesOnToday(moment.now, moment.zone, doses)
-        .mapNotNull { dose -> rowOf(dose, stateAt(dose, moment.now, doses), medicines[dose.medicineId], moment) }
+        .mapNotNull { dose -> rowOf(dose, doses, medicines[dose.medicineId], moment) }
         .groupBy { it.key.scheduledAt }
         .toSortedMap()
         .map { (at, rows) ->
@@ -226,11 +228,12 @@ private fun groupsOf(
 /** A Dose of a deleted Medicine is shown only while it carries its answer, under the name it was answered with. */
 private fun rowOf(
     dose: Dose,
-    state: DoseState,
+    doses: List<Dose>,
     medicine: MedicineEntity?,
     moment: Moment,
 ): DoseRow? {
     val record = dose.record
+    val state = stateAt(dose, moment.now, doses)
     return DoseRow(
         key = dose.key,
         name = medicine?.name ?: record?.medicineName ?: return null,
@@ -243,8 +246,8 @@ private fun rowOf(
                 ?.atZone(moment.zone)
                 ?.toLocalTime(),
         snoozedUntil =
-            dose.snoozedUntil
-                ?.takeIf { state == DoseState.Due && it > moment.now }
+            snoozeAheadOf(dose, moment.now, doses)
+                ?.takeIf { state == DoseState.Due }
                 ?.atZone(moment.zone)
                 ?.toLocalTime(),
     )
