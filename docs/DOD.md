@@ -30,12 +30,11 @@ close. Whenever `APP_SCHEMA_VERSION` changes, all five hold before the release g
 
 ## Owed from phase 1, on a real phone
 
-Every reading an emulator can show is taken (`phase-1.md`, *Readings*). These two it cannot:
+Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one it cannot:
 
 - [ ] **Schema 2's upgrade, from Play.** The Play install of 0.2.0 (schema 1) updated to 0.3.0 from
       the internal track, opened, its Medicines still there: the standing gate's item 5 for this bump.
       The emulator read the same upgrade with `-PreleaseShapedDebug` builds of both (R3b).
-- [ ] **G1 and G2 on API 26–30**, under *Decide `minSdk` deliberately* below.
 
 ## Before the first upload
 
@@ -47,10 +46,9 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). These tw
       only phone in the loop sits at the top of the range, every `SDK_INT` branch below it ships
       unvalidated — the first app built from this template raised 26 to 33 for exactly that reason. Move CI's floor legs with it,
       and write the reason beside `minSdk` in `app/build.gradle.kts`, where the next person to touch it reads it.
-      Evidence owed, settled before the door (phase 2): phase 1's gate could not read API 26 in deep
-      Doze on the emulator (`phase-1.md` §1, *The verdict, taken*), so both G1 (one exact alarm on its
-      minute, verdict 3's veto condition) and G2 (the second of two close Reminders) are unread on
-      API 26–30. A real Android 8–11 phone (API 26–30) reads them, or `minSdk` rises.
+      **Read 2026-12-29 (`phase-2.md` §1): it rises to 30**, the lowest API level that lands an exact
+      alarm on its minute in deep Doze; API 26 cannot be read on the emulator. Ticked when phase 2's
+      checkpoint A changes the number, CI's floor legs and `CLAUDE.md`.
 - [x] **Replace the placeholder mark.** A capsule with a check punched through it, 2026-11-12;
       provenance in `art/README.md`.
 - [ ] **Read the themed launcher icon.** Unthemed is read (API 33 emulator, 2026-11-12); themed is
