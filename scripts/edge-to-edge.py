@@ -1244,6 +1244,7 @@ def restore_grants() -> None:
     if api_level() >= EXACT_ALARM_MIN_API:
         shell(f"appops set {PACKAGE} SCHEDULE_EXACT_ALARM allow")
         settle(0.5)
+    shell(f"appops set {PACKAGE} RUN_ANY_IN_BACKGROUND allow")
     _DENIED = False
 
 
@@ -1267,6 +1268,9 @@ def deny(grant: str) -> None:
         shell(f"pm revoke {PACKAGE} android.permission.POST_NOTIFICATIONS")
     elif grant == "exact":
         shell(f"appops set {PACKAGE} SCHEDULE_EXACT_ALARM deny")
+    elif grant == "background":
+        # What the battery page's *Restricted* setting writes.
+        shell(f"appops set {PACKAGE} RUN_ANY_IN_BACKGROUND ignore")
     else:
         raise StepFailed(f"no grant called {grant!r} to deny")
     settle(1.0)
@@ -1539,6 +1543,10 @@ SCENES = [
     Scene("today-missed", "tab", [("swipe_up", ""), ("expect", "Missed")], seed="late"),
     Scene("today-blocked", "tab", [("deny", "notifications")], seed="today", min_api=POST_NOTIFICATIONS_MIN_API),
     Scene("today-late", "tab", [("deny", "exact")], seed="today", min_api=EXACT_ALARM_MIN_API),
+    Scene("today-restricted", "tab", [("deny", "background"), ("expect", "Reminders may not arrive")], seed="today"),
+    # The "setup" seed: a phone with an autostart screen, whose first Reminder has been posted.
+    Scene("today-setup", "tab", [("expect", "Show the settings")], seed="setup"),
+    Scene("settings-reminders", "tab", [("tap", "Settings"), ("expect", "Keep reminders coming")], seed="setup"),
     Scene("medicines", "tab", [("tap", "Medicines")]),
     Scene("medicines-bottom", "tab", [("tap", "Medicines"), ("swipe_end", "")]),
     Scene("settings", "tab", [("tap", "Settings")]),
@@ -1551,6 +1559,9 @@ SCENES = [
         "detail",
         [("tap", "Medicines"), ("tap", "Metformin"), ("tap", "Delete"), ("expect", "Delete this medicine?")],
     ),
+    # From Settings, not from the card: opening the card answers it, and it would be gone for a retry.
+    Scene("setup", "detail", [("tap", "Settings"), ("tap", "Keep reminders coming")], seed="setup"),
+    Scene("setup-bottom", "detail", [("tap", "Settings"), ("tap", "Keep reminders coming"), ("swipe_end", "")], seed="setup"),
     Scene("support", "detail", [("tap", "Settings"), ("tap", "Help and feedback")]),
     Scene("licences", "detail", [("tap", "Settings"), ("tap", "Open-source licences")]),
     Scene("licences-bottom", "detail", [("tap", "Settings"), ("tap", "Open-source licences"), ("swipe_end", "")]),

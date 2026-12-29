@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -15,6 +19,9 @@ import app.takeyourmeds.R
 import app.takeyourmeds.data.SampleData
 import app.takeyourmeds.theme.Spacing
 import app.takeyourmeds.ui.common.SectionHeader
+import app.takeyourmeds.ui.common.SwitchRow
+import app.takeyourmeds.work.pretendAutostartScreen
+import app.takeyourmeds.work.pretendsAutostartScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -38,6 +45,16 @@ fun DebugSettings() {
     DebugRow(stringResource(R.string.debug_wipe)) {
         scope.launch { SampleData.wipe(app.container.medicines) }
     }
+    var pretending by remember { mutableStateOf(context.pretendsAutostartScreen()) }
+    SwitchRow(
+        title = stringResource(R.string.debug_autostart),
+        subtitle = stringResource(R.string.debug_autostart_hint),
+        checked = pretending,
+        onChange = {
+            context.pretendAutostartScreen(it)
+            pretending = it
+        },
+    )
 }
 
 @Composable

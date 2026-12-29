@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
@@ -60,6 +61,7 @@ import app.takeyourmeds.ui.common.EmptyState
 import app.takeyourmeds.ui.common.WarningBanner
 import app.takeyourmeds.ui.common.rememberTimeFormatter
 import app.takeyourmeds.work.openAppNotificationSettings
+import app.takeyourmeds.work.openBackgroundRestrictionSettings
 import app.takeyourmeds.work.openChannelNotificationSettings
 import app.takeyourmeds.work.openExactAlarmSettings
 import app.takeyourmeds.work.readGrants
@@ -69,6 +71,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun TodayScreen(
     onOpenSupport: () -> Unit,
+    onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = viewModel(factory = TodayViewModel.Factory, extras = appViewModelExtras()),
 ) {
@@ -76,6 +79,7 @@ fun TodayScreen(
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.reread(context.readGrants()) }
     val snackbar = remember { SnackbarHostState() }
+    val list = rememberLazyListState()
     val markedTaken = stringResource(R.string.dose_marked_taken)
     val markedSkipped = stringResource(R.string.dose_marked_skipped)
     val undo = stringResource(R.string.dose_undo)
@@ -102,11 +106,13 @@ fun TodayScreen(
         when {
             state.loading -> Unit
 
-            state.groups.isEmpty() && !state.showTipAsk && !state.blocked && !state.late ->
+            state.nothingToShow ->
                 EmptyState(message = stringResource(state.empty.message), modifier = Modifier.padding(insets))
 
-            else ->
+            else -> {
+                HoldAtTop(list, content = state)
                 LazyColumn(
+                    state = list,
                     modifier = Modifier.fillMaxSize().padding(insets),
                     contentPadding = PaddingValues(horizontal = Spacing.base, vertical = Spacing.tight),
                 ) {
@@ -128,6 +134,17 @@ fun TodayScreen(
                             )
                         }
                     }
+                    if (state.restricted) {
+                        item(key = "restricted") {
+                            WarningBanner(
+                                title = stringResource(R.string.today_restricted_title),
+                                body = stringResource(R.string.today_restricted_body),
+                                actionLabel = stringResource(R.string.today_restricted_action),
+                                onAct = { context.openBackgroundRestrictionSettings() },
+                                modifier = Modifier.padding(top = Spacing.tight),
+                            )
+                        }
+                    }
                     if (state.late) {
                         item(key = "late") {
                             WarningBanner(
@@ -137,6 +154,17 @@ fun TodayScreen(
                                 onAct = { context.openExactAlarmSettings() },
                                 modifier = Modifier.padding(top = Spacing.tight),
                                 tone = BannerTone.Tertiary,
+                            )
+                        }
+                    }
+                    if (state.showSetupCard) {
+                        item(key = "setup") {
+                            SetupCard(
+                                onOpen = {
+                                    viewModel.answerSetupAsk()
+                                    onOpenSetup()
+                                },
+                                onDecline = viewModel::answerSetupAsk,
                             )
                         }
                     }
@@ -161,6 +189,7 @@ fun TodayScreen(
                         }
                     }
                 }
+            }
         }
     }
 }

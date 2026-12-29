@@ -227,7 +227,11 @@ class TranslationTest {
      * composed sentence is allowed, and **an entry here is what it costs**.
      */
     private val quotedPairs: List<Pair<String, String>> =
-        listOf("tab_medicines" to "today_empty", "tab_today" to "first_run_what_body")
+        listOf(
+            "tab_medicines" to "today_empty",
+            "tab_today" to "first_run_what_body",
+            "tab_settings" to "today_setup_body",
+        )
 
     @Test
     fun `a string that quotes another by name still contains it in every locale`() {

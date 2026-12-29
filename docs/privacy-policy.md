@@ -37,6 +37,10 @@ The Google Play Billing library, which handles tips, carries usage logging of it
   medicine a time, never before.
 - **Alarms and reminders**, so a reminder arrives on its minute. Asked for right after
   notifications, as a switch in Android's settings; without it, a reminder can arrive late.
+- **Whether Android limits the app in the background.** The app reads this about itself only, to tell
+  you when a reminder can be held back, and opens the phone's battery settings if you ask it to.
+- **The autostart screen, on phones that have one.** The app checks whether the phone has that screen
+  and can open it for you. It cannot see whether autostart is on.
 - **Google Play billing.** Lets the app ask the Google Play app for the price of a tip and open its
   payment sheet. It gives the app nothing about you.
 

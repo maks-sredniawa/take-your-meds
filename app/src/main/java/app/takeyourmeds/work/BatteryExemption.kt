@@ -1,5 +1,6 @@
 package app.takeyourmeds.work
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
@@ -57,10 +58,34 @@ fun Context.openBatteryOptimisationSettings(): Boolean {
             // Every device has this, and every Settings app of this era opens on a search field.
             Intent(Settings.ACTION_SETTINGS),
         )
-    for (intent in intents) {
-        // NEW_TASK, so Settings opens as its own task rather than being pushed onto this app's —
-        // without it the user cannot bring the app forward again while they are in there.
-        if (startActivitySafely(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) return true
-    }
-    return false
+    return openFirst(intents)
 }
+
+/** Whether this app is set to *Restricted*, which holds its alarms back until it is opened. */
+fun Context.isBackgroundRestricted(): Boolean =
+    getSystemService(ActivityManager::class.java)?.isBackgroundRestricted ?: false
+
+/**
+ * This app's own battery page, where *Restricted* is lifted. [openBatteryOptimisationSettings] opens a
+ * list of every app instead (`docs/phase-2.md` §5).
+ *
+ * The SDK has no constant for either action. Read on emulators: API 33 and 36 answer only the first,
+ * API 30 only the second.
+ *
+ * @return whether anything opened, so the caller can say so rather than guess.
+ */
+fun Context.openBackgroundRestrictionSettings(): Boolean {
+    val app = "package:$packageName".toUri()
+    return openFirst(
+        listOf(
+            Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", app),
+            Intent("android.settings.APP_BATTERY_SETTINGS", app),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app),
+        ),
+    )
+}
+
+// NEW_TASK, so Settings opens as its own task rather than being pushed onto this app's — without it
+// the user cannot bring the app forward again while they are in there.
+private fun Context.openFirst(intents: List<Intent>): Boolean =
+    intents.any { startActivitySafely(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

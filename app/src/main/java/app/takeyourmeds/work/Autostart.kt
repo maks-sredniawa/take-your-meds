@@ -28,8 +28,12 @@ private const val MIUI_AUTOSTART_ACTIVITY = "com.miui.permcenter.autostart.AutoS
  * perfectly well. It is a **live read**, which is what lets a settings row about surviving a restart
  * be *absent* on a phone with no such screen rather than a dead button on every other vendor's
  * device.
+ *
+ * Asked of the `PackageManager`, not of `Intent.resolveActivity`, which hands a named component straight
+ * back without looking for it and so says yes on every phone.
  */
-fun Context.hasAutostartSettings(): Boolean = autostartIntent().resolveActivity(packageManager) != null
+fun Context.hasAutostartSettings(): Boolean =
+    packageManager.resolveActivity(autostartIntent(), 0) != null || pretendsAutostartScreen()
 
 /**
  * Opens Xiaomi's autostart manager, and that is the end of the app's involvement.

@@ -213,6 +213,19 @@ class ReminderPlannerLockTest {
         }
 
     @Test
+    fun theFirstPostedReminderIsRememberedAndAReplanThatPostsNothingIsNot() =
+        runBlocking {
+            records.gate.release.complete(Unit)
+            val planner = planner()
+
+            planner.replanNow(Replan.Arm)
+            assertFalse("nothing was posted", preferences.reminderSeen.first())
+
+            planner.replanNow(Replan.Repost)
+            assertTrue("a Reminder was posted", preferences.reminderSeen.first())
+        }
+
+    @Test
     fun aDeleteWaitsForAReplanAboutToPostSoNoReminderOutlivesItsMedicine() =
         runBlocking {
             val medicines = GatedMedicines(database.medicineDao())

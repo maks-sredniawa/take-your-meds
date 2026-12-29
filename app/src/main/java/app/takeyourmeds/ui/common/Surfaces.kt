@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.takeyourmeds.R
 import app.takeyourmeds.theme.Spacing
@@ -308,11 +310,12 @@ fun SectionHeader(
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier =
-            modifier.padding(
-                start = Spacing.base,
-                end = Spacing.base,
-                top = Spacing.section,
-                bottom = Spacing.tight,
-            ),
+            modifier
+                .padding(
+                    start = Spacing.base,
+                    end = Spacing.base,
+                    top = Spacing.section,
+                    bottom = Spacing.tight,
+                ).semantics { heading() },
     )
 }

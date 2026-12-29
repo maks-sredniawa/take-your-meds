@@ -274,7 +274,7 @@ reachable from Settings. The card and the tip card never show together; the setu
 
 | Row | Shown when | Can be re-read | Hand-off |
 | --- | --- | --- | --- |
-| Battery | see below | yes, on every resume | `openBatteryOptimisationSettings()` |
+| Battery | see below | yes, on every resume | `openBatteryOptimisationSettings()`; while Restricted, `openBackgroundRestrictionSettings()` |
 | Autostart | `hasAutostartSettings()` | **never** | `openAutostartSettings()` |
 
 A phone that needs neither row sees no card and no Settings row.
@@ -292,6 +292,23 @@ ask for something the readings say they do not need.
 - **The battery row** shows on the setup screen when the app is Restricted, or on a phone with the
   autostart screen, whose vendor battery saver no emulator can read (R8).
 - **The card** therefore appears only on a phone with the autostart screen.
+
+**Lifting *Restricted* has a page of its own.** The exemption list, where
+`openBatteryOptimisationSettings()` lands, names every app and on API 30 and 33 opens filtered to the
+exempt ones, so this app is not on it until the filter is changed. The banner, and the battery row while
+Restricted, open the app's own battery page. Read on emulators, 2026-12-29:
+
+| API | Action | What lifts it there |
+| --- | --- | --- |
+| 30 | `android.settings.APP_BATTERY_SETTINGS` | *Background restriction*, then *Remove* |
+| 33 | `android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL` | *Optimised* or *Unrestricted* |
+| 36 | the same | *Allow background usage* |
+
+Each cleared the banner on resume. A phone with neither action gets the app's *App info* page. No Xiaomi
+was read.
+
+**When a resume finds that neither row is needed, the setup screen closes**: a stock phone that has just
+lifted Restricted would otherwise be left with an introduction to nothing.
 
 | Key | English |
 | --- | --- |

@@ -16,7 +16,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.takeyourmeds.R
@@ -30,10 +33,12 @@ import app.takeyourmeds.ui.common.SectionHeader
 import app.takeyourmeds.ui.common.SwitchRow
 import app.takeyourmeds.ui.support.AboutSection
 import app.takeyourmeds.ui.support.LanguageReportRow
+import app.takeyourmeds.work.readPhoneLimits
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    onOpenSetup: () -> Unit,
     onOpenLicences: () -> Unit,
     onOpenSupport: () -> Unit,
     modifier: Modifier = Modifier,
@@ -41,11 +46,23 @@ fun SettingsScreen(
         viewModel(factory = SettingsViewModel.Factory, extras = appViewModelExtras()),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.reread(context.readPhoneLimits()) }
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_settings)) }) },
     ) { insets ->
         Column(modifier = Modifier.padding(insets).verticalScroll(rememberScrollState())) {
+            if (state.showSetup) {
+                SectionHeader(stringResource(R.string.settings_reminders))
+                LinkRow(
+                    title = stringResource(R.string.setup_title),
+                    subtitle = stringResource(R.string.settings_setup_hint),
+                    target = LinkTarget.Inside,
+                    onClick = onOpenSetup,
+                )
+            }
+
             SectionHeader(stringResource(R.string.settings_appearance))
 
             Row(modifier = Modifier.padding(horizontal = Spacing.base)) {

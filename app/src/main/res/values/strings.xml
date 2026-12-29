@@ -90,6 +90,12 @@
     <string name="today_late_title">Reminders may be late</string>
     <string name="today_late_body_long">Android lets this app set only inexact alarms, so a reminder can arrive well after its time, sometimes by an hour or more.</string>
     <string name="today_late_action">Allow exact alarms</string>
+    <string name="today_restricted_title">Reminders may not arrive</string>
+    <string name="today_restricted_body">Android is set to restrict this app in the background, so a reminder can be held back until you open the app.</string>
+    <string name="today_restricted_action">Open battery settings</string>
+    <!-- The setup card (phase-2.md §5), after the first Reminder. Its title is setup_title. -->
+    <string name="today_setup_body">Some phones stop apps in the background, and a stopped app cannot show a reminder. See which settings prevent that on this phone. They are also in Settings.</string>
+    <string name="today_setup_action">Show the settings</string>
     <!-- The asks made when the first Schedule is saved (phase-1.md §4), each before Android's own screen. -->
     <string name="ask_notifications_title">Allow reminders</string>
     <string name="ask_notifications_body">Take your meds shows a notification at each time you set. Android asks you to allow that first.</string>
@@ -116,6 +122,23 @@
     <string name="tip_ask_decline">No thanks</string>
 
     <!-- Settings -->
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_setup_hint">Phone settings that can hold reminders back</string>
+    <!-- The setup screen (phase-2.md §5). Autostart cannot be read back, so nothing here says whether it is on. -->
+    <string name="setup_title">Keep reminders coming</string>
+    <string name="setup_intro">To save battery, a phone can stop apps that are not on screen. A stopped app cannot show a reminder. The settings below tell this phone not to stop Take your meds.</string>
+    <string name="setup_autostart_title">Autostart</string>
+    <string name="setup_autostart_body">With autostart off, this phone does not start Take your meds when a reminder is due. Reminders can then arrive hours late, or not at all.</string>
+    <string name="setup_autostart_unknown">This phone does not let an app read this setting, so Take your meds cannot show whether it is on.</string>
+    <string name="setup_autostart_action">Open autostart settings</string>
+    <string name="setup_autostart_action_hint">Opens this phone\'s own settings. Switch on Take your meds in the list.</string>
+    <string name="setup_battery_title">Battery</string>
+    <string name="setup_battery_state_off">Android is set not to limit this app</string>
+    <string name="setup_battery_state_on">Android is set to limit this app when saving battery</string>
+    <string name="setup_battery_body">When Android limits an app, it can hold a reminder back or leave it out, most often after the phone has been unused for a long time.</string>
+    <string name="setup_battery_action">Open battery settings</string>
+    <string name="setup_battery_action_hint">Opens Android\'s settings. Find Take your meds and choose the option that does not limit it.</string>
+    <string name="setup_open_failed">This phone did not open that screen. Look for it in the phone\'s Settings, under Apps.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>

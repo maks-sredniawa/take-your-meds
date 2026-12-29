@@ -23,6 +23,7 @@ import app.takeyourmeds.work.Grants
 import app.takeyourmeds.work.ReminderChannel
 import app.takeyourmeds.work.Reminders
 import app.takeyourmeds.work.Replan
+import app.takeyourmeds.work.SetupAsk
 import app.takeyourmeds.work.readGrants
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -83,8 +84,13 @@ data class TodayUiState(
     val blocked: Boolean = false,
     val blockedChannel: ReminderChannel? = null,
     val late: Boolean = false,
+    val restricted: Boolean = false,
+    val showSetupCard: Boolean = false,
     val empty: TodayEmpty = TodayEmpty.NoTimes,
-)
+) {
+    val nothingToShow: Boolean
+        get() = groups.isEmpty() && !blocked && !restricted && !late && !showSetupCard && !showTipAsk
+}
 
 private data class Moment(
     val now: Instant,
@@ -98,6 +104,7 @@ class TodayViewModel(
     private val medicines: MedicineRepository,
     private val doses: DoseRepository,
     private val tipAsk: HomeTipAsk,
+    private val setupAsk: SetupAsk,
     private val reminders: Reminders,
     ticks: Flow<Instant>,
     private val now: () -> Instant,
@@ -137,8 +144,12 @@ class TodayViewModel(
                 blocked = blocked,
                 blockedChannel = grants.mutedChannel.takeIf { blocked && grants.notificationsAllowed },
                 late = scheduled && !grants.exactAlarmsAllowed,
+                restricted = scheduled && grants.backgroundRestricted,
                 empty = if (scheduled) TodayEmpty.NoneLeftToday else TodayEmpty.NoTimes,
             )
+        }.combine(setupAsk.due) { today, setupDue ->
+            // Held back while blocked, the setup card still keeps the tip card away: it is the next one due.
+            today.copy(showSetupCard = setupDue && !today.blocked, showTipAsk = today.showTipAsk && !setupDue)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 
     init {
@@ -177,13 +188,17 @@ class TodayViewModel(
         justAnswered.update { written -> written?.takeUnless { it.key == key } }
     }
 
-    /** On every resume: the fix for either banner is a settings page the user comes back from. */
+    /** On every resume: the fix for each banner is a settings page the user comes back from. */
     fun reread(grants: Grants) {
         this.grants.value = grants
     }
 
     fun answerTipAsk() {
         viewModelScope.launch { tipAsk.answer() }
+    }
+
+    fun answerSetupAsk() {
+        viewModelScope.launch { setupAsk.answer() }
     }
 
     companion object {
@@ -195,6 +210,7 @@ class TodayViewModel(
                         app.container.medicines,
                         app.container.doses,
                         app.container.homeTipAsk,
+                        app.container.setupAsk,
                         app.container.reminders,
                         minuteTicks(),
                         Instant::now,

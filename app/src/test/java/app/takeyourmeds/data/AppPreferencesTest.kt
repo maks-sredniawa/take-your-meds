@@ -53,6 +53,8 @@ class AppPreferencesTest {
                 setMaterialYou(true)
                 setOnboardingDone(true)
                 markTipAsked()
+                markReminderSeen()
+                markSetupAnswered()
 
                 restoreDefaults()
 
@@ -60,6 +62,8 @@ class AppPreferencesTest {
                 assertFalse(materialYou.first())
                 assertTrue(onboardingDone.first())
                 assertTrue(tipAsked.first())
+                assertTrue(reminderSeen.first())
+                assertTrue(setupAnswered.first())
             }
         }
 }
