@@ -64,5 +64,6 @@ its Dose is before today, so Today no longer shows it (`SnoozeEntity.outlivedAt`
 ## Amendment, 2026-12-29
 
 Undo puts back the Snooze its answer deleted, so the Dose returns to exactly the state it had: the
-answer hands that Snooze back with the record it wrote. Undo is offered on Today only, for Taken and
-Skipped alike.
+answer hands that Snooze back with the record it wrote. Undo restores the Dose's state only: a
+Reminder the answer took out of the tray does not come back. Undo is offered on Today only, for Taken
+and Skipped alike.
