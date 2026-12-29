@@ -412,6 +412,37 @@ class TodayViewModelTest {
         }
 
     @Test
+    fun `a Snooze the same Medicine's next Dose ends first does not say it is snoozed until then`() =
+        runTest {
+            schedules.rows.value = listOf(schedule("metformin", "08:00", "10:00"))
+            val today = today()
+
+            snoozes.rows.value = listOf(SnoozeEntity("metformin", at(8), until = instant(9, 59)))
+            assertEquals(LocalTime.of(9, 59), today.row("metformin", 8).snoozedUntil)
+
+            snoozes.rows.value = listOf(SnoozeEntity("metformin", at(8), until = instant(10)))
+            assertEquals(null, today.row("metformin", 8).snoozedUntil)
+            assertEquals(DoseState.Due, today.row("metformin", 8).state)
+        }
+
+    @Test
+    fun `a Snooze past midnight is ended by tomorrow's first Dose, which Today does not show`() =
+        runTest {
+            schedules.rows.value = listOf(schedule("metformin", "00:00", "23:50"))
+            val late = at(23).withMinute(50)
+            snoozes.rows.value = listOf(SnoozeEntity("metformin", late, until = instant(23, 55).plusSeconds(600)))
+            tick(instant(23, 55))
+
+            val rows =
+                today()
+                    .state.value.groups
+                    .flatMap { it.doses }
+
+            assertEquals(null, rows.single { it.key.scheduledAt == late }.snoozedUntil)
+            assertEquals(listOf(at(0), late), rows.map { it.key.scheduledAt })
+        }
+
+    @Test
     fun `blocked notifications and a refused exact grant show both banners, and granting clears them on resume`() =
         runTest {
             val today = today(grants(notifications = false, exact = false))

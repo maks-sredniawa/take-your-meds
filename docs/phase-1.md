@@ -504,7 +504,8 @@ Dose of the current local date from `dosesOn`, in Time order, each showing:
 - the Medicine's name, its Amount and the Time;
 - its state: **Due** (Time passed, unanswered), **Taken** with the answer time, or neither for a
   Dose still ahead, which shows only its Time;
-- for a Due Dose with a pending Snooze, the time it is snoozed until, while that time is still ahead;
+- for a Due Dose with a pending Snooze, the time it is snoozed until, while that time is still ahead
+  and comes before the same Medicine's next Dose;
 - **Mark as taken** on a Due Dose only. A Dose still ahead has no button: an early answer would
   silence its Reminder (§3, `stateAt`). The button appears once the Dose is Due; the Reminder's Taken
   action is unchanged. Marking Taken on Today offers *Undo* in a long-duration snackbar, which
@@ -584,8 +585,8 @@ replaces the row; an answer, from the notification or Today, deletes it. The Sno
 instant, not a local date-time: ten minutes are ten minutes across a clock change.
 
 **A Snooze nobody answers is deleted by the re-plan** once nothing reads it: its end is
-`DUE_REPOST_LIMIT` past, so no re-plan would post it, and its Dose is before today, so Today no longer
-shows *Snoozed until* (`SnoozeEntity.outlivedAt`). Without it, every unanswered Snooze stays forever.
+`DUE_REPOST_LIMIT` past, so its Dose is Missed and no re-plan would post it, and its Dose is before
+today (`SnoozeEntity.outlivedAt`). Without it, every unanswered Snooze stays forever.
 The Snooze and the Taken both write and cancel under the planner's lock, as does deleting a Medicine.
 
 **Decided by the owner, 2026-11-13: the Snooze length is fixed, 10
