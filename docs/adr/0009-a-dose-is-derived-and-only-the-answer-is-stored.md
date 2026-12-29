@@ -67,3 +67,13 @@ Undo puts back the Snooze its answer deleted, so the Dose returns to exactly the
 answer hands that Snooze back with the record it wrote. Undo restores the Dose's state only: a
 Reminder the answer took out of the tray does not come back. Undo is offered on Today only, for Taken
 and Skipped alike.
+
+A Dose is **Missed** when it is unanswered and a re-plan would no longer post it: `DUE_REPOST_LIMIT`
+(2 hours) past its Reminder time, or once the same Medicine's next Dose has reached its Time, across
+midnight too. The planner and Today ask the same function (`isCurrent` in `data/Doses.kt`), so no Dose
+is called Missed while a Reminder of it can still come. It stays answerable on Today, with the real
+answer time. Yesterday's Doses stay on Today while they are not Missed, and an answered one until two
+hours after the later of its Time and its answer (`docs/phase-2.md` §3).
+
+A Snooze's end never brings the Reminder before the Dose's Time. It can lie before it only after a
+flight west, and the Dose is then reminded at its Time where the phone now is.

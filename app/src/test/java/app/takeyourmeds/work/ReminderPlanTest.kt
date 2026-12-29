@@ -37,7 +37,7 @@ class ReminderPlanTest {
     @Test
     fun `a firing posts what lies between its armed time and now, then arms the next`() {
         assertEquals(
-            listOf("a" to at(9), "b" to at(9, 5)) to instant(21),
+            listOf("a" to at(9), "b" to at(9, 5)) to instant(9, 30),
             plan(Replan.Fired(instant(9)), instant(9, 6)),
         )
     }
@@ -45,14 +45,14 @@ class ReminderPlanTest {
     @Test
     fun `a boot after a Time re-posts what is still Due, then arms the next`() {
         assertEquals(
-            listOf("a" to at(9), "b" to at(9, 5)) to instant(21),
+            listOf("a" to at(9), "b" to at(9, 5)) to instant(9, 35),
             plan(Replan.Repost, instant(9, 30)),
         )
     }
 
     @Test
     fun `a re-plan that only arms posts nothing, however much is Due`() {
-        assertEquals(emptyList<Pair<String, LocalDateTime>>() to instant(21), plan(Replan.Arm, instant(9, 30)))
+        assertEquals(emptyList<Pair<String, LocalDateTime>>() to instant(9, 35), plan(Replan.Arm, instant(9, 30)))
     }
 
     @Test
@@ -66,7 +66,7 @@ class ReminderPlanTest {
     @Test
     fun `a re-plan that only arms, after its armed time and before the alarm lands, posts what the alarm would have`() {
         assertEquals(
-            listOf("a" to at(9), "b" to at(9, 5)) to instant(21),
+            listOf("a" to at(9), "b" to at(9, 5)) to instant(9, 35),
             plan(Replan.Arm, instant(9, 30), lastArmed = instant(9)),
         )
     }
@@ -82,7 +82,7 @@ class ReminderPlanTest {
     @Test
     fun `a firing later than an alarm a re-plan replaced posts from the earlier one`() {
         assertEquals(
-            listOf("a" to at(9), "b" to at(9, 5)) to instant(21),
+            listOf("a" to at(9), "b" to at(9, 5)) to instant(9, 30),
             plan(Replan.Fired(instant(9, 5)), instant(9, 6), lastArmed = instant(9)),
         )
     }
@@ -93,7 +93,7 @@ class ReminderPlanTest {
         assertEquals(instant(9, 10), armed.postedThrough)
 
         assertEquals(
-            emptyList<Pair<String, LocalDateTime>>() to instant(21),
+            emptyList<Pair<String, LocalDateTime>>() to instant(9, 30),
             plan(
                 Replan.Fired(instant(9)),
                 instant(9, 11),
@@ -106,7 +106,7 @@ class ReminderPlanTest {
     @Test
     fun `a firing still posts what fell Due after the last re-plan that posted`() {
         assertEquals(
-            listOf("b" to at(9, 5)) to instant(21),
+            listOf("b" to at(9, 5)) to instant(9, 30),
             plan(Replan.Fired(instant(9)), instant(9, 6), postedThrough = instant(9, 2)),
         )
     }
@@ -144,7 +144,7 @@ class ReminderPlanTest {
     @Test
     fun `an Undo posts that Snooze end even when another Reminder was posted after it`() {
         assertEquals(
-            listOf("a" to at(9)) to instant(21),
+            listOf("a" to at(9)) to instant(12, 40),
             plan(
                 Replan.Undone(DoseKey("a", at(9)), answeredAt = instant(12, 9, second = 55)),
                 instant(12, 10, second = 6),
@@ -161,7 +161,7 @@ class ReminderPlanTest {
         assertEquals(listOf(DoseKey("a", at(9))), posted.post.map { it.key })
 
         assertEquals(
-            emptyList<Pair<String, LocalDateTime>>() to instant(21),
+            emptyList<Pair<String, LocalDateTime>>() to instant(12, 40),
             plan(
                 Replan.Undone(DoseKey("a", at(9)), answeredAt = instant(12, 10, second = 15)),
                 instant(12, 10, second = 20),
@@ -190,6 +190,109 @@ class ReminderPlanTest {
         val boot = planReminders(Replan.Repost, instant(9, 30), WARSAW, sources, null, instant(9, 10))
         assertEquals(listOf("a" to at(9), "b" to at(9, 5)), boot.post.map { it.medicineId to it.scheduledAt })
         assertEquals(instant(9, 30), boot.postedThrough)
+    }
+
+    private val nineA = DoseKey("a", at(9))
+
+    @Test
+    fun `a Follow-up is marked as one, beside another Medicine's first Reminder that is not`() {
+        val withHalfPast = sources.copy(schedules = listOf(schedule("a", "09:00"), schedule("b", "09:30")))
+
+        val first = planReminders(Replan.Fired(instant(9)), instant(9), WARSAW, withHalfPast, instant(9))
+        val second =
+            planReminders(
+                Replan.Fired(instant(9, 30)),
+                instant(9, 30),
+                WARSAW,
+                withHalfPast,
+                first.armFor,
+                first.postedThrough,
+            )
+
+        assertEquals(listOf(nineA) to emptySet<DoseKey>(), first.post.map { it.key } to first.followUps)
+        assertEquals(listOf(nineA, DoseKey("b", at(9, 30))), second.post.map { it.key })
+        assertEquals(setOf(nineA), second.followUps)
+    }
+
+    @Test
+    fun `a firing late enough to cover both times posts once, as the first Reminder`() {
+        val late = planReminders(Replan.Fired(instant(9)), instant(9, 31), WARSAW, sources, instant(9))
+
+        assertEquals(listOf(nineA, DoseKey("b", at(9, 5))), late.post.map { it.key })
+        assertEquals(emptySet<DoseKey>(), late.followUps)
+        assertEquals(instant(9, 35), late.armFor)
+    }
+
+    @Test
+    fun `a re-post after the Follow-up's time is not a Follow-up`() {
+        val boot = planReminders(Replan.Repost, instant(9, 40), WARSAW, sources, instant(9, 30), instant(9))
+
+        assertEquals(
+            listOf(nineA, DoseKey("b", at(9, 5))) to emptySet<DoseKey>(),
+            boot.post.map { it.key } to boot.followUps,
+        )
+    }
+
+    @Test
+    fun `a boot between the Reminder and the Follow-up keeps the Follow-up`() {
+        val boot = planReminders(Replan.Repost, instant(9, 10), WARSAW, sources, instant(9, 30), instant(9, 5))
+        assertEquals(instant(9, 30), boot.armFor)
+
+        val fired =
+            planReminders(
+                Replan.Fired(instant(9, 30)),
+                instant(9, 30),
+                WARSAW,
+                sources,
+                boot.armFor,
+                boot.postedThrough,
+            )
+        assertEquals(listOf(nineA) to setOf(nineA), fired.post.map { it.key } to fired.followUps)
+    }
+
+    @Test
+    fun `a queued firing does not post a Follow-up twice`() {
+        val early = planReminders(Replan.Arm, instant(9, 30), WARSAW, sources, instant(9, 30), instant(9, 5))
+        assertEquals(setOf(nineA), early.followUps)
+
+        assertEquals(
+            emptyList<Pair<String, LocalDateTime>>() to instant(9, 35),
+            plan(
+                Replan.Fired(instant(9, 30)),
+                instant(9, 30, second = 2),
+                lastArmed = early.armFor,
+                postedThrough = early.postedThrough,
+            ),
+        )
+    }
+
+    @Test
+    fun `an Undo posts the Follow-up whose time passed while the Dose was answered, marked as one`() {
+        val undone =
+            planReminders(
+                Replan.Undone(nineA, answeredAt = instant(9, 29, second = 55)),
+                instant(9, 30, second = 5),
+                WARSAW,
+                sources,
+                instant(9, 35),
+                instant(9, 5),
+            )
+
+        assertEquals(listOf(nineA) to setOf(nineA), undone.post.map { it.key } to undone.followUps)
+        assertEquals(instant(9, 35), undone.armFor)
+    }
+
+    @Test
+    fun `an Undo does not post again a Follow-up posted before the answer`() {
+        assertEquals(
+            emptyList<Pair<String, LocalDateTime>>() to instant(9, 35),
+            plan(
+                Replan.Undone(nineA, answeredAt = instant(9, 30, second = 10)),
+                instant(9, 30, second = 15),
+                lastArmed = instant(9, 35),
+                postedThrough = instant(9, 30),
+            ),
+        )
     }
 
     @Test

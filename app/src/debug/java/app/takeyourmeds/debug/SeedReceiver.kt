@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * adb shell am broadcast -n <pkg>.debug/app.takeyourmeds.debug.SeedReceiver -f 0x00000020 --es variant ""
  * ```
  *
- * `today` and `soon` (`--ei minutes 3`) go on top of the plain seed. Every seed re-plans the alarm.
+ * `today`, `late` and `soon` (`--ei minutes 3`) go on top of the plain seed. Every seed re-plans the alarm.
  *
  * ## The two things that make this work from `adb`
  *
@@ -53,6 +53,7 @@ class SeedReceiver : BroadcastReceiver() {
                     // being the same fixture it was last week.
                     "" -> SampleData.seed(app.container.medicines)
                     "today" -> SampleData.seedToday(app.container.medicines, app.container.doses)
+                    "late" -> SampleData.seedLate(app.container.medicines, app.container.doses)
                     "soon" ->
                         SampleData.seedSoon(
                             app.container.medicines,

@@ -1,5 +1,6 @@
 package app.takeyourmeds.ui.today
 
+import app.takeyourmeds.data.DAY
 import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseKey
 import app.takeyourmeds.data.DoseRepository
@@ -47,7 +48,7 @@ class TodayViewModelTest {
     private val snoozes = FakeSnoozeDao()
     private val reminders = FakeReminders()
 
-    private var now: Instant = instant(12)
+    private var now: Instant = instant(9)
     private val ticks = MutableStateFlow(now)
 
     @Before fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -105,7 +106,7 @@ class TodayViewModelTest {
                     LocalTime.of(8, 0) to listOf("Metformin", "Vitamin D"),
                     LocalTime.of(20, 0) to listOf("Metformin"),
                 ),
-                groups.map { group -> group.time to group.doses.map { it.name } },
+                groups.map { group -> group.at.toLocalTime() to group.doses.map { it.name } },
             )
         }
 
@@ -243,6 +244,107 @@ class TodayViewModelTest {
             today.undo(key)
 
             assertEquals(listOf<Replan>(Replan.Undone(key, instant(12, 9))), reminders.replans)
+        }
+
+    @Test
+    fun `an unanswered Dose is Missed two hours after its Reminder time and can still be answered either way`() =
+        runTest {
+            val key = DoseKey("metformin", at(8))
+            val today = today()
+            val offered = offersOf(today)
+            tick(instant(9, 59))
+            assertEquals(DoseState.Due, today.row("metformin", 8).state)
+            tick(instant(10))
+            assertEquals(DoseState.Missed, today.row("metformin", 8).state)
+
+            for ((answer, state) in listOf(
+                DoseAnswer.Skipped to DoseState.Skipped,
+                DoseAnswer.Taken to DoseState.Taken,
+            )) {
+                tick(instant(12, 5))
+                today.answer(key, answer)
+                assertEquals(state, today.row("metformin", 8).state)
+                assertEquals(
+                    instant(12, 5),
+                    records.rows.value
+                        .single()
+                        .answeredAt,
+                )
+
+                today.undo(key)
+                assertEquals(DoseState.Missed, today.row("metformin", 8).state)
+            }
+            assertEquals(listOf(DoseAnswer.Skipped, DoseAnswer.Taken), offered.map { it.answer })
+        }
+
+    @Test
+    fun `Undo of an answer to a Dose snoozed past its bound makes it Due, not Missed`() =
+        runTest {
+            val key = DoseKey("metformin", at(8))
+            snoozes.rows.value = listOf(SnoozeEntity("metformin", at(8), until = instant(11)))
+            tick(instant(11, 10))
+            val today = today()
+
+            today.answer(key, DoseAnswer.Taken)
+            today.undo(key)
+
+            assertEquals(DoseState.Due, today.row("metformin", 8).state)
+        }
+
+    private val lateYesterday = at(23, 30, day = DAY.minusDays(1))
+
+    private fun TodayViewModel.headers() = state.value.groups.map { it.at to it.isYesterday }
+
+    @Test
+    fun `a daily late Dose shows yesterday's first and today's apart, until yesterday's is Missed`() =
+        runTest {
+            schedules.rows.value = listOf(schedule("metformin", "23:30"))
+            tick(instant(0, 20))
+            val today = today()
+
+            assertEquals(listOf(lateYesterday to true, at(23, 30) to false), today.headers())
+            assertEquals(
+                listOf(DoseState.Due, DoseState.Upcoming),
+                today.state.value.groups
+                    .map { it.doses.single().state },
+            )
+
+            tick(instant(1, 30))
+
+            assertEquals(listOf(at(23, 30) to false), today.headers())
+        }
+
+    @Test
+    fun `yesterday's Dose snoozed past midnight and answered late stays two hours after its answer`() =
+        runTest {
+            schedules.rows.value = listOf(schedule("metformin", "23:30"))
+            snoozes.rows.value = listOf(SnoozeEntity("metformin", lateYesterday, until = instant(0, 15)))
+            tick(instant(1, 40))
+            val today = today()
+
+            today.answer(DoseKey("metformin", lateYesterday), DoseAnswer.Taken)
+
+            tick(instant(1, 41))
+            assertEquals(
+                DoseState.Taken,
+                today.state.value.groups
+                    .first()
+                    .doses
+                    .single()
+                    .state,
+            )
+            tick(instant(3, 39))
+            assertEquals(listOf(lateYesterday to true, at(23, 30) to false), today.headers())
+            tick(instant(3, 40))
+            assertEquals(listOf(at(23, 30) to false), today.headers())
+        }
+
+    @Test
+    fun `yesterday's early Doses never come back`() =
+        runTest {
+            tick(instant(0, 1))
+
+            assertEquals(listOf(at(8) to false, at(20) to false), today().headers())
         }
 
     @Test

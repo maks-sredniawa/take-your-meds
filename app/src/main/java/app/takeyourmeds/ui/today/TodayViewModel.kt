@@ -15,6 +15,7 @@ import app.takeyourmeds.data.DoseState
 import app.takeyourmeds.data.MedicineEntity
 import app.takeyourmeds.data.MedicineRepository
 import app.takeyourmeds.data.WrittenAnswer
+import app.takeyourmeds.data.dosesOnToday
 import app.takeyourmeds.data.stateAt
 import app.takeyourmeds.tip.HomeTipAsk
 import app.takeyourmeds.work.Grants
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -56,7 +58,8 @@ data class UndoOffer(
 )
 
 data class TimeGroup(
-    val time: LocalTime,
+    val at: LocalDateTime,
+    val isYesterday: Boolean,
     val doses: List<DoseRow>,
 )
 
@@ -110,23 +113,23 @@ class TodayViewModel(
     val undoOffers: Flow<UndoOffer> = offers.receiveAsFlow()
 
     // One collection of the clock, so a Dose list is never paired with another day's minute.
-    private val today: Flow<Pair<Moment, List<Dose>>> =
+    private val yesterdayAndToday: Flow<Pair<Moment, List<Dose>>> =
         ticks.flatMapLatest { now ->
             val moment = Moment(now, zone())
-            doses.observeDay(moment.day, moment.zone).map { moment to it }
+            doses.observeDays(moment.day.minusDays(1), moment.day, moment.zone).map { moment to it }
         }
 
     val state: StateFlow<TodayUiState> =
         combine(
-            today,
+            yesterdayAndToday,
             medicines.observeAll(),
             tipAsk.due,
             doses.observeAnyScheduled(),
             this.grants,
-        ) { (moment, dayDoses), all, tip, scheduled, grants ->
+        ) { (moment, derived), all, tip, scheduled, grants ->
             val blocked = scheduled && (!grants.notificationsAllowed || grants.mutedChannel != null)
             TodayUiState(
-                groups = groupsOf(dayDoses, all.associateBy { it.id }, moment),
+                groups = groupsOf(derived, all.associateBy { it.id }, moment),
                 loading = false,
                 showTipAsk = tip,
                 blocked = blocked,
@@ -140,7 +143,7 @@ class TodayViewModel(
         viewModelScope.launch { tipAsk.refreshIfDue() }
     }
 
-    /** Only a Due Dose: an early answer would silence its Reminder (`docs/phase-1.md` §3). */
+    /** Due or Missed, not a Dose ahead: an early answer would silence its Reminder (`docs/phase-1.md` §3). */
     fun answer(
         key: DoseKey,
         answer: DoseAnswer,
@@ -149,7 +152,7 @@ class TodayViewModel(
             state.value.groups
                 .flatMap { it.doses }
                 .find { it.key == key } ?: return
-        if (row.state != DoseState.Due) return
+        if (row.state != DoseState.Due && row.state != DoseState.Missed) return
         viewModelScope.launch {
             val medicine = medicines.observeById(key.medicineId).first() ?: return@launch
             val written = reminders.answer(key) { doses.answer(medicine, key.scheduledAt, answer, now()) }
@@ -204,26 +207,30 @@ class TodayViewModel(
 private val WrittenAnswer.key: DoseKey get() = DoseKey(record.medicineId, record.scheduledAt)
 
 private fun groupsOf(
-    today: List<Dose>,
+    doses: List<Dose>,
     medicines: Map<String, MedicineEntity>,
     moment: Moment,
 ): List<TimeGroup> =
-    today
-        .mapNotNull { dose -> rowOf(dose, medicines[dose.medicineId], moment) }
-        .groupBy { it.key.scheduledAt.toLocalTime() }
+    dosesOnToday(moment.now, moment.zone, doses)
+        .mapNotNull { dose -> rowOf(dose, stateAt(dose, moment.now, doses), medicines[dose.medicineId], moment) }
+        .groupBy { it.key.scheduledAt }
         .toSortedMap()
-        .map { (time, rows) ->
-            TimeGroup(time, rows.sortedWith(compareBy({ it.name.lowercase() }, { it.key.medicineId })))
+        .map { (at, rows) ->
+            TimeGroup(
+                at,
+                at.toLocalDate() < moment.day,
+                rows.sortedWith(compareBy({ it.name.lowercase() }, { it.key.medicineId })),
+            )
         }
 
 /** A Dose of a deleted Medicine is shown only while it carries its answer, under the name it was answered with. */
 private fun rowOf(
     dose: Dose,
+    state: DoseState,
     medicine: MedicineEntity?,
     moment: Moment,
 ): DoseRow? {
     val record = dose.record
-    val state = stateAt(dose, moment.now)
     return DoseRow(
         key = dose.key,
         name = medicine?.name ?: record?.medicineName ?: return null,

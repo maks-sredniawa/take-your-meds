@@ -7,21 +7,25 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** The re-post window of `docs/phase-1.md` §5. */
+/** How long after its Reminder time an unanswered Dose is re-posted, and Due before it is Missed. */
 val DUE_REPOST_LIMIT: Duration = Duration.ofHours(2)
 
 val SNOOZE_LENGTH: Duration = Duration.ofMinutes(10)
 
+val FOLLOW_UP_AFTER: Duration = Duration.ofMinutes(30)
+
 enum class DoseState {
     Upcoming,
     Due,
+    Missed,
     Taken,
     Skipped,
 }
 
 /**
  * A Dose (ADR-0009), derived for one zone: [timeAt] is its Time on that zone's clock, and
- * [reminderAt] is when its Reminder is due, the Snooze's end while one is pending.
+ * [reminderAt] is when its Reminder is due, the Snooze's end while one is pending. A time-zone change
+ * can move the Time past a Snooze's end, and the Dose is then reminded at its Time.
  */
 data class Dose(
     val medicineId: String,
@@ -32,7 +36,9 @@ data class Dose(
 ) {
     val key: DoseKey get() = DoseKey(medicineId, scheduledAt)
 
-    val reminderAt: Instant get() = snoozedUntil ?: timeAt
+    val reminderAt: Instant get() = maxOf(snoozedUntil ?: timeAt, timeAt)
+
+    val followUpAt: Instant get() = reminderAt + FOLLOW_UP_AFTER
 }
 
 fun dosesOn(
@@ -69,15 +75,39 @@ fun dosesOn(
         }.sortedWith(compareBy({ it.scheduledAt }, { it.medicineId }))
 }
 
+/** [doses] holds [dose]'s neighbours through today: the same Medicine's next Dose ends it (`docs/phase-2.md` §3). */
 fun stateAt(
     dose: Dose,
     now: Instant,
+    doses: List<Dose>,
 ): DoseState =
     when (dose.record?.answer) {
         DoseAnswer.Taken -> DoseState.Taken
         DoseAnswer.Skipped -> DoseState.Skipped
-        null -> if (now >= dose.timeAt) DoseState.Due else DoseState.Upcoming
+        null ->
+            when {
+                now < dose.timeAt -> DoseState.Upcoming
+                dose.isCurrent(now, doses) -> DoseState.Due
+                else -> DoseState.Missed
+            }
     }
+
+/** The Doses Today shows, out of yesterday's and today's: all of today's, and yesterday's late ones. */
+fun dosesOnToday(
+    now: Instant,
+    zone: ZoneId,
+    doses: List<Dose>,
+): List<Dose> {
+    val today = now.atZone(zone).toLocalDate()
+    return doses.filter { dose ->
+        val answeredAt = dose.record?.answeredAt
+        when {
+            dose.scheduledAt.toLocalDate() == today -> true
+            answeredAt == null -> dose.isCurrent(now, doses)
+            else -> Duration.between(maxOf(dose.timeAt, answeredAt), now) < DUE_REPOST_LIMIT
+        }
+    }
+}
 
 fun nextReminderTime(
     now: Instant,
@@ -87,13 +117,28 @@ fun nextReminderTime(
     snoozes: List<SnoozeEntity>,
 ): Instant? {
     val today = now.atZone(zone).toLocalDate()
-    // From yesterday, because a Snooze can carry yesterday's last Dose past midnight.
-    return dosesFrom(today.minusDays(1), today.plusDays(1), zone, schedules, records, snoozes)
-        .filter { it.record == null && it.reminderAt > now }
-        .minOfOrNull { it.reminderAt }
+    // From yesterday, because a Snooze or a Follow-up can carry yesterday's last Dose past midnight.
+    val doses = dosesFrom(today.minusDays(1), today.plusDays(1), zone, schedules, records, snoozes)
+    return doses.flatMap { it.reminderTimes(doses, schedules) }.filter { it > now }.minOrNull()
 }
 
-private fun dosesFrom(
+/**
+ * A Dose's Reminder time and its Follow-up's, the one rule for arming and posting alike, so no alarm
+ * wakes the phone to post nothing (`docs/phase-2.md` §2).
+ */
+private fun Dose.reminderTimes(
+    doses: List<Dose>,
+    schedules: List<ScheduleEntity>,
+): List<Instant> {
+    if (record != null) return emptyList()
+    val stillScheduled =
+        schedules.any {
+            it.medicineId == medicineId && it.validUntil == null && scheduledAt.toLocalTime() in it.times
+        }
+    return listOfNotNull(reminderAt, followUpAt.takeIf { stillScheduled }).filter { isCurrent(it, doses) }
+}
+
+fun dosesFrom(
     first: LocalDate,
     last: LocalDate,
     zone: ZoneId,
@@ -106,6 +151,7 @@ private fun dosesFrom(
         .flatMap { dosesOn(it, zone, schedules, records, snoozes) }
         .toList()
 
+/** A Dose whose Reminder time or Follow-up time is in the window, once even when both are. */
 fun dosesToPost(
     armedFor: Instant,
     now: Instant,
@@ -115,7 +161,9 @@ fun dosesToPost(
     snoozes: List<SnoozeEntity>,
 ): List<Dose> {
     val doses = dosesAround(now, zone, schedules, records, snoozes)
-    return doses.filter { it.record == null && it.reminderAt in armedFor..now && it.isCurrent(now, doses) }
+    return doses.filter { dose ->
+        dose.isCurrent(now, doses) && dose.reminderTimes(doses, schedules).any { it in armedFor..now }
+    }
 }
 
 fun dosesToRepost(
@@ -153,6 +201,7 @@ fun SnoozeEntity.outlivedAt(
     Duration.between(until, now) >= DUE_REPOST_LIMIT &&
         scheduledAt.toLocalDate() < now.atZone(zone).toLocalDate()
 
+/** Not yet Missed, for a Dose whose Time has come: what a re-plan may still post. */
 private fun Dose.isCurrent(
     now: Instant,
     doses: List<Dose>,

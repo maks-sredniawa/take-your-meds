@@ -59,10 +59,12 @@
     <string name="today_empty">Nothing scheduled today. Give a medicine its times in Medicines.</string>
     <string name="today_none_left">Nothing left today. The next dose is tomorrow.</string>
     <string name="dose_due">Due</string>
+    <string name="today_header_yesterday">Yesterday, %1$s</string>
     <string name="dose_taken_at">Taken at %1$s</string>
     <string name="dose_snoozed_until">Snoozed until %1$s</string>
     <string name="dose_mark_taken">Mark as taken</string>
     <string name="dose_marked_taken">Marked as taken</string>
+    <string name="dose_missed">Missed</string>
     <string name="dose_skip">Skip</string>
     <string name="dose_skipped">Skipped</string>
     <string name="dose_marked_skipped">Marked as skipped</string>
@@ -85,9 +87,12 @@
     <string name="ask_not_now">Not now</string>
     <!-- The Reminder (phase-1.md §5). Its title is the Medicine's name. reminder_text: %1$s is the
          Amount, %2$s the Dose's Time. The public version is what a lock screen hiding sensitive
-         content shows, so it names no Medicine. -->
+         content shows, so it names no Medicine. The followup pair is the Follow-up's; it stays in
+         the tray after its Dose is Missed, so it does not say "due". -->
     <string name="reminder_text">%1$s · your %2$s dose</string>
     <string name="reminder_text_public">A dose is due at %1$s</string>
+    <string name="reminder_text_followup">Not answered yet · %1$s · your %2$s dose</string>
+    <string name="reminder_text_followup_public">A dose from %1$s is not answered yet</string>
     <string name="reminder_action_taken">Taken</string>
     <string name="reminder_action_snooze">Snooze %d min</string>
     <string name="reminder_action_skip">Skip</string>

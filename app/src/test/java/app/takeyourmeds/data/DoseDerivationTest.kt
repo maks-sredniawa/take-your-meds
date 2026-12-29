@@ -51,7 +51,7 @@ class DoseDerivationTest {
         val today = doses(old, new)
 
         assertEquals(listOf(at(9), at(21)), today.map { it.scheduledAt })
-        assertEquals(DoseState.Due, stateAt(today.first(), instant(9, second = 30)))
+        assertEquals(DoseState.Due, stateAt(today.first(), instant(9, second = 30), today))
     }
 
     @Test
@@ -148,7 +148,7 @@ class DoseDerivationTest {
         val today = doses(schedule("m", "21:00"), records = listOf(taken("m", at(9))))
 
         assertEquals(listOf(at(9), at(21)), today.map { it.scheduledAt })
-        assertEquals(DoseState.Taken, stateAt(today.first(), instant(22)))
+        assertEquals(DoseState.Taken, stateAt(today.first(), instant(22), today))
     }
 
     @Test
@@ -166,16 +166,15 @@ class DoseDerivationTest {
 
         assertEquals(at(9), dose.scheduledAt)
         assertEquals(until, dose.reminderAt)
-        assertEquals(DoseState.Due, stateAt(dose, instant(9, 5)))
+        assertEquals(DoseState.Due, stateAt(dose, instant(9, 5), listOf(dose)))
     }
 
     @Test
     fun `a Dose ahead of its Time is neither Due nor Taken, and Due from its minute`() {
         val dose = doses(schedule("m", "09:00")).single()
 
-        assertEquals(DoseState.Upcoming, stateAt(dose, instant(8, 59, second = 59)))
-        assertEquals(DoseState.Due, stateAt(dose, instant(9)))
-        assertEquals(DoseState.Due, stateAt(dose, instant(23, 59)))
+        assertEquals(DoseState.Upcoming, stateAt(dose, instant(8, 59, second = 59), listOf(dose)))
+        assertEquals(DoseState.Due, stateAt(dose, instant(9), listOf(dose)))
     }
 
     @Test
@@ -183,6 +182,6 @@ class DoseDerivationTest {
         val record = taken("m", at(9)).copy(answer = DoseAnswer.Skipped)
         val dose = dosesOn(DAY, WARSAW, listOf(schedule("m", "09:00")), listOf(record), emptyList()).single()
 
-        assertEquals(DoseState.Skipped, stateAt(dose, instant(10)))
+        assertEquals(DoseState.Skipped, stateAt(dose, instant(10), listOf(dose)))
     }
 }

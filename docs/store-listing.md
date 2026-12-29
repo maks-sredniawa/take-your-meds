@@ -169,14 +169,14 @@ Bez zgody na dokładne alarmy Android może dostarczyć przypomnienie z godzinny
 
 ### 0.5.0
 
-**English** — 242/500:
+**English** — 405/500:
 
 ```
-Skip: a dose you decide not to take can now be marked as skipped, with the Skip button on its reminder or on Today. It stays on Today as skipped. Undo on Today works for both taken and skipped, and brings back the dose's snooze if it had one.
+A dose you have not answered is now reminded once more, 30 minutes later. After two hours, or at the medicine's next dose, Today shows it as missed, and you can still answer it. A late dose from yesterday stays on Today until then. New Skip button, on the reminder and on Today, for a dose you decide not to take. Undo on Today works for taken and skipped, and brings back the dose's snooze if it had one.
 ```
 
-**Polish** — 292/500:
+**Polish** — 440/500:
 
 ```
-Pomijanie: dawkę, której postanawiasz nie przyjąć, można teraz oznaczyć jako pominiętą przyciskiem Pomiń na przypomnieniu lub na karcie Dziś. Zostaje na karcie Dziś jako pominięta. Cofnij na karcie Dziś działa dla dawki przyjętej i pominiętej, a jeśli dawka miała drzemkę, przywraca także ją.
+O dawce bez odpowiedzi aplikacja przypomina jeszcze raz, po 30 minutach. Po dwóch godzinach lub o porze następnej dawki tego leku karta Dziś pokazuje ją jako dawkę bez odpowiedzi, nadal z możliwością odpowiedzi. Późna dawka z wczoraj zostaje do tego czasu na karcie Dziś. Nowy przycisk Pomiń, na przypomnieniu i karcie Dziś, dla dawki, której postanawiasz nie przyjąć. Cofnij działa dla dawki przyjętej i pominiętej i przywraca jej drzemkę.
 ```

@@ -45,10 +45,12 @@
     <string name="today_empty">Na dziś nic nie zaplanowano. Ustaw godziny leku w zakładce Leki.</string>
     <string name="today_none_left">Na dziś nic więcej nie zostało. Następna dawka jest jutro.</string>
     <string name="dose_due">Do przyjęcia</string>
+    <string name="today_header_yesterday">Wczoraj, %1$s</string>
     <string name="dose_taken_at">Przyjęto o %1$s</string>
     <string name="dose_snoozed_until">Drzemka do %1$s</string>
     <string name="dose_mark_taken">Oznacz jako przyjętą</string>
     <string name="dose_marked_taken">Oznaczono jako przyjętą</string>
+    <string name="dose_missed">Bez odpowiedzi</string>
     <string name="dose_skip">Pomiń</string>
     <string name="dose_skipped">Pominięto</string>
     <string name="dose_marked_skipped">Oznaczono jako pominiętą</string>
@@ -68,6 +70,8 @@
     <string name="ask_not_now">Nie teraz</string>
     <string name="reminder_text">%1$s · dawka o %2$s</string>
     <string name="reminder_text_public">Dawka do przyjęcia o %1$s</string>
+    <string name="reminder_text_followup">Jeszcze bez odpowiedzi · %1$s · dawka o %2$s</string>
+    <string name="reminder_text_followup_public">Dawka z godziny %1$s jest jeszcze bez odpowiedzi</string>
     <string name="reminder_action_taken">Przyjęto</string>
     <string name="reminder_action_snooze">Drzemka %d min</string>
     <string name="reminder_action_skip">Pomiń</string>

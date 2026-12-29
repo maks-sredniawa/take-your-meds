@@ -91,3 +91,20 @@ and a foreground-service declaration for a few events a day.
   hour, so a Reminder armed hours ahead with the grant refused can land up to an hour late, and in
   deep Doze it landed at the window's end, 60 minutes late. Today's banner and the exact-alarm ask say
   *an hour or more*, not *a few minutes*.
+
+## Amendment, 2026-12-29
+
+- **The Follow-up is 30 minutes after the Reminder time** (`FOLLOW_UP_AFTER`; owner, 2026-12-29),
+  derived and never stored. A Snooze moves the Reminder time, so the Follow-up moves with it, and a
+  Snooze tapped on the Follow-up earns another.
+- **It alerts again.** It replaces its Dose's first Reminder under the same tag, and an update to a
+  visible notification is silent under `setOnlyAlertOnce(true)`, so the plan names which posted Doses
+  are Follow-ups and those are built with `false`. A firing that covers both times posts once, as the
+  first Reminder, and so does a re-post.
+- **No alarm is armed that would post nothing.** One rule serves arming and posting: no Follow-up and
+  no Snooze end at or after the same Medicine's next Dose, and no Follow-up once the Dose's Time has
+  left the Schedule in force. A pending Snooze survives that removal, because the user asked for it.
+- **An Undo posts a Follow-up whose time passed while the Dose was answered**, as it does a Snooze's
+  end.
+- *Today is not bound by it*, said above of the two-hour bound, no longer holds: the bound now decides
+  when a Dose is Missed, and how long yesterday's Doses stay on Today (ADR-0009).
