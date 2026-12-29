@@ -30,7 +30,7 @@ The phone is left in whatever configuration the last cell used; `--restore` puts
 **It runs on an emulator as well as on the phone.** Navigation mode is set through whichever
 mechanism the device family actually reads — see [set_nav_mode] — and the configurations a device
 cannot be put into are dropped by name rather than captured under a label that would be a lie; see
-[usable_configs], which is what keeps API 26-28 honest about having no gesture navigation at all.
+[usable_configs].
 """
 
 from __future__ import annotations
@@ -172,15 +172,9 @@ def api_level() -> int:
     return _API
 
 
-# Gesture navigation is Android 10. Below it the platform has no gestural overlay to enable and no
-# `force_fsg_nav_bar` to set, so a "gesture" cell on API 26-28 is a three-button cell wearing the
-# wrong name — see [usable_configs].
-GESTURE_MIN_API = 29
-
 # `POST_NOTIFICATIONS` is Android 13. Below it the permission does not exist, `pm grant` fails with
 # a non-zero exit, and there is nothing to grant anyway: notifications are on until an owner turns
-# them off, so the banner the grant below exists to avoid cannot appear. The first nightly matrix
-# run died here on API 26, one minute in.
+# them off, so the banner the grant below exists to avoid cannot appear.
 POST_NOTIFICATIONS_MIN_API = 33
 
 # `SCHEDULE_EXACT_ALARM` is Android 12. Below it exact alarms need no grant and the appop does not exist.
@@ -198,7 +192,7 @@ NAVBAR_OVERLAYS = {
     "threebutton": "com.android.internal.systemui.navbar.threebutton",
 }
 
-# `cmd overlay list`, read once. Not every image that reports API 29+ actually ships the overlays:
+# `cmd overlay list`, read once. Not every image actually ships the overlays:
 # the first nightly matrix run died one minute in on `enable-exclusive` returning 255 on the API 34
 # `aosp_atd` emulator, while API 36 on the *same* target went straight through. An emulator image is
 # free to omit a system overlay, and an API level is not a promise that it did not.
@@ -206,7 +200,7 @@ _OVERLAY_LIST: "str | None" = None
 
 
 # `secure navigation_mode`: the platform's own record of which navigation the device is in, and the
-# only reading left when the overlays are missing. 1 is the two-button mode of Android 9-10, which
+# only reading left when the overlays are missing. 1 is the two-button mode of older images, which
 # this matrix has no cell for.
 NAV_MODE_SETTING = {"0": "threebutton", "2": "gesture"}
 
@@ -239,12 +233,6 @@ def set_nav_mode(nav: str) -> None:
     """Put the device into `nav`, by whichever mechanism its family actually reads."""
     if device_family() == "miui":
         shell(f"settings put global force_fsg_nav_bar {1 if nav == 'gesture' else 0}")
-        return
-    if api_level() < GESTURE_MIN_API:
-        # Three-button is the only navigation this platform has and it is already in place, so the
-        # honest action is none. `enable-exclusive` is not reliably present this far back either,
-        # and [usable_configs] has already dropped the gesture cells — so `nav` can only be
-        # "threebutton" by the time control reaches here.
         return
     if not navbar_overlay_present(nav):
         # Same shape of no-op, reached a different way: an image with no navigation overlays cannot
@@ -279,11 +267,6 @@ def unreachable_reason(config: "Config") -> "Unreachable | None":
     # all present and all disabled on that phone — so their absence would say nothing there.
     if device_family() == "miui":
         return None
-    if config.nav == "gesture" and api_level() < GESTURE_MIN_API:
-        return Unreachable(f"gesture navigation needs API {GESTURE_MIN_API} (this is {api_level()})")
-    if api_level() < GESTURE_MIN_API:
-        # Three-button is the only navigation the platform has, and it is already in place.
-        return None
     if navbar_overlay_present(config.nav):
         return None
     # No overlay for this mode: the device cannot be moved into it. It may already be there, which
@@ -301,11 +284,11 @@ def unreachable_reason(config: "Config") -> "Unreachable | None":
 def usable_configs(configs: "list[Config]") -> "tuple[list[Config], list[tuple[Config, Unreachable]]]":
     """Split the requested configs into the ones this device can be put into, and the rest.
 
-    **A skipped cell and a silently wrong one are not the same result.** Below API 29 there is no
-    gesture navigation on the platform, so pinning one leaves the three-button bar exactly where it
-    was — and the cell would capture, check and report "clean" under a name describing a
-    configuration the device was never in. That is the failure [_PINNED] exists to prevent, arriving
-    by a different road, and it is worse in CI where nobody is watching the screen.
+    **A skipped cell and a silently wrong one are not the same result.** On an image without the
+    gestural overlay, pinning gesture leaves the three-button bar exactly where it was — and the cell
+    would capture, check and report "clean" under a name describing a configuration the device was
+    never in. That is the failure [_PINNED] exists to prevent, arriving by a different road, and it
+    is worse in CI where nobody is watching the screen.
 
     **Nor is a skipped cell the same as a dead run.** An image that reports API 34 and has no
     gestural overlay used to reach [set_nav_mode] and abort the whole matrix on a 255, taking the
@@ -391,8 +374,7 @@ def repin_rotation() -> None:
 
 
 def restore_device() -> None:
-    # Gesture is the phone's own default; below API 29 there is no such thing to go back to.
-    set_nav_mode("gesture" if api_level() >= GESTURE_MIN_API else "threebutton")
+    set_nav_mode("gesture")
     shell("settings put system accelerometer_rotation 1")
     set_dnd(False)
     set_demo_status_bar(False)
@@ -578,28 +560,6 @@ def read_insets() -> dict[str, Rect]:
             continue
         rect = Rect(int(left), int(top), int(right), int(bottom))
         if kind not in found or rect.area > found[kind].area:
-            found[kind] = rect
-    return found or read_bar_windows()
-
-
-# API 26 prints no `InsetsSource` line, and API 29 prints them under names (`TYPE_TOP_BAR`) the map
-# above does not know. The bars are still windows of their own (`NavigationBar0` from API 30 on), with
-# a frame and a shown-or-not surface: the same rectangle and visibility, read one level down.
-BAR_WINDOWS = {"StatusBar": "statusBars", "NavigationBar": "navigationBars"}
-BAR_WINDOW_RE = re.compile(r"Window #\d+ Window\{[^}]* u0 (StatusBar|NavigationBar)\d*\}:")
-MFRAME_RE = re.compile(r"mFrame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
-
-
-def read_bar_windows() -> dict[str, Rect]:
-    found: dict[str, Rect] = {}
-    for block in shell("dumpsys window windows").split("  Window #")[1:]:
-        title = BAR_WINDOW_RE.match("Window #" + block)
-        kind = BAR_WINDOWS.get(title.group(1)) if title else None
-        frame = MFRAME_RE.search(block)
-        if kind is None or frame is None or "Surface: shown=true" not in block:
-            continue
-        rect = Rect(*(int(v) for v in frame.groups()))
-        if rect.area > 0:
             found[kind] = rect
     return found
 
@@ -2028,7 +1988,7 @@ def main() -> int:
         print(f"-- {config.name}: skipped, {unreachable.reason}")
     if not configs:
         # Every requested cell was skipped. With one job per configuration — which is how CI fans
-        # this matrix out — that is the *expected* outcome for a leg like API 26's gesture cells,
+        # this matrix out — that is the *expected* outcome for a leg whose image ships no overlays,
         # and failing it would make a red leg mean nothing. But only when the device could actually
         # answer: an unreadable navigation mode is not a capability, it is a question that did not
         # come back, and a green there would be a lie about a cell nobody ran.

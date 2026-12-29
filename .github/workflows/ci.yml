@@ -138,10 +138,9 @@ jobs:
           #
           # The `minSdk` floor. The pre-S theme branch and AppCompat's pre-13 locale
           # backport (ADR-0004) run *only* down here, and a single modern emulator
-          # never executes either of them. `default` rather than
-          # `aosp_atd`: the slim ATD images start at API 30, so 26 has no such image.
-          - api-level: 26
-            target: default
+          # never executes either of them.
+          - api-level: 30
+            target: aosp_atd
           # `targetSdk`. Where the platform applies its newest behaviour changes to us
           # rather than grandfathering them.
           - api-level: 36
@@ -204,14 +203,10 @@ jobs:
 
   # The edge-to-edge matrix, on emulators rather than on the one physical phone.
   #
-  # **The prize is API 26-28, not parallelism.** The phone is the only physical device and it is
-  # modern, so every claim about how the app draws under the system bars below API 29 was argued
-  # from theme XML and never observed. An emulator observes it. The levels are the floor, the
-  # target, and API 32 between them: the only level that is neither "not forced edge-to-edge" (26)
-  # nor "forced" (36), and the only one whose bars are read through the `ITYPE_*` names. 32 rather
-  # than 33 because the API 33 emulator dies under this script on a phone profile (exit 139,
-  # `Failed to find ColorBuffer`, a host graphics fault). If `minSdk` rises past 29 the prize
-  # becomes the configuration grid instead — navigation mode varies by device and by user setting.
+  # **The prize is the configuration grid, not parallelism**: navigation mode varies by device and by
+  # user setting, and the one physical phone is modern. The levels are the floor, the target, and API
+  # 32 between them. 32 rather than 33 because the API 33 emulator dies under this script on a phone
+  # profile (exit 139, `Failed to find ColorBuffer`, a host graphics fault).
   #
   # **An app that locks its activity to portrait drops the two landscape configs here**, in the
   # same commit as the lock: every scene starts from that activity, so a landscape cell would
@@ -226,7 +221,7 @@ jobs:
   #
   # The second half of the `if:` is the same reasoning as release-please's, for the same repository.
   # This job drives ~75 scenes per cell against screens the template does not have yet — its app is
-  # a placeholder, so each run boots ten emulators to walk a UI nobody has written and reports a
+  # a placeholder, so each run boots twelve emulators to walk a UI nobody has written and reports a
   # red that means nothing. A repo *generated* from the template is not itself a template, so the
   # condition is false there and the job runs normally. Nothing for repo-setup.py to rewrite,
   # and no repository name hardcoded. Parentheses are load-bearing: `&&` binds tighter than `||`.
@@ -245,21 +240,12 @@ jobs:
     timeout-minutes: 90
     strategy:
       # Same reasoning as `instrumented`: the bottom of the matrix exists to answer "is this broken
-      # *below API 29*", and stopping at the first red destroys that answer. It matters more here —
+      # *below the target*", and stopping at the first red destroys that answer. It matters more here —
       # these cells are now siblings rather than steps inside one job.
       fail-fast: false
       matrix:
-        api-level: [26, 32, 36]
+        api-level: [30, 32, 36]
         config: [portrait-gesture, portrait-threebutton, landscape-gesture, landscape-threebutton]
-        exclude:
-          # API 26-28 has no gesture navigation at all. `usable_configs` knows that and would skip
-          # the cell green, but only after booting an emulator to be told a platform fact — so the
-          # job is not created in the first place. Everything the script discovers at *runtime*, an
-          # image with no navigation overlays included, is deliberately left to the script.
-          - api-level: 26
-            config: portrait-gesture
-          - api-level: 26
-            config: landscape-gesture
     steps:
       - uses: actions/checkout@v7
 
@@ -313,7 +299,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          # The configuration is in the name because ten jobs now upload, and two artifacts with
+          # The configuration is in the name because twelve jobs now upload, and two artifacts with
           # one name is an error rather than a merge.
           name: edge-to-edge-api${{ matrix.api-level }}-${{ matrix.config }}
           path: artifacts/edge-to-edge/

@@ -55,3 +55,9 @@ the palette file.
   `vN` in Android's qualifier precedence, so `values-night/` would beat `values-v29/` on an API 29+
   phone in dark mode; `values-night-v29/` is what settles it, and a `<style>` cannot merge across
   qualified files the way one `<color>` reference can.
+
+## Amendment, 2026-12-29
+
+`minSdk` rose to 30, and from API 29 the platform owns system-bar contrast. So the scrim and
+its four `colors.xml` qualifiers are gone: `themes.xml` sets both bars transparent. `applyThemeMode`
+still moves the window background and stays load-bearing.
