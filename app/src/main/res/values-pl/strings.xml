@@ -49,6 +49,9 @@
     <string name="dose_snoozed_until">Drzemka do %1$s</string>
     <string name="dose_mark_taken">Oznacz jako przyjętą</string>
     <string name="dose_marked_taken">Oznaczono jako przyjętą</string>
+    <string name="dose_skip">Pomiń</string>
+    <string name="dose_skipped">Pominięto</string>
+    <string name="dose_marked_skipped">Oznaczono jako pominiętą</string>
     <string name="dose_undo">Cofnij</string>
     <string name="today_blocked_title">Przypomnienia nie dotrą</string>
     <string name="today_blocked_body">Android ukrywa przypomnienia tej aplikacji, więc nic nie zostanie wyświetlone, gdy dawka będzie do przyjęcia.</string>
@@ -67,6 +70,7 @@
     <string name="reminder_text_public">Dawka do przyjęcia o %1$s</string>
     <string name="reminder_action_taken">Przyjęto</string>
     <string name="reminder_action_snooze">Drzemka %d min</string>
+    <string name="reminder_action_skip">Pomiń</string>
 
     <string name="tip_ask_title">Ta aplikacja jest darmowa i taka zostanie</string>
     <string name="tip_ask_body">Jeśli ci się przydaje, możesz zostawić twórcy napiwek. Niczego nie odblokowuje, a na tym telefonie aplikacja więcej o to nie zapyta.</string>

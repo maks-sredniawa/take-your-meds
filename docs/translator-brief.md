@@ -79,6 +79,9 @@ most languages.
 | Dose (the occasion) | `dose_*`, `today_*`, `reminder_text*` | pl: *dawka*, feminine, so its participles agree: *przyjętą*. Never the Amount, which is *ilość* (`CONTEXT.md`) | *Oznacz jako przyjętą* |
 | Due | `dose_due`, `reminder_text_public` | pl: *do przyjęcia*, a state, not a deadline or a warning | *Do przyjęcia* |
 | Taken | `dose_taken_at`, `dose_mark_taken`, `dose_marked_taken`, `reminder_action_taken` | pl: impersonal *przyjęto* when it says what happened, so no gender is chosen for the user; *przyjętą* where it describes the Dose | *Przyjęto o 08:04* |
+| Skip, Skipped | `dose_skip`, `dose_skipped`, `dose_marked_skipped`, `reminder_action_skip` | the user's choice. pl: *pominąć* in every form, and only here: *Pomiń* on a button, impersonal *pominięto* for what happened, *pominiętą* where it describes the Dose. Polish leaflets say *pominięcie dawki* for a **missed** dose, so this word must never name Missed | *Pominięto* |
+| Missed | Missed Doses | no answer at all, not a choice and not a claim that the medicine was not taken. pl: *bez odpowiedzi*, never a form of *pominąć*, *przegapić* or *nieprzyjęta* | *Bez odpowiedzi* |
+| Follow-up | the one extra Reminder | pl: *ponowne przypomnienie*, the same noun as Reminder; its text says the Dose has *jeszcze* no answer, so it does not read as Missed | *Jeszcze bez odpowiedzi* |
 | Snoozed | `dose_snoozed_until`, `reminder_action_snooze` | pl: *drzemka*, the word Polish alarm clocks use | *Drzemka do 12:10* |
 | Reminder | `today_blocked_*`, `today_late_*`, `ask_*`, `channel_reminders_name` | pl: *przypomnienie*, the notification for one Dose. *Alarm* only where Android's own setting is meant (*dokładne alarmy*) | *Przypomnienia mogą się spóźniać* |
 | Time (of a Dose) | `schedule_*` | pl: *godzina*, the clock time, never *czas* (a duration) | *Dodaj godzinę* |

@@ -15,6 +15,12 @@ data class DoseSources(
     val snoozes: List<SnoozeEntity>,
 )
 
+/** An answer just written, with the Snooze it deleted, which its Undo puts back. */
+data class WrittenAnswer(
+    val record: DoseRecordEntity,
+    val snooze: SnoozeEntity?,
+)
+
 /** The Schedules, answers and Snoozes a Dose is derived from (ADR-0009). */
 class DoseRepository(
     private val schedules: ScheduleDao,
@@ -57,24 +63,26 @@ class DoseRepository(
         end: LocalDateTime,
     ) = DoseSources(schedules.covering(start, end), records.between(start, end), snoozes.all())
 
-    /** The record written, or null when the Dose was already answered and keeps that answer. */
-    suspend fun markTaken(
+    /** The answer written, or null when the Dose was already answered and keeps that answer. */
+    suspend fun answer(
         medicine: MedicineEntity,
         scheduledAt: LocalDateTime,
+        answer: DoseAnswer,
         at: Instant,
-    ): DoseRecordEntity? {
+    ): WrittenAnswer? {
         val record =
             DoseRecordEntity(
                 medicineId = medicine.id,
                 scheduledAt = scheduledAt,
-                answer = DoseAnswer.Taken,
+                answer = answer,
                 answeredAt = at,
                 medicineName = medicine.name,
                 medicineAmount = medicine.amount,
             )
-        val written = record.takeIf { records.insert(it) != -1L }
+        val snooze = snoozes.all().find { it.medicineId == medicine.id && it.scheduledAt == scheduledAt }
+        val written = records.insert(record) != -1L
         snoozes.delete(medicine.id, scheduledAt)
-        return written
+        return if (written) WrittenAnswer(record, snooze) else null
     }
 
     /** A Snooze of a Dose already answered is not written: an answer outranks it (ADR-0009). */
@@ -97,6 +105,10 @@ class DoseRepository(
             snoozes.delete(it.medicineId, it.scheduledAt)
         }
 
-    suspend fun undo(record: DoseRecordEntity) =
+    /** The Snooze first: cut short in between, the Dose keeps its answer, which outranks a Snooze. */
+    suspend fun undo(written: WrittenAnswer) {
+        written.snooze?.let { snoozes.put(it) }
+        val record = written.record
         records.delete(record.medicineId, record.scheduledAt, record.answeredAt)
+    }
 }

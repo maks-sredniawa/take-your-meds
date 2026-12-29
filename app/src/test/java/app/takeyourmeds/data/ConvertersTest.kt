@@ -39,5 +39,7 @@ class ConvertersTest {
     fun `an answer is stored by its name`() {
         assertEquals("Taken", converters.doseAnswerToName(DoseAnswer.Taken))
         assertEquals(DoseAnswer.Taken, converters.nameToDoseAnswer("Taken"))
+        assertEquals("Skipped", converters.doseAnswerToName(DoseAnswer.Skipped))
+        assertEquals(DoseAnswer.Skipped, converters.nameToDoseAnswer("Skipped"))
     }
 }

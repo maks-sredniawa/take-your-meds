@@ -57,9 +57,10 @@ object SampleData {
             doses.saveTimes(medicine.id, hours.map(LocalTime::parse), today.minusDays(1).atStartOfDay())
         }
         val breakfast = today.atTime(8, 0)
-        doses.markTaken(
+        doses.answer(
             byName.getValue("Metformin"),
             breakfast,
+            DoseAnswer.Taken,
             breakfast.plusMinutes(4).atZone(ZoneId.systemDefault()).toInstant(),
         )
     }

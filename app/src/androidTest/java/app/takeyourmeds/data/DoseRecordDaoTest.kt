@@ -40,10 +40,11 @@ class DoseRecordDaoTest {
         at: LocalDateTime,
         answeredAt: Long,
         medicineId: String = "m",
+        answer: DoseAnswer = DoseAnswer.Taken,
     ) = DoseRecordEntity(
         medicineId = medicineId,
         scheduledAt = at,
-        answer = DoseAnswer.Taken,
+        answer = answer,
         answeredAt = Instant.ofEpochMilli(answeredAt),
         medicineName = "Metformin",
         medicineAmount = "1 tablet",
@@ -59,6 +60,27 @@ class DoseRecordDaoTest {
             assertEquals(1, day.size)
             assertEquals(Instant.ofEpochMilli(1_000), day.single().answeredAt)
             assertEquals(1, records.observeCount(DoseAnswer.Taken).first())
+        }
+
+    @Test
+    fun aSkippedDoseReadsBackAndIsNotCountedAsTaken() =
+        runTest {
+            val skipped = taken(nine, answeredAt = 1_000, answer = DoseAnswer.Skipped)
+            records.insert(skipped)
+            records.insert(taken(nine.plusHours(1), answeredAt = 2_000))
+
+            assertEquals(listOf(skipped), records.between(nine, nine.plusMinutes(1)))
+            assertEquals(1, records.observeCount(DoseAnswer.Taken).first())
+        }
+
+    @Test
+    fun aTakenAfterASkippedKeepsTheSkipped() =
+        runTest {
+            val skipped = taken(nine, answeredAt = 1_000, answer = DoseAnswer.Skipped)
+            records.insert(skipped)
+            records.insert(taken(nine, answeredAt = 2_000))
+
+            assertEquals(listOf(skipped), records.between(nine, nine.plusMinutes(1)))
         }
 
     @Test

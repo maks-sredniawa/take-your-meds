@@ -7,6 +7,7 @@ import java.time.LocalDateTime
 
 enum class DoseAnswer {
     Taken,
+    Skipped,
 }
 
 /**

@@ -60,3 +60,9 @@ An answer is not the only thing that deletes a Snooze. One nobody answers is del
 once nothing reads it: its end is `DUE_REPOST_LIMIT` (2 hours) past, so no re-plan would post it, and
 its Dose is before today, so Today no longer shows it (`SnoozeEntity.outlivedAt`, `docs/phase-1.md`
 §7). Without that, every unanswered Snooze would stay forever.
+
+## Amendment, 2026-12-29
+
+Undo puts back the Snooze its answer deleted, so the Dose returns to exactly the state it had: the
+answer hands that Snooze back with the record it wrote. Undo is offered on Today only, for Taken and
+Skipped alike.

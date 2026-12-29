@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.takeyourmeds.data.AppDatabase
 import app.takeyourmeds.data.AppPreferences
+import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseKey
 import app.takeyourmeds.data.DoseRecordDao
 import app.takeyourmeds.data.DoseRecordEntity
@@ -175,7 +176,7 @@ class ReminderPlannerLockTest {
 
             val replan = launch(Dispatchers.Default) { planner.replanNow(Replan.Repost) }
             records.gate.reading.await()
-            val taken = launch(Dispatchers.Default) { planner.markTaken(key) }
+            val taken = launch(Dispatchers.Default) { planner.answerFromReminder(key, DoseAnswer.Taken) }
             delay(500)
             assertTrue("the Taken waits for the re-plan's lock", answers().isEmpty())
 
@@ -246,6 +247,23 @@ class ReminderPlannerLockTest {
             } finally {
                 disarm()
             }
+        }
+
+    @Test
+    fun aSkipFromTheReminderWritesSkippedDropsTheSnoozeAndClearsTheTray() =
+        runBlocking {
+            records.gate.release.complete(Unit)
+            val planner = planner()
+            planner.replanNow(Replan.Repost)
+            assertTrue("the Reminder is posted before the Skip", reminderShowing())
+            database.snoozeDao().put(SnoozeEntity("m", due, now.minus(1, ChronoUnit.MINUTES)))
+
+            planner.answerFromReminder(key, DoseAnswer.Skipped)
+            delay(1_000)
+
+            assertEquals(listOf(DoseAnswer.Skipped), answers().map { it.answer })
+            assertTrue("the answer deletes the Snooze", database.snoozeDao().all().isEmpty())
+            assertFalse("a Skipped Dose's Reminder is not left in the tray", reminderShowing())
         }
 
     private suspend fun answers() = database.doseRecordDao().between(due, due.plusMinutes(1))

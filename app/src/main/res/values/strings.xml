@@ -63,6 +63,9 @@
     <string name="dose_snoozed_until">Snoozed until %1$s</string>
     <string name="dose_mark_taken">Mark as taken</string>
     <string name="dose_marked_taken">Marked as taken</string>
+    <string name="dose_skip">Skip</string>
+    <string name="dose_skipped">Skipped</string>
+    <string name="dose_marked_skipped">Marked as skipped</string>
     <string name="dose_undo">Undo</string>
     <!-- Today's banners (phase-1.md §6), said as what is lost, because a user who has just refused
          a permission can already see that it is off. PLAN.md rule 4's third clause. -->
@@ -87,6 +90,7 @@
     <string name="reminder_text_public">A dose is due at %1$s</string>
     <string name="reminder_action_taken">Taken</string>
     <string name="reminder_action_snooze">Snooze %d min</string>
+    <string name="reminder_action_skip">Skip</string>
     <!-- The tip's one ask (ADR-0007): once per install, so a moved install asks again -->
     <string name="tip_ask_title">This app is free, and stays free</string>
     <string name="tip_ask_body">If it is useful to you, you can leave the developer a tip. It unlocks nothing, and the app will not ask again on this phone.</string>

@@ -16,6 +16,7 @@ enum class DoseState {
     Upcoming,
     Due,
     Taken,
+    Skipped,
 }
 
 /**
@@ -72,10 +73,10 @@ fun stateAt(
     dose: Dose,
     now: Instant,
 ): DoseState =
-    when {
-        dose.record != null -> DoseState.Taken
-        now >= dose.timeAt -> DoseState.Due
-        else -> DoseState.Upcoming
+    when (dose.record?.answer) {
+        DoseAnswer.Taken -> DoseState.Taken
+        DoseAnswer.Skipped -> DoseState.Skipped
+        null -> if (now >= dose.timeAt) DoseState.Due else DoseState.Upcoming
     }
 
 fun nextReminderTime(
