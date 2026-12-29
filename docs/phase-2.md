@@ -126,7 +126,7 @@ free.
 
 ### The verdict, taken *(2026-12-29)*
 
-> **Verdict 2: `minSdk` rises from 26 to 30.** API 30 passes G1 three times out of three, within 0.6 s.
+> **Verdict 2, confirmed by the owner: `minSdk` rises from 26 to 30.** API 30 passes G1 three times out of three, within 0.6 s.
 > API 26 stays unread: its image never idles AlarmManager, whatever the stepping.
 
 - **G2 fails on API 30, and the platform is why.** The second of two Reminders five minutes apart
@@ -140,7 +140,7 @@ free.
 
 ## 2. The Follow-up (C)
 
-**A Dose gets one Follow-up, `FOLLOW_UP_AFTER` after its Reminder time.** *Proposed: 30 minutes, the owner's to decide.* Long
+**A Dose gets one Follow-up, `FOLLOW_UP_AFTER` after its Reminder time.** **Decided by the owner, 2026-12-29: 30 minutes.** Long
 enough that finishing breakfast is not nagged, short enough to leave 90 minutes in which to act on it
 before the Dose is Missed. A Snooze moves the Reminder time, so the Follow-up moves with it: 30
 minutes after the Snooze's end. A Snooze tapped on the Follow-up earns another Follow-up for the same
@@ -207,7 +207,7 @@ rather than gaining a twin. Undo follows either answer. It also puts back the Sn
 so the Dose returns to exactly the state it had; the answer hands that Snooze back with the record.
 The tip's count stays Taken only (ADR-0007).
 
-**Layout, proposed after a design pass (Fable).** A filled `Card` on Today means a Due Dose and nothing
+**Layout, decided by the owner, 2026-12-29, from a design pass (Fable), with those of §4–§6.** A filled `Card` on Today means a Due Dose and nothing
 else; an icon on a Dose means an answer is recorded.
 
 | State | Container | State line | Buttons |
