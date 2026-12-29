@@ -19,6 +19,7 @@ import app.takeyourmeds.ui.FakeSnoozeDao
 import app.takeyourmeds.ui.FakeTipAsk
 import app.takeyourmeds.work.Grants
 import app.takeyourmeds.work.ReminderChannel
+import app.takeyourmeds.work.Replan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -228,6 +229,20 @@ class TodayViewModelTest {
                 assertEquals(listOf(snooze), snoozes.rows.value)
                 assertEquals(LocalTime.of(12, 10), today.row("metformin", 8).snoozedUntil)
             }
+        }
+
+    @Test
+    fun `Undo re-plans with the time of the answer it took back`() =
+        runTest {
+            val key = DoseKey("metformin", at(8))
+            val today = today()
+            tick(instant(12, 9))
+            today.answer(key, DoseAnswer.Taken)
+            tick(instant(12, 10))
+
+            today.undo(key)
+
+            assertEquals(listOf<Replan>(Replan.Undone(key, instant(12, 9))), reminders.replans)
         }
 
     @Test

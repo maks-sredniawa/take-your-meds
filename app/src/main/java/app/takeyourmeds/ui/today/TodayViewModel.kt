@@ -164,7 +164,7 @@ class TodayViewModel(
         justAnswered.value = null
         viewModelScope.launch {
             doses.undo(written)
-            reminders.replan(Replan.Arm)
+            reminders.replan(Replan.Undone(key, written.record.answeredAt))
         }
     }
 
