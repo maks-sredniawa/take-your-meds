@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -255,6 +256,7 @@ class ReminderPlannerLockTest {
             records.gate.release.complete(Unit)
             val planner = planner()
             planner.replanNow(Replan.Repost)
+            withTimeoutOrNull(5_000) { while (!reminderShowing()) delay(50) }
             assertTrue("the Reminder is posted before the Skip", reminderShowing())
             database.snoozeDao().put(SnoozeEntity("m", due, now.minus(1, ChronoUnit.MINUTES)))
 
