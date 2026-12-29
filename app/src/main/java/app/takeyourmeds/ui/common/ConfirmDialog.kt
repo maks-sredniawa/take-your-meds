@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.takeyourmeds.R
 
-/** Asks before something that cannot be undone. The text scrolls: at 200% in landscape it is taller than the dialog. */
 @Composable
 fun ConfirmDialog(
     title: String,
