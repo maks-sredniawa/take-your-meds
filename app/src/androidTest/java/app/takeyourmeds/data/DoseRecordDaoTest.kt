@@ -36,7 +36,7 @@ class DoseRecordDaoTest {
     @After
     fun close() = database.close()
 
-    private fun taken(
+    private fun answered(
         at: LocalDateTime,
         answeredAt: Long,
         medicineId: String = "m",
@@ -53,8 +53,8 @@ class DoseRecordDaoTest {
     @Test
     fun aDoseAnsweredTwiceKeepsOneRecordWithItsFirstAnswerTime() =
         runTest {
-            records.insert(taken(nine, answeredAt = 1_000))
-            records.insert(taken(nine, answeredAt = 2_000))
+            records.insert(answered(nine, answeredAt = 1_000))
+            records.insert(answered(nine, answeredAt = 2_000))
 
             val day = records.between(nine.toLocalDate().atStartOfDay(), nine.toLocalDate().plusDays(1).atStartOfDay())
             assertEquals(1, day.size)
@@ -65,9 +65,9 @@ class DoseRecordDaoTest {
     @Test
     fun aSkippedDoseReadsBackAndIsNotCountedAsTaken() =
         runTest {
-            val skipped = taken(nine, answeredAt = 1_000, answer = DoseAnswer.Skipped)
+            val skipped = answered(nine, answeredAt = 1_000, answer = DoseAnswer.Skipped)
             records.insert(skipped)
-            records.insert(taken(nine.plusHours(1), answeredAt = 2_000))
+            records.insert(answered(nine.plusHours(1), answeredAt = 2_000))
 
             assertEquals(listOf(skipped), records.between(nine, nine.plusMinutes(1)))
             assertEquals(1, records.observeCount(DoseAnswer.Taken).first())
@@ -76,9 +76,9 @@ class DoseRecordDaoTest {
     @Test
     fun aTakenAfterASkippedKeepsTheSkipped() =
         runTest {
-            val skipped = taken(nine, answeredAt = 1_000, answer = DoseAnswer.Skipped)
+            val skipped = answered(nine, answeredAt = 1_000, answer = DoseAnswer.Skipped)
             records.insert(skipped)
-            records.insert(taken(nine, answeredAt = 2_000))
+            records.insert(answered(nine, answeredAt = 2_000))
 
             assertEquals(listOf(skipped), records.between(nine, nine.plusMinutes(1)))
         }
@@ -89,13 +89,16 @@ class DoseRecordDaoTest {
             database.medicineDao().upsert(medicine)
             database.scheduleDao().saveTimes("m", listOf(LocalTime.of(9, 0)), nine.minusHours(1))
             database.snoozeDao().put(SnoozeEntity("m", nine, Instant.ofEpochMilli(5_000)))
-            records.insert(taken(nine, answeredAt = 1_000))
+            records.insert(answered(nine, answeredAt = 1_000))
 
             database.medicineDao().delete(medicine)
 
             assertEquals(emptyList<ScheduleEntity>(), database.scheduleDao().allFor("m"))
             assertEquals(emptyList<SnoozeEntity>(), database.snoozeDao().all())
-            assertEquals(listOf(taken(nine, answeredAt = 1_000)), records.between(nine.minusDays(1), nine.plusDays(1)))
+            assertEquals(
+                listOf(answered(nine, answeredAt = 1_000)),
+                records.between(nine.minusDays(1), nine.plusDays(1)),
+            )
         }
 
     @Test
@@ -115,10 +118,10 @@ class DoseRecordDaoTest {
     fun aDayReadsFromItsMidnightUpToButNotIncludingTheNext() =
         runTest {
             val day = nine.toLocalDate()
-            records.insert(taken(day.minusDays(1).atTime(23, 59), answeredAt = 1, medicineId = "before"))
-            records.insert(taken(day.atStartOfDay(), answeredAt = 1, medicineId = "first"))
-            records.insert(taken(day.atTime(23, 59), answeredAt = 1, medicineId = "last"))
-            records.insert(taken(day.plusDays(1).atStartOfDay(), answeredAt = 1, medicineId = "after"))
+            records.insert(answered(day.minusDays(1).atTime(23, 59), answeredAt = 1, medicineId = "before"))
+            records.insert(answered(day.atStartOfDay(), answeredAt = 1, medicineId = "first"))
+            records.insert(answered(day.atTime(23, 59), answeredAt = 1, medicineId = "last"))
+            records.insert(answered(day.plusDays(1).atStartOfDay(), answeredAt = 1, medicineId = "after"))
 
             val read = records.between(day.atStartOfDay(), day.plusDays(1).atStartOfDay())
 
@@ -128,7 +131,7 @@ class DoseRecordDaoTest {
     @Test
     fun anUndoDeletesOnlyTheAnswerItWrote() =
         runTest {
-            records.insert(taken(nine, answeredAt = 1_000))
+            records.insert(answered(nine, answeredAt = 1_000))
 
             records.delete("m", nine, Instant.ofEpochMilli(2_000))
             assertEquals(1, records.observeCount(DoseAnswer.Taken).first())
