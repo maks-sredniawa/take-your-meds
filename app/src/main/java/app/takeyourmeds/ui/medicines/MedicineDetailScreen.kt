@@ -87,12 +87,17 @@ fun MedicineDetailScreen(
     }
 
     if (confirmingDelete) {
-        DeleteMedicineDialog(onConfirm = viewModel::delete, onDismiss = { confirmingDelete = false })
+        DeleteMedicineDialog(
+            hasTimes = state.times.isNotEmpty(),
+            onConfirm = viewModel::delete,
+            onDismiss = { confirmingDelete = false },
+        )
     }
 }
 
 @Composable
 private fun DeleteMedicineDialog(
+    hasTimes: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -103,11 +108,13 @@ private fun DeleteMedicineDialog(
         onDismiss = onDismiss,
     ) {
         Text(stringResource(R.string.medicine_delete_confirm_body))
-        Text(
-            text = stringResource(R.string.medicine_delete_confirm_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = Spacing.snug),
-        )
+        if (hasTimes) {
+            Text(
+                text = stringResource(R.string.medicine_delete_confirm_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.snug),
+            )
+        }
     }
 }
 

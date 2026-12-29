@@ -248,8 +248,8 @@ brief fixes the two apart before anything is translated.
 ## 4. Deleting a Medicine asks first (D)
 
 The bin on the Medicine's screen opens a dialog instead of deleting. It says what goes, that it cannot
-be undone, and that removing the times stops the Reminders without deleting anything. It does not
-mention History (correction 2, above).
+be undone, and, when the Medicine has Times, that removing them stops the Reminders without deleting
+anything. It does not mention History (correction 2, above).
 
 An `AlertDialog` shaped like *Restore default settings*': the body, then the hint in
 `onSurfaceVariant`, inside a scrolling column, since at 200% in landscape the text is taller than the
