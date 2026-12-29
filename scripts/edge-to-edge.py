@@ -1569,6 +1569,11 @@ SCENES = [
 
     # --- detail screens: no bottom bar, so the navigation-bar inset is the app's own problem ----
     Scene("medicine-detail", "detail", [("tap", "Medicines"), ("tap", "Metformin")]),
+    Scene(
+        "medicine-delete",
+        "detail",
+        [("tap", "Medicines"), ("tap", "Metformin"), ("tap", "Delete"), ("expect", "Delete this medicine?")],
+    ),
     Scene("support", "detail", [("tap", "Settings"), ("tap", "Help and feedback")]),
     Scene("licences", "detail", [("tap", "Settings"), ("tap", "Open-source licences")]),
     Scene("licences-bottom", "detail", [("tap", "Settings"), ("tap", "Open-source licences"), ("swipe_end", "")]),

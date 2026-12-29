@@ -33,6 +33,9 @@
         <item quantity="many">%d leków</item>
         <item quantity="other">%d leku</item>
     </plurals>
+    <string name="medicine_delete_confirm_title">Usunąć ten lek?</string>
+    <string name="medicine_delete_confirm_body">Lek zostanie usunięty razem ze swoimi godzinami i dawkami bez odpowiedzi, a przypomnienia o nim ustaną. Dawki oznaczone jako przyjęte lub pominięte pozostaną zapisane na tym telefonie. Tego nie można cofnąć.</string>
+    <string name="medicine_delete_confirm_hint">Aby wyłączyć przypomnienia i zachować lek, usuń zamiast tego jego godziny.</string>
     <string name="schedule_times_label">Godziny</string>
     <string name="schedule_add_time">Dodaj godzinę</string>
     <string name="schedule_remove_time">Usuń %1$s</string>

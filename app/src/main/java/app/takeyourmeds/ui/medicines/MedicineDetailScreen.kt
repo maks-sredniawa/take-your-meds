@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.takeyourmeds.R
 import app.takeyourmeds.theme.Spacing
 import app.takeyourmeds.ui.appViewModelExtras
+import app.takeyourmeds.ui.common.ConfirmDialog
 import app.takeyourmeds.ui.common.DetailScaffold
 import app.takeyourmeds.ui.common.rememberTimeFormatter
 
@@ -35,6 +39,7 @@ fun MedicineDetailScreen(
         viewModel(factory = MedicineDetailViewModel.factoryFor(medicineId), extras = appViewModelExtras()),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
 
     // Navigating is a side effect, and Compose may run the body more than once.
     LaunchedEffect(state.gone) {
@@ -50,7 +55,7 @@ fun MedicineDetailScreen(
             IconButton(onClick = onEdit) {
                 Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_edit))
             }
-            IconButton(onClick = viewModel::delete) {
+            IconButton(onClick = { confirmingDelete = true }) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
             }
         },
@@ -79,6 +84,30 @@ fun MedicineDetailScreen(
                 }
             }
         }
+    }
+
+    if (confirmingDelete) {
+        DeleteMedicineDialog(onConfirm = viewModel::delete, onDismiss = { confirmingDelete = false })
+    }
+}
+
+@Composable
+private fun DeleteMedicineDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ConfirmDialog(
+        title = stringResource(R.string.medicine_delete_confirm_title),
+        confirmLabel = stringResource(R.string.action_delete),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    ) {
+        Text(stringResource(R.string.medicine_delete_confirm_body))
+        Text(
+            text = stringResource(R.string.medicine_delete_confirm_hint),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Spacing.snug),
+        )
     }
 }
 
