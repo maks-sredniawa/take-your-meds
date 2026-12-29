@@ -110,7 +110,7 @@ fun dosesOnToday(
     }
 }
 
-/** The end of [dose]'s Snooze while a Reminder will come then: not once the same Medicine's next Dose, in [doses], is reached first. */
+/** The end of [dose]'s Snooze while a Reminder will come then: the Medicine's next Dose, in [doses], can end it. */
 fun snoozeAheadOf(
     dose: Dose,
     now: Instant,
@@ -197,11 +197,7 @@ private fun dosesAround(
     return dosesFrom(first, now.atZone(zone).toLocalDate(), zone, schedules, records, snoozes)
 }
 
-/**
- * Whether no derivation reads this Snooze any more: its end is past the re-post bound, so its Dose is
- * Missed and no re-plan posts it, and its Dose is before today. Besides an answer, the re-plan
- * deletes these (ADR-0009), or an unanswered Dose's row stays forever.
- */
+/** Whether nothing reads this Snooze any more, so the re-plan deletes it (`docs/phase-1.md` §7). */
 fun SnoozeEntity.outlivedAt(
     now: Instant,
     zone: ZoneId,

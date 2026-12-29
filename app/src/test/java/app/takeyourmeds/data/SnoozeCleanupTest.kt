@@ -20,7 +20,7 @@ class SnoozeCleanupTest {
     }
 
     @Test
-    fun `a Snooze of a Dose on Today is kept all day, for its Snoozed until`() {
+    fun `a Snooze of a Dose on Today is kept all day`() {
         assertEquals(false, thisMorning.outlivedAt(instant(23, 59), WARSAW))
         assertEquals(true, thisMorning.outlivedAt(instant(0, day = DAY.plusDays(1)), WARSAW))
     }
