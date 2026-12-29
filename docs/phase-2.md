@@ -188,8 +188,9 @@ of 2026-11-13 (`phase-1.md` §5) and introduces no second number.
 | any time, on *Snooze* | Due again, Snoozed until | withdrawn, back at the Snooze's end |
 
 `stateAt` gains the day's Doses as an argument, because the next-Dose rule compares a Dose with its
-neighbours. Today derives yesterday and today together for the same reason: 23:30 can be ended by
-00:10.
+neighbours. Today reads yesterday, today and tomorrow for the same reason: 23:30 can be ended by
+00:10. Tomorrow is read because its first Dose can end a Snooze that runs past midnight; it is not
+shown.
 
 **A Missed Dose can be answered from Today**, Taken or Skipped, with the real answer time (ADR-0009:
 a late answer is allowed).

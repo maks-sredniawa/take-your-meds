@@ -585,8 +585,8 @@ replaces the row; an answer, from the notification or Today, deletes it. The Sno
 instant, not a local date-time: ten minutes are ten minutes across a clock change.
 
 **A Snooze nobody answers is deleted by the re-plan** once nothing reads it: its end is
-`DUE_REPOST_LIMIT` past, so its Dose is Missed and no re-plan would post it, and its Dose is before
-today (`SnoozeEntity.outlivedAt`). Without it, every unanswered Snooze stays forever.
+`DUE_REPOST_LIMIT` past, so no re-plan would post it, and its Dose is before today
+(`SnoozeEntity.outlivedAt`). Without it, every unanswered Snooze stays forever.
 The Snooze and the Taken both write and cancel under the planner's lock, as does deleting a Medicine.
 
 **Decided by the owner, 2026-11-13: the Snooze length is fixed, 10
