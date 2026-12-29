@@ -1557,6 +1557,9 @@ SCENES = [
     # The "today" seed shows a Dose Taken, Due and still ahead only in the afternoon (SampleData).
     Scene("today", "tab", [], seed="today"),
     Scene("today-bottom", "tab", [("swipe_end", "")], seed="today"),
+    # The "late" seed: yesterday's 23:30 Dose still on Today above today's own 23:30, and a Missed one.
+    Scene("today-yesterday", "tab", [("expect", "Due")], seed="late"),
+    Scene("today-missed", "tab", [("swipe_up", ""), ("expect", "Missed")], seed="late"),
     Scene("today-blocked", "tab", [("deny", "notifications")], seed="today", min_api=POST_NOTIFICATIONS_MIN_API),
     Scene("today-late", "tab", [("deny", "exact")], seed="today", min_api=EXACT_ALARM_MIN_API),
     Scene("medicines", "tab", [("tap", "Medicines")]),

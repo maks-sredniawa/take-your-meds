@@ -18,24 +18,28 @@ internal fun reminderNotification(
     context: Context,
     medicine: MedicineEntity,
     dose: Dose,
+    isFollowUp: Boolean,
     formatTime: (LocalTime) -> String,
 ): Notification {
     val time = formatTime(dose.scheduledAt.toLocalTime())
+    val text = if (isFollowUp) R.string.reminder_text_followup else R.string.reminder_text
+    val publicText = if (isFollowUp) R.string.reminder_text_followup_public else R.string.reminder_text_public
     val public =
         NotificationCompat
             .Builder(context, ReminderChannel.Reminders.id)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.reminder_text_public, time))
+            .setContentTitle(context.getString(publicText, time))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
     return NotificationCompat
         .Builder(context, ReminderChannel.Reminders.id)
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(medicine.name)
-        .setContentText(context.getString(R.string.reminder_text, medicine.amount, time))
+        .setContentText(context.getString(text, medicine.amount, time))
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
-        .setOnlyAlertOnce(true)
+        // A Follow-up replaces a Reminder nobody noticed, often still in the tray, where an update is silent.
+        .setOnlyAlertOnce(!isFollowUp)
         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
         .setPublicVersion(public)
         .setWhen(dose.timeAt.toEpochMilli())

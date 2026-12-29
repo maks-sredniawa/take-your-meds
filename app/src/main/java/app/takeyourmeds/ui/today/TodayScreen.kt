@@ -155,7 +155,7 @@ fun TodayScreen(
                         item(key = "empty") { EmptyState(stringResource(state.empty.message)) }
                     }
                     for (group in state.groups) {
-                        item(key = "time-${group.time}") { TimeHeader(group) }
+                        item(key = "time-${group.at}") { TimeHeader(group) }
                         items(group.doses, key = { it.key.tag }) { dose ->
                             DoseCard(dose, onAnswer = { answer -> viewModel.answer(dose.key, answer) })
                         }
@@ -176,7 +176,10 @@ private val TodayEmpty.message: Int
 private fun TimeHeader(group: TimeGroup) {
     val format = rememberTimeFormatter()
     Text(
-        text = format(group.time),
+        text =
+            format(group.at.toLocalTime()).let { time ->
+                if (group.isYesterday) stringResource(R.string.today_header_yesterday, time) else time
+            },
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
         modifier =
@@ -195,7 +198,7 @@ private fun DoseCard(
     when (dose.state) {
         DoseState.Due ->
             Card(modifier = modifier) {
-                DoseContent(dose, actions = { DueActions(onAnswer) }) {
+                DoseContent(dose, actions = { AnswerActions(onAnswer, favourTaken = true) }) {
                     Text(
                         text = stringResource(R.string.dose_due),
                         style = MaterialTheme.typography.labelLarge,
@@ -209,6 +212,17 @@ private fun DoseCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+            }
+
+        DoseState.Missed ->
+            OutlinedCard(modifier = modifier) {
+                DoseContent(dose, actions = { AnswerActions(onAnswer, favourTaken = false) }) {
+                    Text(
+                        text = stringResource(R.string.dose_missed),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
 
@@ -239,8 +253,12 @@ private fun DoseCard(
     }
 }
 
+/** A tonal *Mark as taken* hours late would read as a prompt to take it now, so a Missed Dose favours neither. */
 @Composable
-private fun DueActions(onAnswer: (DoseAnswer) -> Unit) {
+private fun AnswerActions(
+    onAnswer: (DoseAnswer) -> Unit,
+    favourTaken: Boolean,
+) {
     val buttonHeight = Modifier.heightIn(min = LocalMinimumInteractiveComponentSize.current)
     FlowRow(
         modifier = Modifier.fillMaxWidth().semantics { isTraversalGroup = true },
@@ -250,11 +268,16 @@ private fun DueActions(onAnswer: (DoseAnswer) -> Unit) {
             Text(stringResource(R.string.dose_skip))
         }
         // Drawn last, so in a narrow row Skip wraps above it, but read first.
-        FilledTonalButton(
-            onClick = { onAnswer(DoseAnswer.Taken) },
-            modifier = buttonHeight.semantics { traversalIndex = -1f },
-        ) {
-            Text(stringResource(R.string.dose_mark_taken))
+        val onTaken = { onAnswer(DoseAnswer.Taken) }
+        val takenModifier = buttonHeight.semantics { traversalIndex = -1f }
+        if (favourTaken) {
+            FilledTonalButton(onClick = onTaken, modifier = takenModifier) {
+                Text(stringResource(R.string.dose_mark_taken))
+            }
+        } else {
+            TextButton(onClick = onTaken, modifier = takenModifier) {
+                Text(stringResource(R.string.dose_mark_taken))
+            }
         }
     }
 }

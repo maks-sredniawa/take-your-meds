@@ -2,6 +2,7 @@ package app.takeyourmeds.work
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -13,6 +14,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.takeyourmeds.R
 import app.takeyourmeds.data.AppDatabase
 import app.takeyourmeds.data.AppPreferences
 import app.takeyourmeds.data.DoseAnswer
@@ -26,6 +28,7 @@ import app.takeyourmeds.data.MedicineRepository
 import app.takeyourmeds.data.SNOOZE_LENGTH
 import app.takeyourmeds.data.SnoozeDao
 import app.takeyourmeds.data.SnoozeEntity
+import app.takeyourmeds.ui.common.timeFormatter
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +66,7 @@ class ReminderPlannerLockTest {
     private val preferences = AppPreferences(PreferenceDataStoreFactory.create(scope = scope) { storeFile })
 
     private val now = Instant.now().truncatedTo(ChronoUnit.MINUTES)
+    private var clock = now
     private val due = LocalDateTime.ofInstant(now.minus(10, ChronoUnit.MINUTES), ZoneOffset.UTC)
     private val key = DoseKey("m", due)
 
@@ -141,7 +145,7 @@ class ReminderPlannerLockTest {
             MedicineRepository(medicines),
             preferences,
             scope,
-            now = { now },
+            now = { clock },
             zone = { ZoneOffset.UTC },
         )
     }
@@ -267,6 +271,52 @@ class ReminderPlannerLockTest {
             assertTrue("the answer deletes the Snooze", database.snoozeDao().all().isEmpty())
             assertFalse("a Skipped Dose's Reminder is not left in the tray", reminderShowing())
         }
+
+    @Test
+    fun aFollowUpReplacesTheReminderInTheTrayAndMayAlertAgain() =
+        runBlocking {
+            records.gate.release.complete(Unit)
+            val planner = planner()
+            planner.replanNow(Replan.Repost)
+            assertTrue(
+                "the first Reminder updates silently",
+                awaitReminder().flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
+            )
+
+            clock = due.plusMinutes(30).toInstant(ZoneOffset.UTC)
+            planner.replanNow(Replan.Fired(clock))
+
+            val followUp = awaitReminder { it.flags and Notification.FLAG_ONLY_ALERT_ONCE == 0 }
+            val time = context.timeFormatter()(due.toLocalTime())
+            assertEquals(
+                context.getString(R.string.reminder_text_followup, medicine.amount, time),
+                followUp.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
+            )
+            assertEquals(
+                context.getString(R.string.reminder_text_followup_public, time),
+                followUp.publicVersion.extras
+                    .getCharSequence(Notification.EXTRA_TITLE)
+                    .toString(),
+            )
+            assertEquals(1, notifications.activeNotifications.count { it.id == REMINDER_ID })
+        }
+
+    private suspend fun awaitReminder(matching: (Notification) -> Boolean = { true }): Notification {
+        val found =
+            withTimeoutOrNull(5_000) {
+                var showing: Notification? = null
+                while (showing == null) {
+                    showing =
+                        notifications.activeNotifications
+                            .find { it.id == REMINDER_ID && it.tag == key.tag }
+                            ?.notification
+                            ?.takeIf(matching)
+                    if (showing == null) delay(50)
+                }
+                showing
+            }
+        return checkNotNull(found) { "no such Reminder in the tray" }
+    }
 
     private suspend fun answers() = database.doseRecordDao().between(due, due.plusMinutes(1))
 }

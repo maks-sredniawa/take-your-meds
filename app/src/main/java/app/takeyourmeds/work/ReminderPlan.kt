@@ -20,18 +20,22 @@ sealed interface Replan {
 
     data object Arm : Replan
 
-    /** An Undo: only a Snooze end after [answeredAt] is still unposted, whatever was posted since. */
+    /** An Undo: only a Snooze end or a Follow-up after [answeredAt] is still unposted, whatever was posted since. */
     data class Undone(
         val key: DoseKey,
         val answeredAt: Instant,
     ) : Replan
 }
 
-/** [postedThrough] is the mark to store: every Reminder time up to it has had its posting pass. */
+/**
+ * [followUps] names the Doses in [post] whose Reminder is their Follow-up, so it alerts again.
+ * [postedThrough] is the mark to store: every Reminder time up to it has had its posting pass.
+ */
 data class ReminderPlan(
     val post: List<Dose>,
     val armFor: Instant?,
     val postedThrough: Instant?,
+    val followUps: Set<DoseKey> = emptySet(),
 )
 
 /**
@@ -52,26 +56,29 @@ fun planReminders(
 ): ReminderPlan {
     val (schedules, records, snoozes) = sources
     val from = listOfNotNull((trigger as? Replan.Fired)?.armedFor, lastArmed?.takeIf { it <= now }).minOrNull()
-    val passedOver =
-        (trigger as? Replan.Undone)
-            ?.let { undone ->
-                dosesToRepost(now, zone, schedules, records, snoozes)
-                    .filter { it.key == undone.key && it.reminderAt > undone.answeredAt }
-            }.orEmpty()
+    val after = from?.let { maxOf(it, postedThrough?.plusMillis(1) ?: it) }
     val fallenDue =
         when {
             trigger == Replan.Repost -> dosesToRepost(now, zone, schedules, records, snoozes)
-            from != null -> {
-                val after = postedThrough?.plusMillis(1)?.let { maxOf(it, from) } ?: from
-                dosesToPost(after, now, zone, schedules, records, snoozes)
-            }
+            after != null -> dosesToPost(after, now, zone, schedules, records, snoozes)
             else -> emptyList()
         }
+    val undone = trigger as? Replan.Undone
+    val passedOver =
+        undone
+            ?.let { dosesToPost(it.answeredAt.plusNanos(1), now, zone, schedules, records, snoozes) }
+            .orEmpty()
+            .filter { it.key == undone?.key }
+    val post = (fallenDue + passedOver).distinct()
+    val firstReminders =
+        fallenDue.filter { trigger == Replan.Repost || (after != null && it.reminderAt >= after) } +
+            passedOver.filter { undone != null && it.reminderAt > undone.answeredAt }
     val passed = trigger == Replan.Repost || from != null || passedOver.isNotEmpty()
     return ReminderPlan(
-        post = (fallenDue + passedOver).distinct(),
+        post = post,
         armFor = nextReminderTime(now, zone, schedules, records, snoozes),
         postedThrough = if (passed) now else postedThrough,
+        followUps = (post - firstReminders.toSet()).mapTo(mutableSetOf()) { it.key },
     )
 }
 

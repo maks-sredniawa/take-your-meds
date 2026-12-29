@@ -27,17 +27,18 @@ class DoseRepository(
     private val records: DoseRecordDao,
     private val snoozes: SnoozeDao,
 ) {
-    fun observeDay(
-        day: LocalDate,
+    fun observeDays(
+        first: LocalDate,
+        last: LocalDate,
         zone: ZoneId,
     ): Flow<List<Dose>> {
-        val start = day.atStartOfDay()
-        val end = day.plusDays(1).atStartOfDay()
+        val start = first.atStartOfDay()
+        val end = last.plusDays(1).atStartOfDay()
         return combine(
             schedules.observeCovering(start, end),
             records.observeBetween(start, end),
             snoozes.observeAll(),
-        ) { covering, answered, snoozed -> dosesOn(day, zone, covering, answered, snoozed) }
+        ) { covering, answered, snoozed -> dosesFrom(first, last, zone, covering, answered, snoozed) }
     }
 
     fun observeTakenCount(): Flow<Int> = records.observeCount(DoseAnswer.Taken)

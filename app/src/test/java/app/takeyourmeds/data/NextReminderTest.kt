@@ -41,11 +41,11 @@ class NextReminderTest {
     }
 
     @Test
-    fun `a Snooze already past arms the next Time instead`() {
+    fun `a Snooze already past, and its Follow-up too, arms the next Time instead`() {
         assertEquals(
             instant(12),
             next(
-                instant(9, 30),
+                instant(9, 40),
                 schedule("a", "09:00"),
                 schedule("b", "12:00"),
                 snoozes = listOf(SnoozeEntity("a", at(9), instant(9, 10))),
@@ -72,7 +72,7 @@ class NextReminderTest {
 
     @Test
     fun `strictly after now, so a firing never re-arms its own minute`() {
-        assertEquals(instant(21), next(instant(9), schedule("a", "09:00", "21:00")))
+        assertEquals(instant(9, 30), next(instant(9), schedule("a", "09:00", "21:00")))
     }
 
     @Test

@@ -65,6 +65,24 @@ object SampleData {
         )
     }
 
+    /**
+     * On top of [seed], the same at any hour but the last half hour of the day: Magnesium at 23:30
+     * daily, yesterday's still Due through a Snooze that has just ended, and Metformin's 00:00 Dose
+     * Missed because its 00:01 one has been reached.
+     */
+    suspend fun seedLate(
+        repository: MedicineRepository,
+        doses: DoseRepository,
+    ) {
+        val byName = repository.all().associateBy { it.name }
+        val today = LocalDate.now()
+        val since = today.minusDays(2).atStartOfDay()
+        val magnesium = byName.getValue("Magnesium")
+        doses.saveTimes(magnesium.id, listOf(LocalTime.of(23, 30)), since)
+        doses.saveTimes(byName.getValue("Metformin").id, listOf(LocalTime.MIDNIGHT, LocalTime.of(0, 1)), since)
+        doses.snooze(DoseKey(magnesium.id, today.minusDays(1).atTime(23, 30)), Instant.now().minusSeconds(60))
+    }
+
     /** On top of [seed]: Vitamin D at one Time [minutes] from now, to read a Reminder posting on its minute. */
     suspend fun seedSoon(
         repository: MedicineRepository,

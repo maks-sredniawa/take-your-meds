@@ -11,7 +11,6 @@ import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import app.takeyourmeds.MainApplication
 import app.takeyourmeds.data.AppPreferences
-import app.takeyourmeds.data.Dose
 import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseKey
 import app.takeyourmeds.data.DoseRepository
@@ -140,7 +139,7 @@ class ReminderPlanner(
         preferences.setReminderPlan(plan.armFor, plan.postedThrough)
         val posted =
             try {
-                post(plan.post)
+                post(plan)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -159,11 +158,12 @@ class ReminderPlanner(
             TAG,
             "trigger=${trigger.label} armedFor=${armedFor ?: "-"} lastArmed=${lastArmed?.toEpochMilli() ?: "-"} " +
                 "firedAt=${at.toEpochMilli()} lateMs=${armedFor?.let { at.toEpochMilli() - it } ?: "-"} " +
-                "posted=$posted next=${plan.armFor?.toEpochMilli() ?: "none"} exact=$exact",
+                "posted=$posted followUps=${plan.followUps.size} next=${plan.armFor?.toEpochMilli() ?: "none"} exact=$exact",
         )
     }
 
-    private suspend fun post(due: List<Dose>): Int {
+    private suspend fun post(plan: ReminderPlan): Int {
+        val due = plan.post
         if (due.isEmpty() || !notifications.areNotificationsEnabled()) return 0
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -181,7 +181,13 @@ class ReminderPlanner(
                     notifications.notify(
                         dose.key.tag,
                         REMINDER_ID,
-                        reminderNotification(localised, medicine, dose, formatTime),
+                        reminderNotification(
+                            localised,
+                            medicine,
+                            dose,
+                            isFollowUp = dose.key in plan.followUps,
+                            formatTime,
+                        ),
                     )
                     true
                 } catch (_: SecurityException) {
