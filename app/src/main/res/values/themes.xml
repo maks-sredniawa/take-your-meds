@@ -20,8 +20,8 @@
         `Window.setStatusBarColor` and `setNavigationBarColor`, deprecated in Android 15 and flagged
         by Play. A theme *attribute* is not the deprecated *method*. Both bars can be
         transparent: the platform enforces the navigation bar's contrast, and the Scaffold in
-        Navigation.kt keeps content below the status bar. From API 35 the platform ignores both
-        colours.
+        Navigation.kt keeps content below the status bar. From API 35 the platform ignores the
+        status bar's colour, and the navigation bar's only under gesture navigation.
 
         `windowDrawsSystemBarBackgrounds` is what makes the other two mean anything: without it the
         platform owns the bar backgrounds and the colours are ignored. The bar *icons* are not set
