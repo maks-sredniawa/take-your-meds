@@ -1,5 +1,6 @@
 package app.takeyourmeds.ui.medicines
 
+import androidx.lifecycle.SavedStateHandle
 import app.takeyourmeds.data.DoseRepository
 import app.takeyourmeds.data.MedicineEntity
 import app.takeyourmeds.data.MedicineRepository
@@ -36,14 +37,19 @@ class MedicineEditorViewModelTest {
 
     @After fun resetMain() = Dispatchers.resetMain()
 
-    private fun editor(medicineId: String? = "metformin") =
-        MedicineEditorViewModel(
-            medicineId = medicineId,
-            repository = MedicineRepository(medicines),
-            doses = DoseRepository(schedules, FakeDoseRecordDao(), FakeSnoozeDao()),
-            reminders = reminders,
-            now = { at(12, 30) },
-        )
+    private fun editor(
+        medicineId: String? = "metformin",
+        savedState: SavedStateHandle = SavedStateHandle(),
+    ) = MedicineEditorViewModel(
+        medicineId = medicineId,
+        repository = MedicineRepository(medicines),
+        doses = DoseRepository(schedules, FakeDoseRecordDao(), FakeSnoozeDao()),
+        reminders = reminders,
+        savedState = savedState,
+        now = { at(12, 30) },
+    )
+
+    private fun SavedStateHandle.afterProcessDeath() = SavedStateHandle(keys().associateWith { get<Any?>(it) })
 
     private fun times(vararg text: String) = text.map(LocalTime::parse)
 
@@ -181,5 +187,89 @@ class MedicineEditorViewModelTest {
             editor.save()
 
             assertEquals(listOf<Replan>(Replan.Arm), reminders.replans)
+        }
+
+    @Test
+    fun `a new Medicine's fields and Times survive process death`() =
+        runTest {
+            val savedState = SavedStateHandle()
+            val editor = editor(medicineId = null, savedState)
+            editor.setName("Vitamin D")
+            editor.setAmount("1 capsule")
+            editor.setNote("with food")
+            editor.addTime(LocalTime.of(9, 0))
+
+            val restored = editor(medicineId = null, savedState.afterProcessDeath())
+
+            assertEquals(editor.state.value, restored.state.value)
+        }
+
+    @Test
+    fun `an edited Medicine keeps what was typed over what is stored`() =
+        runTest {
+            val savedState = SavedStateHandle()
+            val editor = editor(savedState = savedState)
+            editor.setName("Metformin XR")
+            editor.setNote("with food")
+            editor.removeTime(LocalTime.of(8, 0))
+
+            val restored = editor(savedState = savedState.afterProcessDeath())
+
+            assertEquals(editor.state.value, restored.state.value)
+            assertEquals("Metformin XR", restored.state.value.name)
+
+            restored.save()
+            val saved = medicines.rows.value.single()
+            assertEquals(metformin.copy(name = "Metformin XR", note = "with food"), saved)
+        }
+
+    @Test
+    fun `an edited Medicine opened again starts from what is stored`() =
+        runTest {
+            editor().setName("Metformin XR")
+
+            assertEquals("Metformin", editor().state.value.name)
+        }
+
+    @Test
+    fun `an editor whose save landed before process death leaves instead of coming back`() =
+        runTest {
+            val savedState = SavedStateHandle()
+            val editor = editor(medicineId = null, savedState)
+            editor.setName("Vitamin D ")
+            editor.setAmount("1 capsule")
+            editor.addTime(LocalTime.of(9, 0))
+            editor.save()
+
+            val restored = editor(medicineId = null, savedState.afterProcessDeath())
+
+            assertTrue(restored.state.value.saved)
+            assertEquals(listOf("Metformin", "Vitamin D"), medicines.rows.value.map { it.name })
+        }
+
+    @Test
+    fun `a save cut short by process death is offered again and adds the Medicine once`() =
+        runTest {
+            val savedState = SavedStateHandle()
+            val editor = editor(medicineId = null, savedState)
+            editor.setName("Vitamin D")
+            editor.setAmount("1 capsule")
+            editor.addTime(LocalTime.of(9, 0))
+            editor.save()
+            val vitaminD = medicines.rows.value.single { it.name == "Vitamin D" }
+            schedules.rows.value = schedules.rows.value.filterNot { it.medicineId == vitaminD.id }
+
+            val restored = editor(medicineId = null, savedState.afterProcessDeath())
+            assertFalse(restored.state.value.saved)
+            assertTrue(restored.state.value.canSave)
+            restored.save()
+
+            assertEquals(listOf(vitaminD), medicines.rows.value.filter { it.name == "Vitamin D" })
+            assertEquals(
+                times("09:00"),
+                schedules.rows.value
+                    .single { it.medicineId == vitaminD.id }
+                    .times,
+            )
         }
 }
