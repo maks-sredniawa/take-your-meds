@@ -110,7 +110,7 @@
     <string name="setup_battery_title">Bateria</string>
     <string name="setup_battery_state_off">Android jest ustawiony tak, aby nie ograniczać tej aplikacji</string>
     <string name="setup_battery_state_on">Android jest ustawiony tak, aby ograniczać tę aplikację podczas oszczędzania baterii</string>
-    <string name="setup_battery_body">Gdy Android ogranicza aplikację, może wstrzymać lub pominąć przypomnienie, najczęściej gdy telefon długo leżał nieużywany.</string>
+    <string name="setup_battery_body">Gdy Android ogranicza aplikację, może wstrzymać przypomnienie lub w ogóle go nie pokazać, najczęściej gdy telefon długo leżał nieużywany.</string>
     <string name="setup_battery_action">Otwórz ustawienia baterii</string>
     <string name="setup_battery_action_hint">Otwiera ustawienia Androida. Znajdź Take your meds i wybierz opcję, która nie ogranicza tej aplikacji.</string>
     <string name="setup_open_failed">Ten telefon nie otworzył tego ekranu. Poszukaj go w Ustawieniach telefonu, w sekcji Aplikacje.</string>
