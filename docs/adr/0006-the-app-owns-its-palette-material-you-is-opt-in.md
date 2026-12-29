@@ -58,6 +58,7 @@ the palette file.
 
 ## Amendment, 2026-12-29
 
-`minSdk` rose to 30, and from API 29 the platform owns system-bar contrast. So the scrim and
-its four `colors.xml` qualifiers are gone: `themes.xml` sets both bars transparent. `applyThemeMode`
-still moves the window background and stays load-bearing.
+`minSdk` rose to 30. From API 29 the platform enforces the navigation bar's contrast by default, not
+the status bar's; that one stays readable because the Scaffold in `Navigation.kt` keeps content below
+it. So the scrim and its four `colors.xml` qualifiers are gone: `themes.xml` sets both bars
+transparent. `applyThemeMode` still moves the window background and stays load-bearing.

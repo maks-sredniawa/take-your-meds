@@ -41,14 +41,9 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
 - [x] **Delete what the app does not need.** The photo pipeline and the manual backup, 2026-11-12,
       per [`optional-modules.md`](optional-modules.md); Room, reminders, the tip and `AppBackupAgent`
       (for the database alone) stay. Phase 0, §1.
-- [ ] **Decide `minSdk` deliberately, before launch.** The direction is asymmetric: raising it later
-      strands existing installs on the last build that fitted them, lowering it later is free. If the
-      only phone in the loop sits at the top of the range, every `SDK_INT` branch below it ships
-      unvalidated — the first app built from this template raised 26 to 33 for exactly that reason. Move CI's floor legs with it,
-      and write the reason beside `minSdk` in `app/build.gradle.kts`, where the next person to touch it reads it.
-      **Read 2026-12-29 (`phase-2.md` §1): it rises to 30**, the lowest API level read that lands an
-      exact alarm on its minute in deep Doze; API 26 cannot be read on the emulator, and
-      API 27–29 were not read. Ticked when phase 2's checkpoint A changes the number, CI's floor legs and `CLAUDE.md`.
+- [x] **Decide `minSdk` deliberately, before launch.** Raised from 26 to 30, 2026-12-29: the lowest API
+      level read that lands an exact alarm on its minute in deep Doze. CI's floor legs moved with it.
+      `phase-2.md` §1.
 - [x] **Replace the placeholder mark.** A capsule with a check punched through it, 2026-11-12;
       provenance in `art/README.md`.
 - [ ] **Read the themed launcher icon.** Unthemed is read (API 33 emulator, 2026-11-12); themed is
