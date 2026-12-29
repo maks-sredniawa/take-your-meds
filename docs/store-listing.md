@@ -169,14 +169,26 @@ Bez zgody na dokładne alarmy Android może dostarczyć przypomnienie z godzinny
 
 ### 0.5.0
 
-**English** — 441/500:
+**English** — 436/500:
 
 ```
-A dose you have not answered is now reminded once more, 30 minutes later. After two hours, or at the medicine's next dose, Today shows it as missed, and you can still answer it. A late dose from yesterday stays on Today until then. New Skip button, on the reminder and on Today, for a dose you decide not to take. Undo on Today works for taken and skipped, and brings back the dose's snooze if it had one. Deleting a medicine now asks first.
+A dose you have not answered is reminded once more after 30 minutes. After two hours, or at the medicine's next dose, Today shows it as missed. You can still answer it.
+
+New Skip button, on the reminder and on Today. Undo works for taken and skipped doses.
+
+Deleting a medicine asks first.
+
+A new first screen says what the app does and that it sends nothing anywhere. You see it once after this update. Your medicines stay as they are.
 ```
 
-**Polish** — 483/500:
+**Polish** — 464/500:
 
 ```
-O dawce bez odpowiedzi aplikacja przypomina jeszcze raz, po 30 minutach. Po dwóch godzinach lub o porze następnej dawki tego leku karta Dziś pokazuje ją jako dawkę bez odpowiedzi, nadal z możliwością odpowiedzi. Późna dawka z wczoraj zostaje do tego czasu na karcie Dziś. Nowy przycisk Pomiń, na przypomnieniu i karcie Dziś, dla dawki, której postanawiasz nie przyjąć. Cofnij działa dla dawki przyjętej i pominiętej i przywraca jej drzemkę. Usunięcie leku wymaga teraz potwierdzenia.
+O dawce bez odpowiedzi aplikacja przypomina jeszcze raz po 30 minutach. Po dwóch godzinach lub o porze następnej dawki leku karta Dziś pokazuje ją jako dawkę bez odpowiedzi. Nadal można odpowiedzieć.
+
+Nowy przycisk Pomiń, na przypomnieniu i karcie Dziś. Cofnij działa dla dawki przyjętej i pominiętej.
+
+Usunięcie leku wymaga potwierdzenia.
+
+Nowy pierwszy ekran mówi, co robi aplikacja i że niczego nie wysyła. Po aktualizacji pojawi się raz. Zapisane leki zostają.
 ```

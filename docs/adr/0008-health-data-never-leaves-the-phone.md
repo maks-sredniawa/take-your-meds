@@ -38,3 +38,9 @@ declared and the Data safety answer changes for everybody.
   hand-off.
 - Any later feature that needs the network needs a new ADR that supersedes this one, not an exception
   in a phase file.
+
+## Amendment, 2026-12-29
+
+The first consequence says the app names Android's backup *once, in Settings*. Settings never did. The
+first-run screen does (`docs/phase-2.md` §6): what the user enters is kept on the phone, and in
+Android's own backup if that is switched on. It stays one mention, and Settings gets none.

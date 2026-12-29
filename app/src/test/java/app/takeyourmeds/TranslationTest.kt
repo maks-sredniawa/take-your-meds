@@ -226,7 +226,8 @@ class TranslationTest {
      * sentence needs, which is wrong in most inflecting languages for a heading being cited. So a
      * composed sentence is allowed, and **an entry here is what it costs**.
      */
-    private val quotedPairs: List<Pair<String, String>> = listOf("tab_medicines" to "today_empty")
+    private val quotedPairs: List<Pair<String, String>> =
+        listOf("tab_medicines" to "today_empty", "tab_today" to "first_run_what_body")
 
     @Test
     fun `a string that quotes another by name still contains it in every locale`() {

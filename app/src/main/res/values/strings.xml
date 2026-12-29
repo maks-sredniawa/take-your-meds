@@ -31,6 +31,16 @@
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
 
+    <!-- The one screen before Today, until Continue is tapped (phase-2.md §6). The medical line is ADR-0011's. -->
+    <string name="first_run_title">A reminder for your medicines</string>
+    <string name="first_run_what_title">What it does</string>
+    <string name="first_run_what_body">List your medicines and the times you take them. Take your meds shows a reminder at each time, and Today shows each dose and whether it was marked as taken.</string>
+    <string name="first_run_data_title">Where your data is</string>
+    <string name="first_run_data_body">The app sends nothing anywhere: it has no account and no access to the internet. What you enter is kept on this phone, and in Android\'s own backup if you have that switched on.</string>
+    <string name="first_run_medical_title">Not medical advice</string>
+    <string name="first_run_medical_body">Take your meds is a reminder. It is not medical advice and not a medical device. Ask a doctor or pharmacist about your medicines.</string>
+    <string name="first_run_action">Continue</string>
+
     <!-- Medicines. The Amount never says "dose": a Dose is the occasion (CONTEXT.md). -->
     <string name="medicine_add">Add a medicine</string>
     <string name="medicine_detail_title">Medicine</string>
