@@ -49,6 +49,10 @@ internal fun reminderNotification(
             0,
             context.getString(R.string.reminder_action_snooze, SNOOZE_LENGTH.toMinutes()),
             actionIntent(context, ReminderActionReceiver.ACTION_SNOOZE, dose.key),
+        ).addAction(
+            0,
+            context.getString(R.string.reminder_action_skip),
+            actionIntent(context, ReminderActionReceiver.ACTION_SKIP, dose.key),
         ).build()
 }
 

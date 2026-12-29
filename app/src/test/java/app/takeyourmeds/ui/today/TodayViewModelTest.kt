@@ -1,5 +1,6 @@
 package app.takeyourmeds.ui.today
 
+import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseKey
 import app.takeyourmeds.data.DoseRepository
 import app.takeyourmeds.data.DoseState
@@ -79,8 +80,8 @@ class TodayViewModelTest {
         return viewModel
     }
 
-    private fun TestScope.offersOf(viewModel: TodayViewModel): List<DoseKey> {
-        val offered = mutableListOf<DoseKey>()
+    private fun TestScope.offersOf(viewModel: TodayViewModel): List<UndoOffer> {
+        val offered = mutableListOf<UndoOffer>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.undoOffers.collect(offered::add) }
         return offered
     }
@@ -129,7 +130,7 @@ class TodayViewModelTest {
                     .map { group -> group.doses.map { it.key } }
 
             tick(instant(12, 5))
-            today.markTaken(DoseKey("metformin", at(8)))
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Taken)
 
             val record = records.rows.value.single()
             assertEquals(DoseKey("metformin", at(8)), DoseKey(record.medicineId, record.scheduledAt))
@@ -141,7 +142,7 @@ class TodayViewModelTest {
                 today.state.value.groups
                     .map { group -> group.doses.map { it.key } },
             )
-            assertEquals(listOf(DoseKey("metformin", at(8))), offered)
+            assertEquals(listOf(UndoOffer(DoseKey("metformin", at(8)), DoseAnswer.Taken)), offered)
         }
 
     @Test
@@ -149,7 +150,7 @@ class TodayViewModelTest {
         runTest {
             val today = today()
 
-            today.markTaken(DoseKey("metformin", at(8)))
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Taken)
 
             assertEquals(listOf(DoseKey("metformin", at(8))), reminders.answered)
             assertEquals(1, records.rows.value.size)
@@ -161,17 +162,17 @@ class TodayViewModelTest {
             val today = today()
             val offered = offersOf(today)
 
-            today.markTaken(DoseKey("metformin", at(20)))
+            today.answer(DoseKey("metformin", at(20)), DoseAnswer.Taken)
 
             assertEquals(emptyList<Any>(), records.rows.value)
-            assertEquals(emptyList<DoseKey>(), offered)
+            assertEquals(emptyList<UndoOffer>(), offered)
         }
 
     @Test
     fun `Undo deletes the answer just written and the Dose is Due again`() =
         runTest {
             val today = today()
-            today.markTaken(DoseKey("metformin", at(8)))
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Taken)
 
             today.undo(DoseKey("metformin", at(8)))
 
@@ -180,10 +181,60 @@ class TodayViewModelTest {
         }
 
     @Test
+    fun `skipping a Due Dose writes a Skipped answer, shows no time and offers its own Undo`() =
+        runTest {
+            val today = today()
+            val offered = offersOf(today)
+
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Skipped)
+
+            assertEquals(
+                DoseAnswer.Skipped,
+                records.rows.value
+                    .single()
+                    .answer,
+            )
+            assertEquals(DoseState.Skipped, today.row("metformin", 8).state)
+            assertEquals(null, today.row("metformin", 8).takenAt)
+            assertEquals(listOf(UndoOffer(DoseKey("metformin", at(8)), DoseAnswer.Skipped)), offered)
+        }
+
+    @Test
+    fun `Undo of a Skip makes the Dose Due again`() =
+        runTest {
+            val today = today()
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Skipped)
+
+            today.undo(DoseKey("metformin", at(8)))
+
+            assertEquals(emptyList<Any>(), records.rows.value)
+            assertEquals(DoseState.Due, today.row("metformin", 8).state)
+        }
+
+    @Test
+    fun `Undo of either answer to a snoozed Dose puts its Snooze back`() =
+        runTest {
+            val key = DoseKey("metformin", at(8))
+            val snooze = SnoozeEntity("metformin", at(8), until = instant(12, 10))
+            snoozes.rows.value = listOf(snooze)
+            val today = today()
+
+            for (answer in DoseAnswer.entries) {
+                today.answer(key, answer)
+                assertEquals(emptyList<SnoozeEntity>(), snoozes.rows.value)
+
+                today.undo(key)
+
+                assertEquals(listOf(snooze), snoozes.rows.value)
+                assertEquals(LocalTime.of(12, 10), today.row("metformin", 8).snoozedUntil)
+            }
+        }
+
+    @Test
     fun `once the snackbar is gone the answer stays`() =
         runTest {
             val today = today()
-            today.markTaken(DoseKey("metformin", at(8)))
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Taken)
 
             today.undoExpired(DoseKey("metformin", at(8)))
             today.undo(DoseKey("metformin", at(8)))
@@ -195,16 +246,16 @@ class TodayViewModelTest {
     fun `the Undo offer is made once per answer, not again to a recreated screen`() =
         runTest {
             val today = today()
-            val shown = mutableListOf<DoseKey>()
+            val shown = mutableListOf<UndoOffer>()
             val screen =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { today.undoOffers.collect(shown::add) }
 
-            today.markTaken(DoseKey("metformin", at(8)))
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Taken)
             screen.cancel()
             val recreated = offersOf(today)
 
-            assertEquals(listOf(DoseKey("metformin", at(8))), shown)
-            assertEquals(emptyList<DoseKey>(), recreated)
+            assertEquals(listOf(UndoOffer(DoseKey("metformin", at(8)), DoseAnswer.Taken)), shown)
+            assertEquals(emptyList<UndoOffer>(), recreated)
 
             today.undo(DoseKey("metformin", at(8)))
             assertEquals(emptyList<Any>(), records.rows.value)
@@ -214,7 +265,7 @@ class TodayViewModelTest {
     fun `an answer to a deleted Medicine stays on its day under the name it was answered with`() =
         runTest {
             val today = today()
-            today.markTaken(DoseKey("metformin", at(8)))
+            today.answer(DoseKey("metformin", at(8)), DoseAnswer.Taken)
             medicines.rows.value = listOf(vitaminD)
             schedules.rows.value = schedules.rows.value.filterNot { it.medicineId == "metformin" }
 

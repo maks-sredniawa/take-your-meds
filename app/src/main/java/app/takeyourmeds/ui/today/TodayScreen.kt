@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,15 +36,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.takeyourmeds.R
+import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseState
 import app.takeyourmeds.theme.Spacing
 import app.takeyourmeds.ui.appViewModelExtras
@@ -67,11 +76,17 @@ fun TodayScreen(
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.reread(context.readGrants()) }
     val snackbar = remember { SnackbarHostState() }
-    val marked = stringResource(R.string.dose_marked_taken)
+    val markedTaken = stringResource(R.string.dose_marked_taken)
+    val markedSkipped = stringResource(R.string.dose_marked_skipped)
     val undo = stringResource(R.string.dose_undo)
 
     LaunchedEffect(viewModel) {
-        viewModel.undoOffers.collectLatest { key ->
+        viewModel.undoOffers.collectLatest { (key, answer) ->
+            val marked =
+                when (answer) {
+                    DoseAnswer.Taken -> markedTaken
+                    DoseAnswer.Skipped -> markedSkipped
+                }
             when (snackbar.showSnackbar(marked, actionLabel = undo, duration = SnackbarDuration.Long)) {
                 SnackbarResult.ActionPerformed -> viewModel.undo(key)
                 SnackbarResult.Dismissed -> viewModel.undoExpired(key)
@@ -142,7 +157,7 @@ fun TodayScreen(
                     for (group in state.groups) {
                         item(key = "time-${group.time}") { TimeHeader(group) }
                         items(group.doses, key = { it.key.tag }) { dose ->
-                            DoseCard(dose, onMarkTaken = { viewModel.markTaken(dose.key) })
+                            DoseCard(dose, onAnswer = { answer -> viewModel.answer(dose.key, answer) })
                         }
                     }
                 }
@@ -174,13 +189,13 @@ private fun TimeHeader(group: TimeGroup) {
 @Composable
 private fun DoseCard(
     dose: DoseRow,
-    onMarkTaken: () -> Unit,
+    onAnswer: (DoseAnswer) -> Unit,
 ) {
     val modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.tight)
     when (dose.state) {
         DoseState.Due ->
             Card(modifier = modifier) {
-                DoseContent(dose) {
+                DoseContent(dose, actions = { DueActions(onAnswer) }) {
                     Text(
                         text = stringResource(R.string.dose_due),
                         style = MaterialTheme.typography.labelLarge,
@@ -194,15 +209,6 @@ private fun DoseCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    FilledTonalButton(
-                        onClick = onMarkTaken,
-                        modifier =
-                            Modifier
-                                .align(Alignment.End)
-                                .heightIn(min = LocalMinimumInteractiveComponentSize.current),
-                    ) {
-                        Text(stringResource(R.string.dose_mark_taken))
-                    }
                 }
             }
 
@@ -210,20 +216,22 @@ private fun DoseCard(
             OutlinedCard(modifier = modifier) {
                 DoseContent(dose) {
                     val format = rememberTimeFormatter()
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
-                    ) {
-                        Icon(
-                            Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = stringResource(R.string.dose_taken_at, dose.takenAt?.let(format).orEmpty()),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
+                    AnswerLine(
+                        icon = rememberVectorPainter(Icons.Filled.CheckCircle),
+                        tint = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.dose_taken_at, dose.takenAt?.let(format).orEmpty()),
+                    )
+                }
+            }
+
+        DoseState.Skipped ->
+            OutlinedCard(modifier = modifier) {
+                DoseContent(dose) {
+                    AnswerLine(
+                        icon = painterResource(R.drawable.ic_dose_skipped),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.dose_skipped),
+                    )
                 }
             }
 
@@ -232,20 +240,62 @@ private fun DoseCard(
 }
 
 @Composable
+private fun DueActions(onAnswer: (DoseAnswer) -> Unit) {
+    val buttonHeight = Modifier.heightIn(min = LocalMinimumInteractiveComponentSize.current)
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().semantics { isTraversalGroup = true },
+        horizontalArrangement = Arrangement.spacedBy(Spacing.tight, Alignment.End),
+    ) {
+        TextButton(onClick = { onAnswer(DoseAnswer.Skipped) }, modifier = buttonHeight) {
+            Text(stringResource(R.string.dose_skip))
+        }
+        // Drawn last, so in a narrow row Skip wraps above it, but read first.
+        FilledTonalButton(
+            onClick = { onAnswer(DoseAnswer.Taken) },
+            modifier = buttonHeight.semantics { traversalIndex = -1f },
+        ) {
+            Text(stringResource(R.string.dose_mark_taken))
+        }
+    }
+}
+
+@Composable
+private fun AnswerLine(
+    icon: Painter,
+    tint: Color,
+    text: String,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
+    ) {
+        Icon(icon, contentDescription = null, tint = tint)
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
 private fun DoseContent(
     dose: DoseRow,
+    actions: @Composable () -> Unit = {},
     state: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(Spacing.base),
         verticalArrangement = Arrangement.spacedBy(Spacing.hair),
     ) {
-        Text(dose.name, style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = dose.amount,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        state()
+        Column(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(Spacing.hair),
+        ) {
+            Text(dose.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = dose.amount,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            state()
+        }
+        actions()
     }
 }

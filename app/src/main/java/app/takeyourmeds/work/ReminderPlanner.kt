@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import app.takeyourmeds.MainApplication
 import app.takeyourmeds.data.AppPreferences
 import app.takeyourmeds.data.Dose
+import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseKey
 import app.takeyourmeds.data.DoseRepository
 import app.takeyourmeds.data.MedicineRepository
@@ -81,11 +82,14 @@ class ReminderPlanner(
         return written
     }
 
-    /** The Reminder's Taken: the answer is written before the Reminder goes, so a failed write leaves it in the tray. */
-    suspend fun markTaken(key: DoseKey) {
+    /** An answer tapped on the Reminder, written before the Reminder goes, so a failed write leaves it in the tray. */
+    suspend fun answerFromReminder(
+        key: DoseKey,
+        answer: DoseAnswer,
+    ) {
         withdrawing(key) {
             val medicine = medicines.observeById(key.medicineId).first()
-            if (medicine != null) doses.markTaken(medicine, key.scheduledAt, now())
+            if (medicine != null) doses.answer(medicine, key.scheduledAt, answer, now())
         }
         replanNow(Replan.Arm)
     }

@@ -177,4 +177,12 @@ class DoseDerivationTest {
         assertEquals(DoseState.Due, stateAt(dose, instant(9)))
         assertEquals(DoseState.Due, stateAt(dose, instant(23, 59)))
     }
+
+    @Test
+    fun `a Skipped record makes its Dose Skipped, never Taken`() {
+        val record = taken("m", at(9)).copy(answer = DoseAnswer.Skipped)
+        val dose = dosesOn(DAY, WARSAW, listOf(schedule("m", "09:00")), listOf(record), emptyList()).single()
+
+        assertEquals(DoseState.Skipped, stateAt(dose, instant(10)))
+    }
 }

@@ -8,12 +8,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.takeyourmeds.MainApplication
 import app.takeyourmeds.data.Dose
+import app.takeyourmeds.data.DoseAnswer
 import app.takeyourmeds.data.DoseKey
-import app.takeyourmeds.data.DoseRecordEntity
 import app.takeyourmeds.data.DoseRepository
 import app.takeyourmeds.data.DoseState
 import app.takeyourmeds.data.MedicineEntity
 import app.takeyourmeds.data.MedicineRepository
+import app.takeyourmeds.data.WrittenAnswer
 import app.takeyourmeds.data.stateAt
 import app.takeyourmeds.tip.HomeTipAsk
 import app.takeyourmeds.work.Grants
@@ -47,6 +48,11 @@ data class DoseRow(
     val state: DoseState,
     val takenAt: LocalTime? = null,
     val snoozedUntil: LocalTime? = null,
+)
+
+data class UndoOffer(
+    val key: DoseKey,
+    val answer: DoseAnswer,
 )
 
 data class TimeGroup(
@@ -96,12 +102,12 @@ class TodayViewModel(
 ) : ViewModel() {
     private val grants = MutableStateFlow(grants)
 
-    private val justTaken = MutableStateFlow<DoseRecordEntity?>(null)
+    private val justAnswered = MutableStateFlow<WrittenAnswer?>(null)
 
-    private val offers = Channel<DoseKey>(Channel.CONFLATED)
+    private val offers = Channel<UndoOffer>(Channel.CONFLATED)
 
-    /** Each Dose marked Taken here, once, for the snackbar that offers its Undo. */
-    val undoOffers: Flow<DoseKey> = offers.receiveAsFlow()
+    /** Each answer given here, once, for the snackbar that offers its Undo. */
+    val undoOffers: Flow<UndoOffer> = offers.receiveAsFlow()
 
     // One collection of the clock, so a Dose list is never paired with another day's minute.
     private val today: Flow<Pair<Moment, List<Dose>>> =
@@ -135,7 +141,10 @@ class TodayViewModel(
     }
 
     /** Only a Due Dose: an early answer would silence its Reminder (`docs/phase-1.md` §3). */
-    fun markTaken(key: DoseKey) {
+    fun answer(
+        key: DoseKey,
+        answer: DoseAnswer,
+    ) {
         val row =
             state.value.groups
                 .flatMap { it.doses }
@@ -143,24 +152,24 @@ class TodayViewModel(
         if (row.state != DoseState.Due) return
         viewModelScope.launch {
             val medicine = medicines.observeById(key.medicineId).first() ?: return@launch
-            val record = reminders.answer(key) { doses.markTaken(medicine, key.scheduledAt, now()) }
-            if (record == null) return@launch
-            justTaken.value = record
-            offers.send(key)
+            val written = reminders.answer(key) { doses.answer(medicine, key.scheduledAt, answer, now()) }
+            if (written == null) return@launch
+            justAnswered.value = written
+            offers.send(UndoOffer(key, answer))
         }
     }
 
     fun undo(key: DoseKey) {
-        val record = justTaken.value?.takeIf { DoseKey(it.medicineId, it.scheduledAt) == key } ?: return
-        justTaken.value = null
+        val written = justAnswered.value?.takeIf { it.key == key } ?: return
+        justAnswered.value = null
         viewModelScope.launch {
-            doses.undo(record)
+            doses.undo(written)
             reminders.replan(Replan.Arm)
         }
     }
 
     fun undoExpired(key: DoseKey) {
-        justTaken.update { record -> record?.takeUnless { DoseKey(it.medicineId, it.scheduledAt) == key } }
+        justAnswered.update { written -> written?.takeUnless { it.key == key } }
     }
 
     /** On every resume: the fix for either banner is a settings page the user comes back from. */
@@ -192,6 +201,8 @@ class TodayViewModel(
     }
 }
 
+private val WrittenAnswer.key: DoseKey get() = DoseKey(record.medicineId, record.scheduledAt)
+
 private fun groupsOf(
     today: List<Dose>,
     medicines: Map<String, MedicineEntity>,
@@ -218,7 +229,12 @@ private fun rowOf(
         name = medicine?.name ?: record?.medicineName ?: return null,
         amount = medicine?.amount ?: record?.medicineAmount ?: return null,
         state = state,
-        takenAt = record?.answeredAt?.atZone(moment.zone)?.toLocalTime(),
+        takenAt =
+            record
+                ?.takeIf { state == DoseState.Taken }
+                ?.answeredAt
+                ?.atZone(moment.zone)
+                ?.toLocalTime(),
         snoozedUntil =
             dose.snoozedUntil
                 ?.takeIf { state == DoseState.Due && it > moment.now }
