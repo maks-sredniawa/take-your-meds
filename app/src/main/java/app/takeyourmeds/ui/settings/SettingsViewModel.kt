@@ -10,6 +10,9 @@ import app.takeyourmeds.MainApplication
 import app.takeyourmeds.data.AppPreferences
 import app.takeyourmeds.data.ThemeMode
 import app.takeyourmeds.theme.applyThemeMode
+import app.takeyourmeds.work.PhoneLimits
+import app.takeyourmeds.work.readPhoneLimits
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,15 +22,27 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val materialYou: Boolean = false,
+    val showSetup: Boolean = false,
 )
 
 class SettingsViewModel(
     private val preferences: AppPreferences,
+    limits: PhoneLimits,
 ) : ViewModel() {
+    private val limits = MutableStateFlow(limits)
+
     val state: StateFlow<SettingsUiState> =
-        combine(preferences.themeMode, preferences.materialYou) { theme, materialYou ->
-            SettingsUiState(theme, materialYou)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+        combine(preferences.themeMode, preferences.materialYou, this.limits) { theme, materialYou, limits ->
+            SettingsUiState(theme, materialYou, showSetup = limits.needsSetup)
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            SettingsUiState(showSetup = limits.needsSetup),
+        )
+
+    fun reread(limits: PhoneLimits) {
+        this.limits.value = limits
+    }
 
     /**
      * **Both halves, and in this order.**
@@ -66,7 +81,7 @@ class SettingsViewModel(
                     val app = this[APPLICATION_KEY] as MainApplication
                     // Preferences, not the container: Settings is reachable while the schema gate
                     // is open, and forcing the container here would be forcing Room.
-                    SettingsViewModel(app.preferences)
+                    SettingsViewModel(app.preferences, app.readPhoneLimits())
                 }
             }
     }

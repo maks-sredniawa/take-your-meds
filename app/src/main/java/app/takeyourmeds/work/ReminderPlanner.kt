@@ -153,6 +153,7 @@ class ReminderPlanner(
         } catch (e: Exception) {
             Log.w(TAG, "snooze cleanup failed: ${e.javaClass.name}")
         }
+        if (posted > 0) preferences.markReminderSeen()
         val armedFor = (trigger as? Replan.Fired)?.armedFor?.toEpochMilli()
         Log.i(
             TAG,

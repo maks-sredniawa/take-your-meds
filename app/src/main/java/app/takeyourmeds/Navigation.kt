@@ -33,6 +33,7 @@ import app.takeyourmeds.ui.medicines.MedicineDetailScreen
 import app.takeyourmeds.ui.medicines.MedicineEditorScreen
 import app.takeyourmeds.ui.medicines.MedicinesScreen
 import app.takeyourmeds.ui.settings.SettingsScreen
+import app.takeyourmeds.ui.setup.SetupScreen
 import app.takeyourmeds.ui.support.LicenceTextScreen
 import app.takeyourmeds.ui.support.LicencesScreen
 import app.takeyourmeds.ui.support.SupportScreen
@@ -146,7 +147,10 @@ private fun AppShell(
             entryProvider =
                 entryProvider {
                     entry<Today> {
-                        TodayScreen(onOpenSupport = { backStack.add(Support) })
+                        TodayScreen(
+                            onOpenSupport = { backStack.add(Support) },
+                            onOpenSetup = { backStack.add(Setup) },
+                        )
                     }
                     entry<Medicines> {
                         MedicinesScreen(
@@ -174,9 +178,13 @@ private fun AppShell(
                     }
                     entry<Settings> {
                         SettingsScreen(
+                            onOpenSetup = { backStack.add(Setup) },
                             onOpenLicences = { backStack.add(Licences) },
                             onOpenSupport = { backStack.add(Support) },
                         )
+                    }
+                    entry<Setup> {
+                        SetupScreen(onBack = { backStack.remove(Setup) })
                     }
                     entry<Support> {
                         SupportScreen(

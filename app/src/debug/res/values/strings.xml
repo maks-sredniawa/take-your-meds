@@ -20,5 +20,7 @@
     <string name="debug_section" translatable="false">Debug</string>
     <string name="debug_seed" translatable="false">Seed sample data</string>
     <string name="debug_wipe" translatable="false">Delete all medicines</string>
+    <string name="debug_autostart" translatable="false">Pretend this phone has an autostart screen</string>
+    <string name="debug_autostart_hint" translatable="false">Shows the setup card, screen and row such a phone gets</string>
     <string name="schema_mismatch_continue" translatable="false">Continue and start fresh</string>
 </resources>

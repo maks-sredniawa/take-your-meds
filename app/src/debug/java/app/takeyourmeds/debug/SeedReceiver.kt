@@ -6,6 +6,7 @@ import android.content.Intent
 import app.takeyourmeds.MainApplication
 import app.takeyourmeds.data.SampleData
 import app.takeyourmeds.work.Replan
+import app.takeyourmeds.work.pretendAutostartScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -18,7 +19,7 @@ import kotlinx.coroutines.launch
  * adb shell am broadcast -n <pkg>.debug/app.takeyourmeds.debug.SeedReceiver -f 0x00000020 --es variant ""
  * ```
  *
- * `today`, `late` and `soon` (`--ei minutes 3`) go on top of the plain seed. Every seed re-plans the alarm.
+ * `today`, `late`, `soon` (`--ei minutes 3`) and `setup` go on top of the plain seed. Every seed re-plans the alarm.
  *
  * ## The two things that make this work from `adb`
  *
@@ -54,6 +55,11 @@ class SeedReceiver : BroadcastReceiver() {
                     "" -> SampleData.seed(app.container.medicines)
                     "today" -> SampleData.seedToday(app.container.medicines, app.container.doses)
                     "late" -> SampleData.seedLate(app.container.medicines, app.container.doses)
+                    "setup" -> {
+                        app.pretendAutostartScreen(true)
+                        SampleData.seedToday(app.container.medicines, app.container.doses)
+                        app.preferences.markReminderSeen()
+                    }
                     "soon" ->
                         SampleData.seedSoon(
                             app.container.medicines,

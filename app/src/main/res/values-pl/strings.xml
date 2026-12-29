@@ -73,6 +73,11 @@
     <string name="today_late_title">Przypomnienia mogą się spóźniać</string>
     <string name="today_late_body_long">Android pozwala tej aplikacji ustawiać tylko niedokładne alarmy, więc przypomnienie może przyjść długo po swojej godzinie, czasem o godzinę lub więcej.</string>
     <string name="today_late_action">Zezwól na dokładne alarmy</string>
+    <string name="today_restricted_title">Przypomnienia mogą nie dotrzeć</string>
+    <string name="today_restricted_body">Android ogranicza działanie tej aplikacji w tle, więc przypomnienie może zostać wstrzymane, dopóki nie otworzysz aplikacji.</string>
+    <string name="today_restricted_action">Otwórz ustawienia baterii</string>
+    <string name="today_setup_body">Niektóre telefony zatrzymują aplikacje działające w tle, a zatrzymana aplikacja nie może pokazać przypomnienia. Zobacz, które ustawienia tego telefonu temu zapobiegają. Są też w zakładce Ustawienia.</string>
+    <string name="today_setup_action">Pokaż ustawienia</string>
     <string name="ask_notifications_title">Zezwól na przypomnienia</string>
     <string name="ask_notifications_body">Take your meds pokazuje powiadomienie o każdej ustawionej godzinie. Android najpierw pyta, czy na to zezwalasz.</string>
     <string name="ask_notifications_action">Dalej</string>
@@ -92,6 +97,23 @@
     <string name="tip_ask_body">Jeśli ci się przydaje, możesz zostawić twórcy napiwek. Niczego nie odblokowuje, a na tym telefonie aplikacja więcej o to nie zapyta.</string>
     <string name="tip_ask_accept">Zostaw napiwek</string>
     <string name="tip_ask_decline">Nie, dziękuję</string>
+
+    <string name="settings_reminders">Przypomnienia</string>
+    <string name="settings_setup_hint">Ustawienia telefonu, które mogą wstrzymywać przypomnienia</string>
+    <string name="setup_title">Aby przypomnienia docierały</string>
+    <string name="setup_intro">Aby oszczędzać baterię, telefon może zatrzymywać aplikacje, których nie ma na ekranie. Zatrzymana aplikacja nie może pokazać przypomnienia. Poniższe ustawienia mówią temu telefonowi, aby nie zatrzymywał Take your meds.</string>
+    <string name="setup_autostart_title">Autostart</string>
+    <string name="setup_autostart_body">Gdy autostart jest wyłączony, ten telefon nie uruchamia Take your meds, kiedy nadchodzi pora przypomnienia. Przypomnienia mogą wtedy przychodzić wiele godzin później albo wcale.</string>
+    <string name="setup_autostart_unknown">Ten telefon nie pozwala aplikacjom odczytać tego ustawienia, więc Take your meds nie może pokazać, czy jest włączone.</string>
+    <string name="setup_autostart_action">Otwórz ustawienia autostartu</string>
+    <string name="setup_autostart_action_hint">Otwiera ustawienia tego telefonu. Włącz Take your meds na liście.</string>
+    <string name="setup_battery_title">Bateria</string>
+    <string name="setup_battery_state_off">Android jest ustawiony tak, aby nie ograniczać tej aplikacji</string>
+    <string name="setup_battery_state_on">Android jest ustawiony tak, aby ograniczać tę aplikację podczas oszczędzania baterii</string>
+    <string name="setup_battery_body">Gdy Android ogranicza aplikację, może wstrzymać lub pominąć przypomnienie, najczęściej gdy telefon długo leżał nieużywany.</string>
+    <string name="setup_battery_action">Otwórz ustawienia baterii</string>
+    <string name="setup_battery_action_hint">Otwiera ustawienia Androida. Znajdź Take your meds i wybierz opcję, która nie ogranicza tej aplikacji.</string>
+    <string name="setup_open_failed">Ten telefon nie otworzył tego ekranu. Poszukaj go w Ustawieniach telefonu, w sekcji Aplikacje.</string>
 
     <string name="settings_appearance">Wygląd</string>
     <string name="settings_theme_system">Systemowy</string>

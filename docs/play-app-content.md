@@ -52,8 +52,9 @@ too, so that row stays until both WorkManager and the tip are gone.
 safety and advertising-ID answers rest on.
 
 **Two asks are not permissions and appear on no Play list**: the battery-optimisation exemption and
-Xiaomi's autostart. Both are hand-offs to Settings. They need no declaration, and the privacy policy
-names them anyway, because a user sent to two Settings screens should find both explained.
+Xiaomi's autostart. Both are hand-offs to Settings, made from the setup screen, and the battery one
+also from Today's banner while the app is *Restricted*. They need no declaration, and the privacy
+policy names them anyway, because a user sent to two Settings screens should find both explained.
 
 ---
 

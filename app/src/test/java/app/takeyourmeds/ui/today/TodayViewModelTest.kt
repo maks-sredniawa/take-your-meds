@@ -16,6 +16,7 @@ import app.takeyourmeds.ui.FakeDoseRecordDao
 import app.takeyourmeds.ui.FakeMedicineDao
 import app.takeyourmeds.ui.FakeReminders
 import app.takeyourmeds.ui.FakeScheduleDao
+import app.takeyourmeds.ui.FakeSetupAsk
 import app.takeyourmeds.ui.FakeSnoozeDao
 import app.takeyourmeds.ui.FakeTipAsk
 import app.takeyourmeds.work.Grants
@@ -64,14 +65,26 @@ class TodayViewModelTest {
         notifications: Boolean = true,
         muted: ReminderChannel? = null,
         exact: Boolean = true,
-    ) = Grants(sdk = 34, notificationsAllowed = notifications, mutedChannel = muted, exactAlarmsAllowed = exact)
+        restricted: Boolean = false,
+    ) = Grants(
+        sdk = 34,
+        notificationsAllowed = notifications,
+        mutedChannel = muted,
+        exactAlarmsAllowed = exact,
+        backgroundRestricted = restricted,
+    )
 
-    private fun TestScope.today(grants: Grants = grants()): TodayViewModel {
+    private fun TestScope.today(
+        grants: Grants = grants(),
+        tipDue: Boolean = false,
+        setupDue: Boolean = false,
+    ): TodayViewModel {
         val viewModel =
             TodayViewModel(
                 medicines = MedicineRepository(medicines),
                 doses = DoseRepository(schedules, records, snoozes),
-                tipAsk = FakeTipAsk(),
+                tipAsk = FakeTipAsk(tipDue),
+                setupAsk = FakeSetupAsk(setupDue),
                 reminders = reminders,
                 ticks = ticks,
                 now = { now },
@@ -469,6 +482,67 @@ class TodayViewModelTest {
             val today = today(grants(notifications = false, exact = false))
 
             assertEquals(false to false, today.state.value.let { it.blocked to it.late })
+        }
+
+    @Test
+    fun `Restricted shows its banner, and lifting it clears the banner on resume`() =
+        runTest {
+            val today = today(grants(restricted = true))
+            assertEquals(true, today.state.value.restricted)
+
+            today.reread(grants())
+
+            assertEquals(false, today.state.value.restricted)
+        }
+
+    @Test
+    fun `Restricted says nothing before any Medicine has a Schedule`() =
+        runTest {
+            schedules.rows.value = emptyList()
+
+            assertEquals(false, today(grants(restricted = true)).state.value.restricted)
+        }
+
+    @Test
+    fun `the setup card outranks the tip card, which comes once the setup card is answered`() =
+        runTest {
+            val today = today(tipDue = true, setupDue = true)
+            assertEquals(true to false, today.state.value.let { it.showSetupCard to it.showTipAsk })
+
+            today.answerSetupAsk()
+
+            assertEquals(false to true, today.state.value.let { it.showSetupCard to it.showTipAsk })
+        }
+
+    @Test
+    fun `the setup card waits while reminders are blocked, and the tip card does not take its place`() =
+        runTest {
+            val today = today(grants(notifications = false), tipDue = true, setupDue = true)
+            assertEquals(false to false, today.state.value.let { it.showSetupCard to it.showTipAsk })
+
+            today.reread(grants())
+
+            assertEquals(true, today.state.value.showSetupCard)
+        }
+
+    @Test
+    fun `the setup card shows beside the Restricted and late banners`() =
+        runTest {
+            val state = today(grants(exact = false, restricted = true), setupDue = true).state.value
+
+            assertEquals(listOf(true, true, true), listOf(state.late, state.restricted, state.showSetupCard))
+        }
+
+    @Test
+    fun `a card or a banner takes the place of the full-screen empty line`() =
+        runTest {
+            schedules.rows.value = emptyList()
+            assertEquals(true, today().state.value.nothingToShow)
+            assertEquals(false, today(setupDue = true).state.value.nothingToShow)
+
+            schedules.rows.value = listOf(schedule("metformin", "08:00", from = at(11)))
+            assertEquals(true, today().state.value.nothingToShow)
+            assertEquals(false, today(grants(restricted = true)).state.value.nothingToShow)
         }
 
     @Test

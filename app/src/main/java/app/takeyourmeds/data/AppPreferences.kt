@@ -50,6 +50,8 @@ class AppPreferences(
         val TIP_ASKED = booleanPreferencesKey("tip_asked")
         val REMINDER_ARMED_FOR = longPreferencesKey("reminder_armed_for")
         val REMINDER_POSTED_THROUGH = longPreferencesKey("reminder_posted_through")
+        val REMINDER_SEEN = booleanPreferencesKey("reminder_seen")
+        val SETUP_ANSWERED = booleanPreferencesKey("setup_answered")
 
         /** What *Restore to default* removes: everything the user chose, so each reads its default again. */
         val SETTINGS: List<Preferences.Key<*>> =
@@ -68,6 +70,8 @@ class AppPreferences(
                 TIP_ASKED,
                 REMINDER_ARMED_FOR,
                 REMINDER_POSTED_THROUGH,
+                REMINDER_SEEN,
+                SETUP_ANSWERED,
             )
     }
 
@@ -119,6 +123,12 @@ class AppPreferences(
             prefs[Keys.REMINDER_POSTED_THROUGH]?.let(Instant::ofEpochMilli)
         }
 
+    /** Whether any Reminder has ever been posted, the moment `docs/phase-2.md` §5's card waits for. */
+    val reminderSeen: Flow<Boolean> = store.data.map { it[Keys.REMINDER_SEEN] ?: false }
+
+    /** Whether Today's setup card has been opened or declined. */
+    val setupAnswered: Flow<Boolean> = store.data.map { it[Keys.SETUP_ANSWERED] ?: false }
+
     /**
      * The theme mode, read once, before any Activity exists.
      *
@@ -161,6 +171,14 @@ class AppPreferences(
 
     suspend fun markTipAsked() {
         store.edit { it[Keys.TIP_ASKED] = true }
+    }
+
+    suspend fun markReminderSeen() {
+        store.edit { it[Keys.REMINDER_SEEN] = true }
+    }
+
+    suspend fun markSetupAnswered() {
+        store.edit { it[Keys.SETUP_ANSWERED] = true }
     }
 
     /**

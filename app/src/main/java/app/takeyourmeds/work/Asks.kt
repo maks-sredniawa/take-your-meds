@@ -15,6 +15,7 @@ data class Grants(
     val notificationsAllowed: Boolean,
     val mutedChannel: ReminderChannel?,
     val exactAlarmsAllowed: Boolean,
+    val backgroundRestricted: Boolean = false,
 )
 
 fun Context.readGrants(): Grants =
@@ -23,6 +24,7 @@ fun Context.readGrants(): Grants =
         notificationsAllowed = notificationsAllowed(),
         mutedChannel = ReminderChannel.entries.firstOrNull { !channelCanAppear(it) },
         exactAlarmsAllowed = canScheduleExactAlarms(),
+        backgroundRestricted = isBackgroundRestricted(),
     )
 
 /** `docs/phase-1.md` §4: the next ask to make, or null when there is nothing left worth asking. */

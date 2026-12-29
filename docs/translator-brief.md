@@ -84,6 +84,8 @@ most languages.
 | Follow-up | `reminder_text_followup*` | pl: *ponowne przypomnienie*, the same noun as Reminder; its text says the Dose has *jeszcze* no answer, so it does not read as Missed | *Jeszcze bez odpowiedzi* |
 | Snoozed | `dose_snoozed_until`, `reminder_action_snooze` | pl: *drzemka*, the word Polish alarm clocks use | *Drzemka do 12:10* |
 | Reminder | `today_blocked_*`, `today_late_*`, `ask_*`, `channel_reminders_name` | pl: *przypomnienie*, the notification for one Dose. *Alarm* only where Android's own setting is meant (*dokładne alarmy*) | *Przypomnienia mogą się spóźniać* |
+| Restrict, limit (an app) | `today_restricted_*`, `setup_battery_*` | pl: *ograniczać*, for both: Android's own setting, never the app's doing | *Android ogranicza działanie tej aplikacji w tle* |
+| Settings (the tab) | `tab_settings`, quoted in `today_setup_body` | the card names the tab, so it uses the tab's exact word | *w zakładce Ustawienia* |
 | Time (of a Dose) | `schedule_*` | pl: *godzina*, the clock time, never *czas* (a duration) | *Dodaj godzinę* |
 | Medicines (the tab) | `tab_medicines`, quoted in `today_empty` | one word everywhere: the empty line names the tab, so it uses the tab's exact word | *w zakładce Leki* |
 | Today (the tab) | `tab_today`, quoted in `first_run_what_body` | the first run names the tab, so it uses the tab's exact word | *w zakładce Dziś* |

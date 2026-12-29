@@ -13,7 +13,10 @@ import app.takeyourmeds.data.buildAppDatabase
 import app.takeyourmeds.tip.HomeTipAsk
 import app.takeyourmeds.tip.PlayHomeTipAsk
 import app.takeyourmeds.tip.TipJar
+import app.takeyourmeds.work.FirstReminderSetupAsk
 import app.takeyourmeds.work.ReminderPlanner
+import app.takeyourmeds.work.SetupAsk
+import app.takeyourmeds.work.hasAutostartSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -74,6 +77,8 @@ class AppContainer(
     val tipJar = TipJar(appContext, applicationScope)
 
     val homeTipAsk: HomeTipAsk by lazy { PlayHomeTipAsk(preferences, tipJar, takenDoseCount, installedAt) }
+
+    val setupAsk: SetupAsk by lazy { FirstReminderSetupAsk(preferences, appContext::hasAutostartSettings) }
 
     /** When this package was first installed on this phone — the tip ask's clock, not a restore's. */
     val installedAt: Instant by lazy {

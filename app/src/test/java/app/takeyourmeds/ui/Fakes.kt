@@ -13,6 +13,7 @@ import app.takeyourmeds.data.SnoozeEntity
 import app.takeyourmeds.tip.HomeTipAsk
 import app.takeyourmeds.work.Reminders
 import app.takeyourmeds.work.Replan
+import app.takeyourmeds.work.SetupAsk
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -155,6 +156,16 @@ class FakeTipAsk(
 
     override suspend fun answer() {
         answered = true
+        due.value = false
+    }
+}
+
+class FakeSetupAsk(
+    due: Boolean = false,
+) : SetupAsk {
+    override val due = MutableStateFlow(due)
+
+    override suspend fun answer() {
         due.value = false
     }
 }
