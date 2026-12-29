@@ -116,6 +116,7 @@ ask owns its hand-off, its re-read, and what the user sees when the answer is no
 | Exact alarms (`SCHEDULE_EXACT_ALARM`, off by default on API 34+) | right after notifications, as a hand-off to system settings; re-read with `canScheduleExactAlarms()` | 1 |
 | Battery optimisation exemption | the setup screen, offered after the first Reminder has fired | 2 |
 | Autostart (Xiaomi and kin) | the same setup screen; cannot be re-read, so the row states what a refusal costs and claims nothing | 2 |
+| Lifting Android's *Restricted* battery setting | a banner on Today while the app is Restricted and a Schedule exists; re-read on every resume | 2 |
 
 No ask comes before the user has a Medicine with a Schedule, and an As-needed Medicine asks for
 nothing.
@@ -175,8 +176,8 @@ and is re-planned on every firing, answer, Snooze, edit, boot, update, clock, zo
 on API 36 it landed within a second of its minute in deep Doze, after a reboot and after an update.
 With the grant refused the fallback landed an hour late, so Today's banner says *an hour or more*.
 The gate on API 26–30 could not be read on the emulator, whose API 26 image never idles
-AlarmManager, so it is owed to a real Android 8–11 phone before the door. The probe that read the
-gate is gone; the readings and the tests behind them are in `phase-1.md`.
+AlarmManager; phase 2's gate settles it by raising `minSdk` to 30 (`phase-2.md` §1). The probe that
+read the gate is gone; the readings and the tests behind them are in `phase-1.md`.
 
 ## Not in this plan
 
