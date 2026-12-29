@@ -32,23 +32,27 @@ was extracted from and the first app built from it settled on exactly this split
   the fallback and its banner when the grant is refused (ADR-0010); Taken and Snooze on the
   notification; Today with each Dose Due or Taken (ADR-0009); the re-post bound phase 2 adopts as
   Missed; the asks at the first Schedule's save. Every reading an emulator can show is taken. **Owed
-  to a real phone:** G1 and G2 on API 26–30 (before the door, or `minSdk` rises), and R3b's release
-  half, 0.2.0 from Play updated to 0.3.0 (`DOD.md`)
-- [ ] **Phase 2** — Safe for a stranger ← **the door: closed testing opens here.** The Follow-up and
-  Missed; Skip; editing a Schedule without rewriting past Doses, and deleting a Medicine with its
-  answered Doses kept in History, behind a confirmation that says it cannot be undone
-  (`CONTEXT.md`); the setup screen for battery optimisation and autostart, with what a refusal
-  costs; first run; the not-a-medical-device line (ADR-0011). It freezes the `applicationId`,
-  `minSdk` and the permission set, and brings ADR-0001's 1.0 rule forward to the door: a tester's
-  Dose history is real, so every schema change after it carries a tested migration. Readings: Xiaomi
-  with and without autostart — the one reading that needs a real phone
+  to a real phone:** R3b's release half, 0.2.0 from Play updated to 0.3.0 (`DOD.md`). G1 and G2 on
+  API 26–30, owed when it closed, are answered by phase 2's gate
+- [ ] **Phase 2** — Safe for a stranger ([`phase-2.md`](phase-2.md)): the Follow-up and Missed; Skip;
+  a confirmation before a Medicine is deleted; the setup screen for battery optimisation and
+  autostart, with what a refusal costs; the first run, with the not-a-medical-device line (ADR-0011);
+  `minSdk` raised to 30 on a reading. Editing a Schedule without rewriting past Doses, once planned here,
+  shipped in phase 1. Readings: Xiaomi with and without autostart, the one that needs a real phone
+- [ ] **Phase D** — The door ← **closed testing opens here.** What Play reviews with the first closed
+  release: the listing in English and Polish, screenshots, the privacy policy, Data safety ("no data
+  collected"), the Health apps declaration and the other App content answers. It freezes the
+  `applicationId`, `minSdk` and the permission set, and brings ADR-0001's 1.0 rule forward: a tester's
+  Dose history is real, so every schema change after it carries a tested migration. Phases 3 and 4 can
+  run while the closed test does
 - [ ] **Phase 3** — Schedules beyond daily: chosen weekdays, every N days, an End date; As-needed
   Medicines; History per Medicine. The second schema migration (phase 1 wrote the first), under
   ADR-0001's gate
 - [ ] **Phase 4** — Supply: a count per Medicine, decreased by each Taken Dose, and a running-low
   Reminder
-- [ ] **Phase N** — Ship shape: listing in English and Polish, screenshots, the Health apps
-  declaration, Data safety ("no data collected"), the App content answers
+- [ ] **Phase N** — Production: the access application after the closed test, the listing brought up to
+  phases 3 and 4, the production countries and the first production number (`DOD.md`, *After the
+  closed test*)
 
 ---
 
