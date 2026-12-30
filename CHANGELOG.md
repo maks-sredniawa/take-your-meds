@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.2](https://github.com/maks-sredniawa/take-your-meds/compare/v0.5.1...v0.5.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* clear a leftover rollback journal when a backup is restored ([7500327](https://github.com/maks-sredniawa/take-your-meds/commit/750032733f8141637b0e07568e00cb4ec11a53bb))
+* keep a damaged database instead of letting Android delete it ([effe0a6](https://github.com/maks-sredniawa/take-your-meds/commit/effe0a6626551c6dd2f76ba04550c1a7ae635fc6))
+* recover a database a killed process left mid-transaction ([97e26af](https://github.com/maks-sredniawa/take-your-meds/commit/97e26aff74dbaa26f29be4d4f2e480f886738965))
+* scan the database only in the launch gate ([5b47249](https://github.com/maks-sredniawa/take-your-meds/commit/5b47249ef75a2da64f2d9e4d6749dfa9b2557434))
+
 ## [0.5.1](https://github.com/maks-sredniawa/take-your-meds/compare/v0.5.0...v0.5.1) (2026-12-30)
 
 
