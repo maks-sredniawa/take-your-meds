@@ -54,15 +54,17 @@ class SchemaGateTest {
 
     @Test
     fun `a file that cannot be read never opens, in debug or release`() {
-        for (destructiveAllowed in listOf(true, false)) {
-            assertTrue(
-                "destructiveAllowed = $destructiveAllowed",
-                schemaGateDecision(
-                    onDiskVersion = UNREADABLE_USER_VERSION,
-                    steps = shipped,
-                    destructiveAllowed = destructiveAllowed,
-                ) != SchemaGate.Open,
-            )
+        for (onDisk in listOf(DAMAGED_USER_VERSION, UNOPENABLE_USER_VERSION)) {
+            for (destructiveAllowed in listOf(true, false)) {
+                assertTrue(
+                    "onDisk = $onDisk, destructiveAllowed = $destructiveAllowed",
+                    schemaGateDecision(
+                        onDiskVersion = onDisk,
+                        steps = shipped,
+                        destructiveAllowed = destructiveAllowed,
+                    ) != SchemaGate.Open,
+                )
+            }
         }
     }
 

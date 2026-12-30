@@ -10,10 +10,11 @@ import androidx.work.Configuration
 import app.takeyourmeds.data.APP_DATABASE_FILE
 import app.takeyourmeds.data.APP_SCHEMA_VERSION
 import app.takeyourmeds.data.AppPreferences
+import app.takeyourmeds.data.DAMAGED_USER_VERSION
 import app.takeyourmeds.data.PRESERVED_DIRECTORY
 import app.takeyourmeds.data.SchemaGate
 import app.takeyourmeds.data.ThemeMode
-import app.takeyourmeds.data.UNREADABLE_USER_VERSION
+import app.takeyourmeds.data.UNOPENABLE_USER_VERSION
 import app.takeyourmeds.data.destructiveMigrationAllowed
 import app.takeyourmeds.data.preserveBeforeWipe
 import app.takeyourmeds.data.readUserVersion
@@ -23,12 +24,14 @@ import app.takeyourmeds.work.Replan
 import app.takeyourmeds.work.ensureSweepEnqueued
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -49,7 +52,12 @@ data class SchemaMismatch(
     val wipeOnConsent: Boolean,
 ) {
     /** Damaged rather than from another version, so no later release can open it either. */
-    val isUnreadable: Boolean get() = fromVersion == UNREADABLE_USER_VERSION
+    val isDamaged: Boolean get() = fromVersion == DAMAGED_USER_VERSION
+
+    /** Not known to be damaged: the next launch may open it. */
+    val isUnopenable: Boolean get() = fromVersion == UNOPENABLE_USER_VERSION
+
+    val canStartEmpty: Boolean get() = isDamaged || (wipeOnConsent && !isUnopenable)
 }
 
 /**
@@ -68,7 +76,7 @@ data class SchemaMismatch(
  * Kotlin note: `by lazy` computes on first read and caches — like a memoised getter, but here the
  * *first read* is the event that matters, which is why nothing may touch [container] before consent.
  */
-class MainApplication :
+open class MainApplication :
     Application(),
     Configuration.Provider {
     /**
@@ -77,6 +85,8 @@ class MainApplication :
      * `Promise.all`.
      */
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private var consent: Job? = null
 
     private val _schemaMismatch = MutableStateFlow<SchemaMismatch?>(null)
 
@@ -103,6 +113,8 @@ class MainApplication :
      * **Nothing may read this until [schemaMismatch] is null.** Forcing the lazy constructs Room.
      */
     val container: AppContainer by lazy { AppContainer(this, preferences, applicationScope) }
+
+    internal open val destructiveFallback: Boolean get() = destructiveMigrationAllowed()
 
     /**
      * WorkManager builds itself the first time `getInstance` is called, rather than from an
@@ -131,7 +143,7 @@ class MainApplication :
         val databaseFile = getDatabasePath(APP_DATABASE_FILE)
         val onDisk = readUserVersion(databaseFile)
 
-        when (schemaGateDecision(onDisk)) {
+        when (schemaGateDecision(onDisk, destructiveAllowed = destructiveFallback)) {
             SchemaGate.Open -> onDatabaseUsable()
 
             SchemaGate.Consent, SchemaGate.Refuse -> {
@@ -148,7 +160,7 @@ class MainApplication :
                             preservedCopy = preserved,
                             fromVersion = onDisk,
                             toVersion = APP_SCHEMA_VERSION,
-                            wipeOnConsent = destructiveMigrationAllowed(),
+                            wipeOnConsent = destructiveFallback,
                         )
                 }
             }
@@ -156,24 +168,42 @@ class MainApplication :
     }
 
     /**
-     * The user has read the screen and chosen an empty app: for an unreadable file in any build, for
-     * a file of another version only where the destructive fallback is on (ADR-0001).
+     * The user has read the screen and chosen an empty app: for a damaged file in any build, for a
+     * file of another version only where the destructive fallback is on (ADR-0001). Main thread only.
      *
-     * Room's fallback empties a file it can open; an unreadable one has to go first.
+     * Runs in [applicationScope], so leaving the screen cannot stop it halfway.
      */
     fun consentToWipe() {
         val mismatch = _schemaMismatch.value ?: return
-        check(mismatch.isUnreadable || mismatch.wipeOnConsent) { "A later version may still open this file" }
-        if (mismatch.isUnreadable) SQLiteDatabase.deleteDatabase(getDatabasePath(APP_DATABASE_FILE))
-        _schemaMismatch.value = null
-        onDatabaseUsable()
+        check(mismatch.canStartEmpty) { "This file may still open later" }
+        if (consent?.isActive == true) return
+        consent = applicationScope.launch(Dispatchers.Main) { startEmpty(mismatch) }
+    }
+
+    /** The file is judged again first, because only one that is damaged now may be deleted. */
+    private suspend fun startEmpty(mismatch: SchemaMismatch) {
+        val databaseFile = getDatabasePath(APP_DATABASE_FILE)
+        val onDisk =
+            withContext(Dispatchers.IO) {
+                readUserVersion(databaseFile).also {
+                    if (it == DAMAGED_USER_VERSION) SQLiteDatabase.deleteDatabase(databaseFile)
+                }
+            }
+        val judged = mismatch.copy(fromVersion = onDisk)
+        val opens = schemaGateDecision(onDisk, destructiveAllowed = destructiveFallback) == SchemaGate.Open
+        if (opens || judged.canStartEmpty) {
+            _schemaMismatch.value = null
+            onDatabaseUsable()
+        } else {
+            _schemaMismatch.value = judged
+        }
     }
 
     /**
      * Everything that is allowed to touch the database, gathered in one place so it is obvious that
      * the gate above is the only thing standing in front of all of it.
      */
-    private fun onDatabaseUsable() {
+    internal open fun onDatabaseUsable() {
         applicationScope.launch {
             ensureSweepEnqueued(this@MainApplication)
         }

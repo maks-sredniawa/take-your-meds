@@ -2,6 +2,7 @@ package app.takeyourmeds.data
 
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import java.io.File
 import java.time.Instant
@@ -23,8 +24,11 @@ internal const val PRESERVED_SUFFIX = ".db"
  */
 internal val PRESERVED_SIDECAR_SUFFIXES = listOf("-wal", "-shm", "-journal")
 
-/** What [readUserVersion] answers for a file that is not a readable database. Non-zero, so the gate copies it aside. */
-const val UNREADABLE_USER_VERSION = -1
+/** What [readUserVersion] answers for a file SQLite calls corrupt. Non-zero, so the gate copies it aside. */
+const val DAMAGED_USER_VERSION = -1
+
+/** What [readUserVersion] answers when it could not find out: the file may be healthy, and the next read may open it. */
+const val UNOPENABLE_USER_VERSION = -2
 
 /** The platform's default handler deletes a database it finds corrupt. */
 internal val keepCorruptDatabase = DatabaseErrorHandler {}
@@ -44,15 +48,16 @@ internal val PRESERVED_TIMESTAMP_FORMAT: DateTimeFormatter =
 /**
  * Reads the schema version of [databaseFile] as SQLite sees it, `-wal` included (ADR-0001).
  *
- * Returns 0 for a missing or empty file, which is how a fresh install looks, and
- * [UNREADABLE_USER_VERSION] for anything that is not a readable, undamaged database. Writes only to
+ * Returns 0 for a missing or empty file, which is how a fresh install looks, [DAMAGED_USER_VERSION]
+ * for a file SQLite calls corrupt or not a database, and [UNOPENABLE_USER_VERSION] for any other
+ * failure, such as a lock, a full disk or a read error. Writes only to
  * roll back a `-journal` a killed process left, which a read-only connection cannot do; otherwise
  * Room opens exactly what was read. SQLite may leave an empty `-wal` and a rebuilt `-shm` beside it,
  * which hold no data and which Room reuses.
  */
 fun readUserVersion(databaseFile: File): Int {
     if (!databaseFile.isFile || databaseFile.length() == 0L) return 0
-    if (databaseFile.length() < SQLITE_HEADER_BYTES) return UNREADABLE_USER_VERSION
+    if (databaseFile.length() < SQLITE_HEADER_BYTES) return DAMAGED_USER_VERSION
     val access =
         if (databaseFile.sidecarHoldsData(
                 "-journal",
@@ -69,17 +74,42 @@ fun readUserVersion(databaseFile: File): Int {
                 null,
                 access or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
                 keepCorruptDatabase,
-            ).use { if (it.isUndamaged()) it.version else UNREADABLE_USER_VERSION }
+            ).use { database ->
+                val report = database.quickCheck()
+                when {
+                    report == UNDAMAGED -> database.version
+                    reportsDamage(report) -> DAMAGED_USER_VERSION
+                    else -> UNOPENABLE_USER_VERSION
+                }
+            }
+    } catch (e: SQLiteDatabaseCorruptException) {
+        DAMAGED_USER_VERSION
     } catch (e: SQLiteException) {
-        UNREADABLE_USER_VERSION
+        UNOPENABLE_USER_VERSION
     }
 }
 
 private fun File.sidecarHoldsData(suffix: String): Boolean = File(path + suffix).length() > 0
 
 /** Reads every page, where opening a database reads only its header and schema. */
-internal fun SQLiteDatabase.isUndamaged(): Boolean =
-    rawQuery("PRAGMA quick_check(1)", null).use { it.moveToFirst() && it.getString(0) == "ok" }
+internal fun SQLiteDatabase.isUndamaged(): Boolean = quickCheck() == UNDAMAGED
+
+private const val UNDAMAGED = "ok"
+
+private fun SQLiteDatabase.quickCheck(): String =
+    rawQuery("PRAGMA quick_check(1)", null).use { if (it.moveToFirst()) it.getString(0) else "" }
+
+private val PAGE_NOT_READ = Regex("""failed to get page|unable to get the page\. error code=(\d+)""")
+private const val SQLITE_CORRUPT = 11
+private const val SQLITE_NOTADB = 26
+
+/** `quick_check` also reports a page it failed to read as a finding, and that alone is not damage. */
+internal fun reportsDamage(report: String): Boolean {
+    if (report.isEmpty()) return false
+    val notRead = PAGE_NOT_READ.find(report) ?: return true
+    val primaryCode = notRead.groupValues[1].toIntOrNull()?.and(0xFF)
+    return primaryCode == SQLITE_CORRUPT || primaryCode == SQLITE_NOTADB
+}
 
 /**
  * Whether the file on disk is at a version this build cannot simply open — the one rule behind both
@@ -87,7 +117,8 @@ internal fun SQLiteDatabase.isUndamaged(): Boolean =
  *
  * `0` is "there is nothing here": no file, or an empty one, which is exactly how a fresh install
  * looks. A **newer** on-disk version counts as pending too, because Room destroys a downgrade just as
- * thoroughly as it destroys an upgrade, and so is [UNREADABLE_USER_VERSION].
+ * thoroughly as it destroys an upgrade, and so are
+ * [DAMAGED_USER_VERSION] and [UNOPENABLE_USER_VERSION].
  *
  * [preserveBeforeWipe] asks it to decide whether there is anything worth copying aside, and
  * [schemaGateDecision] to tell an ordinary launch from one it has to judge.

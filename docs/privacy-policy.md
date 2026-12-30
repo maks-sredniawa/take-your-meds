@@ -95,8 +95,8 @@ The doses you marked as taken or skipped stay on the phone, each with the medici
 To remove everything, uninstall the app, or clear its storage in Android's settings. The app deletes
 nothing on a schedule of its own apart from snoozes that have ended.
 
-If the app ever finds saved data it cannot open, because the data is damaged or a different version of
-the app saved it, it tells you and keeps a copy of that data in its private storage, and only
+If the app ever finds saved data it cannot open, because the data is damaged, a different version of
+the app saved it or the phone could not open it just then, it tells you and keeps a copy of that data in its private storage, and only
 uninstalling the app or clearing its storage removes the copy. That screen can also save the copy as a
 file in a place you choose; from then on that file is yours to keep or delete. If the data is damaged,
 you can then start with an empty app, which deletes the damaged data and keeps the copy.

@@ -16,7 +16,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.takeyourmeds.R
 import app.takeyourmeds.SchemaMismatch
 import app.takeyourmeds.data.APP_SCHEMA_VERSION
-import app.takeyourmeds.data.UNREADABLE_USER_VERSION
+import app.takeyourmeds.data.DAMAGED_USER_VERSION
+import app.takeyourmeds.data.UNOPENABLE_USER_VERSION
 import app.takeyourmeds.data.savePreservedCopy
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -59,14 +60,25 @@ class SchemaMismatchScreenTest {
     }
 
     @Test
+    fun aFileThatOnlyFailedToOpenAsksForAnotherTryAndOffersNoEmptyApp() {
+        show(fromVersion = UNOPENABLE_USER_VERSION, save = CopySave.Saved, wipeOnConsent = true)
+
+        compose.onNodeWithText(string(R.string.schema_mismatch_unopenable)).assertExists()
+        compose.onNodeWithText(string(R.string.schema_mismatch_save_action)).assertExists()
+        compose.onNodeWithText(string(R.string.schema_mismatch_start_over_title)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.schema_mismatch_start_fresh_action)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.schema_mismatch_continue)).assertDoesNotExist()
+    }
+
+    @Test
     fun anEmptyAppIsOutOfReachUntilTheCopyIsSaved() {
-        for (save in listOf(CopySave.NotYet, CopySave.Saving, CopySave.Failed)) assertFalse(offersAnEmptyApp(save))
+        for (save in CopySave.entries - CopySave.Saved) assertFalse(offersAnEmptyApp(save))
         assertTrue(offersAnEmptyApp(CopySave.Saved))
     }
 
     @Test
     fun startingEmptyAsksFirst() {
-        show(fromVersion = UNREADABLE_USER_VERSION, save = CopySave.Saved)
+        show(fromVersion = DAMAGED_USER_VERSION, save = CopySave.Saved)
         val action = compose.onNodeWithText(string(R.string.schema_mismatch_start_fresh_action))
 
         action.performScrollTo().performClick()
@@ -98,7 +110,7 @@ class SchemaMismatchScreenTest {
 
     private fun offersAnEmptyApp(save: CopySave): Boolean {
         state = SchemaMismatchUiState(save)
-        if (!shown) show(UNREADABLE_USER_VERSION, save)
+        if (!shown) show(DAMAGED_USER_VERSION, save)
         compose.waitForIdle()
         val action = compose.onNodeWithText(string(R.string.schema_mismatch_start_fresh_action))
         return runCatching { action.assertIsEnabled() }.isSuccess.also { if (!it) action.assertIsNotEnabled() }
@@ -110,6 +122,7 @@ class SchemaMismatchScreenTest {
     private fun show(
         fromVersion: Int,
         save: CopySave = CopySave.NotYet,
+        wipeOnConsent: Boolean = false,
     ) {
         shown = true
         state = SchemaMismatchUiState(save)
@@ -118,7 +131,7 @@ class SchemaMismatchScreenTest {
                 preservedCopy = File("db-20261113T080000Z.db"),
                 fromVersion = fromVersion,
                 toVersion = APP_SCHEMA_VERSION,
-                wipeOnConsent = false,
+                wipeOnConsent = wipeOnConsent,
             )
         compose.setContent {
             SchemaMismatchContent(mismatch, state, onSave = {}, onWrite = {}, onContinue = { startedFresh++ })

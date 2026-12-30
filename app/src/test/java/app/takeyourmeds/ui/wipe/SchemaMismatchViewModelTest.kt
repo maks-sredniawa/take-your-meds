@@ -28,6 +28,15 @@ class SchemaMismatchViewModelTest {
     }
 
     @Test
+    fun `a phone with no file picker is not told to try another place`() {
+        val screen = SchemaMismatchViewModel { true }
+
+        screen.pickerMissing()
+
+        assertEquals(CopySave.NoPicker, screen.state.value.save)
+    }
+
+    @Test
     fun `a failed save takes back an earlier one, whose file it may have replaced`() {
         var works = true
         val screen = SchemaMismatchViewModel { works }
