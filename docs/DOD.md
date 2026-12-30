@@ -36,6 +36,11 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
       the internal track, opened, its Medicines still there: the standing gate's item 5 for this bump.
       The emulator read the same upgrade with `-PreleaseShapedDebug` builds of both (R3b).
 
+## Owed from phase 2, on a real phone
+
+- [ ] **A Xiaomi, with and without autostart** (`phase-2.md`, R8): the setup screen's two rows open the
+      right pages, and a Reminder comes in deep Doze with autostart on. Before the first closed release.
+
 ## Before the first upload
 
 - [x] **Delete what the app does not need.** The photo pipeline and the manual backup, 2026-11-12,

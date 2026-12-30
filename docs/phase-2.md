@@ -453,7 +453,7 @@ Device state and commands are `phase-1.md`'s, *Readings*. On emulators unless th
 | R4 | A 23:30 Dose: Follow-up at 00:00, on Today under yesterday, gone at 01:30 | a time zone that puts midnight minutes away, or the clock moved | 2026-12-29, clock moved: all three as written. **Pass** |
 | R5 | Today shows Missed at the bound, and answering it records the real time | screenshots, then the database | 2026-12-29: Missed at two hours, and Taken and Skip record the real time. **Pass** |
 | R6 | First run: once on a fresh install, once after an update, never again | install over a build of `main` with data | 2026-12-29, API 30 and 36, and 2026-12-30, API 33: once after a fresh install and once after an update, not again after a force-stop or a reboot; every row kept. **Pass** |
-| R7 | The card appears after the first Reminder, not before, and once | fresh install | |
+| R7 | The card appears after the first Reminder, not before, and once | fresh install, *Pretend this phone has an autostart screen* on in the debug settings | 2026-12-30, API 33 and 36: absent before the first real Reminder, there after it; *Not now* or opening the screen ends it, also after a restart. **Pass**, with the autostart screen pretended: a real one is R8 |
 | R8 | **A real Xiaomi**, with and without autostart: does the Reminder come? | `scripts/device-gate.py`, then R1's recipe | |
 | R9 | The merged permission set is still the eight | `scripts/aab-permissions.py` on `bundleRelease` | 2026-12-29, the setup screen's build: the same eight. **Pass** |
 | R10 | Every new screen edge to edge, English and Polish, light and dark | `scripts/edge-to-edge.py` | |
