@@ -16,6 +16,7 @@ class FileSwapTest {
         val databaseFile = File(folder.newFolder("databases"), "app.db").apply { writeText("old") }
         File(databaseFile.path + "-wal").writeText("old log")
         File(databaseFile.path + "-shm").writeText("old index")
+        File(databaseFile.path + "-journal").writeText("old journal")
         return databaseFile
     }
 
@@ -30,6 +31,7 @@ class FileSwapTest {
         assertEquals("new", databaseFile.readText())
         assertFalse(File(databaseFile.path + "-wal").exists())
         assertFalse(File(databaseFile.path + "-shm").exists())
+        assertFalse(File(databaseFile.path + "-journal").exists())
         assertFalse(File(databaseFile.path + ".part").exists())
     }
 
@@ -44,5 +46,6 @@ class FileSwapTest {
         assertEquals("old", databaseFile.readText())
         assertEquals("old log", File(databaseFile.path + "-wal").readText())
         assertEquals("old index", File(databaseFile.path + "-shm").readText())
+        assertEquals("old journal", File(databaseFile.path + "-journal").readText())
     }
 }
