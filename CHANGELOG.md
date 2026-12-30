@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/maks-sredniawa/take-your-meds/compare/v0.5.2...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* say that reminders have stopped when the data cannot be read, and offer ways on ([faed066](https://github.com/maks-sredniawa/take-your-meds/commit/faed0663136345b69b60feedebd1fe0ab54762d5))
+
+
+### Bug Fixes
+
+* count an unread pointer-map page as a failed read, not as damage ([038dc90](https://github.com/maks-sredniawa/take-your-meds/commit/038dc90a8a6c97352bb29efa9e4e09e60b170efe))
+* delete only a database that is still damaged, and check a saved copy ([3ddb3c9](https://github.com/maks-sredniawa/take-your-meds/commit/3ddb3c987632e583b929e0987f67bf2b1c818924))
+
 ## [0.5.2](https://github.com/maks-sredniawa/take-your-meds/compare/v0.5.1...v0.5.2) (2026-12-30)
 
 
