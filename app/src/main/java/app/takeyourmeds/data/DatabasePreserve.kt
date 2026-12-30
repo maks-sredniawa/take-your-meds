@@ -152,7 +152,7 @@ fun schemaMismatchPending(
  * The preserved file is a **recovery artifact, not a restore**: reading old data into a new schema
  * *is* a migration, so it cannot be re-imported automatically.
  *
- * @throws IOException when no copy could be made. An earlier copy is then as it was.
+ * @throws IOException when no copy could be made. A failed write leaves an earlier copy as it was.
  */
 fun preserveBeforeWipe(
     databaseFile: File,
@@ -188,17 +188,27 @@ private fun File.isCopyOf(sources: Map<String, File>): Boolean =
     listOf("", "-wal", "-journal").all { suffix ->
         val copy = File(path + suffix)
         val source = sources[suffix]
-        if (source == null) !copy.exists() else copy.isFile && copy.holdsSameBytesAs(source)
+        if (source ==
+            null
+        ) {
+            !copy.exists()
+        } else {
+            copy.isFile && copy.holdsSameBytesAs(source, ifUnreadable = suffix.isEmpty())
+        }
     }
 
 /**
- * A source that cannot be read any more counts as the same at the same length: the copy's name
- * already says that both were last modified at the same time, and a cut-off copy is shorter.
+ * [ifUnreadable] is the answer for a source of the same length that cannot be read any more. Only the
+ * database can be taken as the same: the copy's name dates it, but says nothing about a log SQLite
+ * rewrites in place.
  */
-private fun File.holdsSameBytesAs(source: File): Boolean {
+private fun File.holdsSameBytesAs(
+    source: File,
+    ifUnreadable: Boolean,
+): Boolean {
     if (length() != source.length()) return false
     val copied = readBytesOrNull() ?: return false
-    val original = source.readBytesOrNull() ?: return true
+    val original = source.readBytesOrNull() ?: return ifUnreadable
     return copied.contentEquals(original)
 }
 
