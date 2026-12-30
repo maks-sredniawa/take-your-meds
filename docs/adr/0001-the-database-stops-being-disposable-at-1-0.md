@@ -81,6 +81,9 @@ nothing at all, and the app carried on with an empty database and no copy. So:
 - `readUserVersion` always opens the file through SQLite and runs `PRAGMA quick_check`. A damaged file
   is unreadable: it is copied aside and refused, and background work stays away from it. The header
   shortcut described above is gone.
+- It opens read-only, except beside a non-empty `-journal`: a process killed while the file was out of
+  WAL mode leaves a half-written transaction that only a read-write connection can roll back. Refusing
+  that file would refuse healthy data. A journal that still cannot be applied is copied aside with it.
 - Room opens through `keepCorruptOpenHelperFactory`, which keeps the file. Damage that appears while
   the app runs is an error then, and the gate's screen at the next launch.
 - A backup run fails on a damaged database, so the last good backup is not replaced (ADR-0005).

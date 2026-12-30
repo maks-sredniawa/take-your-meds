@@ -26,6 +26,27 @@ class DamagedDatabaseTest {
     @Test
     fun aDatabaseWithDamagedRowsIsNotDeletedByReadingThem() = assertKeptByReading { rootPageOf(it, "medicines") }
 
+    @Test
+    fun roomOpensAndWritesADatabaseTheGateRolledBack() {
+        val original = File(temp.newFolder(), APP_DATABASE_FILE)
+        open(original).use { it.medicineDao().upsert(MedicineEntity(name = "Metformin", amount = "1 tablet")) }
+        val file = temp.withHotJournal(original)
+
+        assertEquals(APP_SCHEMA_VERSION, readUserVersion(file))
+
+        open(file).use { it.medicineDao().upsert(MedicineEntity(name = "Vitamin D", amount = "1 tablet")) }
+        open(file).use { database ->
+            assertEquals(
+                setOf("Metformin", "Vitamin D"),
+                database
+                    .medicineDao()
+                    .all()
+                    .map { it.name }
+                    .toSet(),
+            )
+        }
+    }
+
     private fun assertKeptByReading(pageToDamage: (File) -> Int) {
         val file = File(temp.newFolder(), APP_DATABASE_FILE)
         open(file).use { it.medicineDao().upsert(MedicineEntity(name = "Metformin", amount = "1 tablet")) }
