@@ -16,11 +16,12 @@ internal const val PRESERVED_PREFIX = "db-"
 internal const val PRESERVED_SUFFIX = ".db"
 
 /**
- * In WAL mode the most recent writes may live only in a sidecar, so a copy of the `.db` alone can be
- * missing the very data worth preserving. Both travel with it, and both have to travel again when
- * the owner shares the copy off the phone.
+ * The most recent writes may live only in `-wal`, and an unapplied `-journal` is what undoes a
+ * half-written transaction, so a copy of the `.db` alone can be missing the very data worth
+ * preserving. They travel with it, and have to travel again when the owner shares the copy off the
+ * phone.
  */
-internal val PRESERVED_SIDECAR_SUFFIXES = listOf("-wal", "-shm")
+internal val PRESERVED_SIDECAR_SUFFIXES = listOf("-wal", "-shm", "-journal")
 
 /** What [readUserVersion] answers for a file that is not a readable database. Non-zero, so the gate copies it aside. */
 const val UNREADABLE_USER_VERSION = -1
@@ -44,25 +45,37 @@ internal val PRESERVED_TIMESTAMP_FORMAT: DateTimeFormatter =
  * Reads the schema version of [databaseFile] as SQLite sees it, `-wal` included (ADR-0001).
  *
  * Returns 0 for a missing or empty file, which is how a fresh install looks, and
- * [UNREADABLE_USER_VERSION] for anything that is not a readable, undamaged database. Never
- * checkpoints or writes the database or its log, so Room opens what was read. SQLite may leave an
- * empty `-wal` and a rebuilt `-shm` beside it, which hold no data and which Room reuses.
+ * [UNREADABLE_USER_VERSION] for anything that is not a readable, undamaged database. Writes only to
+ * roll back a `-journal` a killed process left, which a read-only connection cannot do; otherwise
+ * Room opens exactly what was read. SQLite may leave an empty `-wal` and a rebuilt `-shm` beside it,
+ * which hold no data and which Room reuses.
  */
 fun readUserVersion(databaseFile: File): Int {
     if (!databaseFile.isFile || databaseFile.length() == 0L) return 0
     if (databaseFile.length() < SQLITE_HEADER_BYTES) return UNREADABLE_USER_VERSION
+    val access =
+        if (databaseFile.sidecarHoldsData(
+                "-journal",
+            )
+        ) {
+            SQLiteDatabase.OPEN_READWRITE
+        } else {
+            SQLiteDatabase.OPEN_READONLY
+        }
     return try {
         SQLiteDatabase
             .openDatabase(
                 databaseFile.path,
                 null,
-                SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+                access or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
                 keepCorruptDatabase,
             ).use { if (it.isUndamaged()) it.version else UNREADABLE_USER_VERSION }
     } catch (e: SQLiteException) {
         UNREADABLE_USER_VERSION
     }
 }
+
+private fun File.sidecarHoldsData(suffix: String): Boolean = File(path + suffix).length() > 0
 
 /** Reads every page, where opening a database reads only its header and schema. */
 internal fun SQLiteDatabase.isUndamaged(): Boolean =
@@ -76,10 +89,8 @@ internal fun SQLiteDatabase.isUndamaged(): Boolean =
  * looks. A **newer** on-disk version counts as pending too, because Room destroys a downgrade just as
  * thoroughly as it destroys an upgrade, and so is [UNREADABLE_USER_VERSION].
  *
- * Two callers, arrived at from opposite directions. [preserveBeforeWipe] asks it to decide whether
- * there is anything worth copying aside. The daily sweep asks it because it runs with no UI and no user
- * present, and **any worker that touches a repository forces the container**. A sweep that ran
- * anyway would destroy a database in the background, on a phone nobody is looking at.
+ * [preserveBeforeWipe] asks it to decide whether there is anything worth copying aside, and
+ * [schemaGateDecision] to tell an ordinary launch from one it has to judge.
  */
 fun schemaMismatchPending(
     onDiskVersion: Int,
@@ -116,11 +127,12 @@ fun preserveBeforeWipe(
         File(preservedDir, "$PRESERVED_PREFIX${PRESERVED_TIMESTAMP_FORMAT.format(timestamp)}$PRESERVED_SUFFIX")
     databaseFile.copyTo(preserved, overwrite = true)
 
-    val logHoldsWrites = File(databaseFile.path + "-wal").length() > 0
+    val logHoldsWrites = databaseFile.sidecarHoldsData("-wal")
     for (suffix in PRESERVED_SIDECAR_SUFFIXES) {
         val sidecar = File(databaseFile.path + suffix)
         val preservedSidecar = File(preserved.path + suffix)
-        val worthKeeping = logHoldsWrites && sidecar.isFile
+        val worthKeeping =
+            if (suffix == "-journal") databaseFile.sidecarHoldsData(suffix) else logHoldsWrites && sidecar.isFile
         if (worthKeeping) sidecar.copyTo(preservedSidecar, overwrite = true) else preservedSidecar.delete()
     }
     return preserved

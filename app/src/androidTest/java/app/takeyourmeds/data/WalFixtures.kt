@@ -1,6 +1,8 @@
 package app.takeyourmeds.data
 
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
+import org.junit.Assert.assertThrows
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.RandomAccessFile
@@ -30,6 +32,25 @@ fun TemporaryFolder.checkpointedDatabase(
     val database = File(newFolder(), APP_DATABASE_FILE)
     openWal(database).use { it.addMedicine(medicine, version) }
     return database
+}
+
+/** A copy taken inside a transaction that has already spilled into the main file, the way a killed process leaves it. */
+fun TemporaryFolder.withHotJournal(database: File): File {
+    val copy = File(newFolder(), APP_DATABASE_FILE)
+    SQLiteDatabase.openDatabase(database.path, null, SQLiteDatabase.OPEN_READWRITE).use { writer ->
+        writer.execSQL("PRAGMA cache_size = 1")
+        writer.beginTransaction()
+        try {
+            writer.execSQL("UPDATE medicines SET name = 'Unfinished'")
+            writer.execSQL("CREATE TABLE filler (bytes BLOB)")
+            repeat(50) { writer.execSQL("INSERT INTO filler VALUES (randomblob(4000))") }
+            for (suffix in listOf("", "-journal")) File(database.path + suffix).copyTo(File(copy.path + suffix))
+        } finally {
+            writer.endTransaction()
+        }
+    }
+    assertThrows("fixture: the journal must be hot", SQLiteException::class.java) { medicineNames(copy) }
+    return copy
 }
 
 fun medicineNames(database: File): List<String> =

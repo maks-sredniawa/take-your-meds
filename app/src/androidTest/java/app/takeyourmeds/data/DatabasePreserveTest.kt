@@ -1,10 +1,12 @@
 package app.takeyourmeds.data
 
+import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -136,6 +138,42 @@ class DatabasePreserveTest {
 
         assertFalse(File(preserved!!.path + "-wal").exists())
         assertEquals(listOf("Vitamin D"), medicineNames(preserved))
+    }
+
+    @Test
+    fun aHealthyDatabaseWithAHotJournalIsRolledBackAndRead() {
+        val database = temp.withHotJournal(temp.checkpointedDatabase(version = 7))
+
+        assertEquals(7, readUserVersion(database))
+        assertEquals(listOf("Metformin"), medicineNames(database))
+    }
+
+    @Test
+    fun aDamagedDatabaseWithAHotJournalIsKeptAndPreserved() {
+        val original = temp.checkpointedDatabase(version = 2)
+        SQLiteDatabase
+            .openDatabase(original.path, null, SQLiteDatabase.OPEN_READWRITE)
+            .use { it.execSQL("CREATE TABLE schedules (id INTEGER)") }
+        damagePage(original, rootPageOf(original, "schedules"))
+        val database = temp.withHotJournal(original)
+
+        assertEquals(UNREADABLE_USER_VERSION, readUserVersion(database))
+        val preserved = preserveBeforeWipe(database, temp.newFolder("preserved"), appSchemaVersion = 2)
+
+        assertEquals(listOf("Metformin"), medicineNames(database))
+        assertArrayEquals(database.readBytes(), preserved!!.readBytes())
+        assertEquals(listOf("Metformin"), medicineNames(preserved))
+    }
+
+    @Test
+    fun aJournalThatCannotBeAppliedTravelsWithTheCopy() {
+        val database = temp.withHotJournal(temp.checkpointedDatabase(version = 2))
+        assertTrue("fixture: a read-only file cannot be rolled back", database.setReadOnly())
+
+        val preserved = preserveBeforeWipe(database, temp.newFolder("preserved"), appSchemaVersion = 2)
+
+        assertEquals(2, readUserVersion(preserved!!))
+        assertEquals(listOf("Metformin"), medicineNames(preserved))
     }
 
     private fun siblings(database: File): Set<String> = database.parentFile!!.list()!!.toSet()
