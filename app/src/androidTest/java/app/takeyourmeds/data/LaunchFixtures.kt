@@ -10,14 +10,17 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 /** A second application whose launch gate has judged [database]. */
-inline fun <reified T : MainApplication> TemporaryFolder.launchOver(database: File): T =
-    launchOver(T::class.java, database) as T
+inline fun <reified T : MainApplication> TemporaryFolder.launchOver(
+    database: File,
+    files: File = newFolder(),
+): T = launchOver(T::class.java, database, files) as T
 
 fun TemporaryFolder.launchOver(
     type: Class<out MainApplication>,
     database: File,
+    files: File,
 ): MainApplication {
-    val base = PhoneWith(database, newFolder())
+    val base = PhoneWith(database, files)
     val app = Instrumentation.newApplication(type, base) as MainApplication
     base.app = app
     InstrumentationRegistry.getInstrumentation().runOnMainSync { app.onCreate() }

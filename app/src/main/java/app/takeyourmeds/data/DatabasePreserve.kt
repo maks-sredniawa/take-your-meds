@@ -5,6 +5,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -15,6 +19,8 @@ const val PRESERVED_DIRECTORY = "preserved"
 /** How a preserved copy is named. Settings matches on these to find them again. */
 internal const val PRESERVED_PREFIX = "db-"
 internal const val PRESERVED_SUFFIX = ".db"
+
+private const val TEMPORARY_SUFFIX = ".tmp"
 
 /**
  * The most recent writes may live only in `-wal`, and an unapplied `-journal` is what undoes a
@@ -138,13 +144,15 @@ fun schemaMismatchPending(
  * let alone opens anything.
  *
  * The copy is named from the database file's own [File.lastModified] rather than the moment of
- * panic, so a hesitating user who relaunches repeatedly **overwrites one copy instead of minting a
+ * panic, so a hesitating user who relaunches repeatedly **keeps one copy instead of minting a
  * new one each time** — nothing has written to the file in between, so its modification time has not
  * moved. The name therefore dates the *data*, not the launch. [timestamp] stays a parameter only so
  * tests can pin it.
  *
  * The preserved file is a **recovery artifact, not a restore**: reading old data into a new schema
  * *is* a migration, so it cannot be re-imported automatically.
+ *
+ * @throws IOException when no copy could be made. An earlier copy is then as it was.
  */
 fun preserveBeforeWipe(
     databaseFile: File,
@@ -155,17 +163,70 @@ fun preserveBeforeWipe(
     if (!schemaMismatchPending(readUserVersion(databaseFile), appSchemaVersion)) return null
 
     preservedDir.mkdirs()
+    preservedDir.listFiles { file -> file.name.endsWith(TEMPORARY_SUFFIX) }?.forEach { it.delete() }
     val preserved =
         File(preservedDir, "$PRESERVED_PREFIX${PRESERVED_TIMESTAMP_FORMAT.format(timestamp)}$PRESERVED_SUFFIX")
-    databaseFile.copyTo(preserved, overwrite = true)
-
-    val logHoldsWrites = databaseFile.sidecarHoldsData("-wal")
-    for (suffix in PRESERVED_SIDECAR_SUFFIXES) {
-        val sidecar = File(databaseFile.path + suffix)
-        val preservedSidecar = File(preserved.path + suffix)
-        val worthKeeping =
-            if (suffix == "-journal") databaseFile.sidecarHoldsData(suffix) else logHoldsWrites && sidecar.isFile
-        if (worthKeeping) sidecar.copyTo(preservedSidecar, overwrite = true) else preservedSidecar.delete()
-    }
+    val sources = databaseFile.filesWorthKeeping()
+    if (!preserved.isCopyOf(sources)) preserved.replaceWithCopyOf(sources)
     return preserved
 }
+
+/** The database and the sidecars that hold data, by suffix. */
+private fun File.filesWorthKeeping(): Map<String, File> =
+    buildMap {
+        put("", this@filesWorthKeeping)
+        for (suffix in PRESERVED_SIDECAR_SUFFIXES) {
+            val sidecar = File(path + suffix)
+            val worthKeeping =
+                if (suffix == "-journal") sidecarHoldsData(suffix) else sidecarHoldsData("-wal") && sidecar.isFile
+            if (worthKeeping) put(suffix, sidecar)
+        }
+    }
+
+/** `-shm` is left out: SQLite rebuilds it, and reading the database can change it. */
+private fun File.isCopyOf(sources: Map<String, File>): Boolean =
+    listOf("", "-wal", "-journal").all { suffix ->
+        val copy = File(path + suffix)
+        val source = sources[suffix]
+        if (source == null) !copy.exists() else copy.isFile && copy.holdsSameBytesAs(source)
+    }
+
+/**
+ * A source that cannot be read any more counts as the same at the same length: the copy's name
+ * already says that both were last modified at the same time, and a cut-off copy is shorter.
+ */
+private fun File.holdsSameBytesAs(source: File): Boolean {
+    if (length() != source.length()) return false
+    val copied = readBytesOrNull() ?: return false
+    val original = source.readBytesOrNull() ?: return true
+    return copied.contentEquals(original)
+}
+
+private fun File.readBytesOrNull(): ByteArray? =
+    try {
+        readBytes()
+    } catch (e: IOException) {
+        null
+    }
+
+private fun File.replaceWithCopyOf(sources: Map<String, File>) {
+    val temporaries = sources.mapValues { (suffix, _) -> File(path + suffix + TEMPORARY_SUFFIX) }
+    try {
+        for ((suffix, source) in sources) source.copySyncedTo(temporaries.getValue(suffix))
+        val targets = (PRESERVED_SIDECAR_SUFFIXES + "").associateWith { File(path + it) }
+        targets.values.firstOrNull { it.isDirectory }?.let { throw IOException("$it is a directory") }
+        for ((suffix, target) in targets) {
+            val temporary = temporaries[suffix]
+            if (temporary == null) target.delete() else Files.move(temporary.toPath(), target.toPath(), ATOMIC_MOVE)
+        }
+    } finally {
+        temporaries.values.forEach { it.delete() }
+    }
+}
+
+/** Synced, because a disk that is full may report it only then. */
+private fun File.copySyncedTo(target: File) =
+    FileOutputStream(target).use { output ->
+        inputStream().use { it.copyTo(output) }
+        output.fd.sync()
+    }

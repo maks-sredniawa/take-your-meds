@@ -23,9 +23,11 @@ import app.takeyourmeds.theme.applyThemeMode
 import app.takeyourmeds.work.Replan
 import app.takeyourmeds.work.ensureSweepEnqueued
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,12 +35,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+
+private const val TAG = "MainApplication"
 
 /**
- * A database this build cannot open as it stands. The copy is already taken and the original is
- * still on disk untouched; what happens next depends on the file and on the build (ADR-0001).
+ * A database this build cannot open as it stands. The original is still on disk untouched; what
+ * happens next depends on the file and on the build (ADR-0001).
  *
- * @param preservedCopy where the copy landed, under `filesDir`.
+ * @param preservedCopy where the copy landed, under `filesDir`, or null when none could be made.
  * @param fromVersion the schema version the file on disk was written at.
  * @param toVersion the version this build expects.
  * @param wipeOnConsent whether Room's destructive fallback is on, as in a debug build, so that
@@ -46,7 +51,7 @@ import java.io.File
  *   would throw instead.
  */
 data class SchemaMismatch(
-    val preservedCopy: File,
+    val preservedCopy: File?,
     val fromVersion: Int,
     val toVersion: Int,
     val wipeOnConsent: Boolean,
@@ -54,10 +59,12 @@ data class SchemaMismatch(
     /** Damaged rather than from another version, so no later release can open it either. */
     val isDamaged: Boolean get() = fromVersion == DAMAGED_USER_VERSION
 
-    /** Not known to be damaged: the next launch may open it. */
+    /** Not known to be damaged: the next try may open it. */
     val isUnopenable: Boolean get() = fromVersion == UNOPENABLE_USER_VERSION
 
-    val canStartEmpty: Boolean get() = isDamaged || (wipeOnConsent && !isUnopenable)
+    val canStartEmpty: Boolean get() = preservedCopy != null && (isDamaged || (wipeOnConsent && !isUnopenable))
+
+    val canTryAgain: Boolean get() = isUnopenable || preservedCopy == null
 }
 
 /**
@@ -87,6 +94,7 @@ open class MainApplication :
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var consent: Job? = null
+    private var retry: Deferred<Boolean>? = null
 
     private val _schemaMismatch = MutableStateFlow<SchemaMismatch?>(null)
 
@@ -140,31 +148,45 @@ open class MainApplication :
         startupThemeMode = runBlocking { preferences.themeModeNow() }
         applyThemeMode(startupThemeMode)
 
+        val mismatch = judgeDatabase()
+        if (mismatch == null) onDatabaseUsable() else _schemaMismatch.value = mismatch
+    }
+
+    /** Null when the database may be opened. One that may not is copied aside before anyone decides about it. */
+    private fun judgeDatabase(): SchemaMismatch? {
         val databaseFile = getDatabasePath(APP_DATABASE_FILE)
         val onDisk = readUserVersion(databaseFile)
+        if (schemaGateDecision(onDisk, destructiveAllowed = destructiveFallback) == SchemaGate.Open) return null
 
-        when (schemaGateDecision(onDisk, destructiveAllowed = destructiveFallback)) {
-            SchemaGate.Open -> onDatabaseUsable()
-
-            SchemaGate.Consent, SchemaGate.Refuse -> {
-                // The copy is taken *before* anything decides what to do about it, so the file
-                // exists whichever branch the user then takes — including "force-stop the app".
-                val preserved =
-                    preserveBeforeWipe(databaseFile, File(filesDir, PRESERVED_DIRECTORY))
-                if (preserved == null) {
-                    // Nothing was there to preserve after all, so there is nothing to refuse over.
-                    onDatabaseUsable()
-                } else {
-                    _schemaMismatch.value =
-                        SchemaMismatch(
-                            preservedCopy = preserved,
-                            fromVersion = onDisk,
-                            toVersion = APP_SCHEMA_VERSION,
-                            wipeOnConsent = destructiveFallback,
-                        )
-                }
+        val preserved =
+            try {
+                preserveBeforeWipe(databaseFile, File(filesDir, PRESERVED_DIRECTORY)) ?: return null
+            } catch (e: IOException) {
+                Log.w(TAG, "The database could not be copied aside", e)
+                null
             }
-        }
+        return SchemaMismatch(
+            preservedCopy = preserved,
+            fromVersion = onDisk,
+            toVersion = APP_SCHEMA_VERSION,
+            wipeOnConsent = destructiveFallback,
+        )
+    }
+
+    /**
+     * Judges the file again and deletes nothing. The answer is whether anything changed. A call
+     * during a run joins that run. Main thread only; in [applicationScope] for [consentToWipe]'s reason.
+     */
+    fun tryAgain(): Deferred<Boolean> =
+        retry?.takeIf { it.isActive }
+            ?: applicationScope.async(Dispatchers.Main) { judgeAgain() }.also { retry = it }
+
+    private suspend fun judgeAgain(): Boolean {
+        val before = _schemaMismatch.value ?: return true
+        val judged = withContext(Dispatchers.IO) { judgeDatabase() }
+        _schemaMismatch.value = judged
+        if (judged == null) onDatabaseUsable()
+        return judged != before
     }
 
     /**
@@ -183,15 +205,15 @@ open class MainApplication :
     /** The file is judged again first, because only one that is damaged now may be deleted. */
     private suspend fun startEmpty(mismatch: SchemaMismatch) {
         val databaseFile = getDatabasePath(APP_DATABASE_FILE)
-        val onDisk =
+        val (onDisk, damagedFileStays) =
             withContext(Dispatchers.IO) {
-                readUserVersion(databaseFile).also {
-                    if (it == DAMAGED_USER_VERSION) SQLiteDatabase.deleteDatabase(databaseFile)
-                }
+                val version = readUserVersion(databaseFile)
+                if (version == DAMAGED_USER_VERSION) SQLiteDatabase.deleteDatabase(databaseFile)
+                version to (version == DAMAGED_USER_VERSION && databaseFile.exists())
             }
         val judged = mismatch.copy(fromVersion = onDisk)
         val opens = schemaGateDecision(onDisk, destructiveAllowed = destructiveFallback) == SchemaGate.Open
-        if (opens || judged.canStartEmpty) {
+        if (opens || (judged.canStartEmpty && !damagedFileStays)) {
             _schemaMismatch.value = null
             onDatabaseUsable()
         } else {

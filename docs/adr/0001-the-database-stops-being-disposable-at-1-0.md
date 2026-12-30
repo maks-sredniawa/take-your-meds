@@ -106,8 +106,20 @@ no such button:
   refused every ordinary upgrade would have offered to delete data the next fix restored.
 - One that **only failed to open**, in any build: a lock, a full disk or a read error says nothing about
   the data. Damaged means SQLite said so: a corruption error, a failed `quick_check` or a cut-off
-  header. Anything else is copied aside and refused, and the screen asks for the app to be opened again.
+  header. Anything else is copied aside and refused, and the screen offers another try.
 
 `MainApplication.consentToWipe()` holds that line, not only the screen. It reads the file again just
 before deleting, so a file that opens by then is kept and opened, and one that is no longer known to be
 damaged stays refused.
+
+**A copy that cannot be made is not a crash.** The copy used to throw in `Application.onCreate`, so a
+full disk ended every launch, and every background start, before the screen could say anything. Now the
+file is refused with no copy (`SchemaMismatch.preservedCopy` is null): background work stays blocked,
+the screen says that no copy was made, and nothing offers an empty app, in any build. Each copy is
+written under a temporary name and renamed only when whole, so a failed write cannot cost an earlier
+good one, and an earlier copy of the same data is used as it is.
+
+**Try again judges the file in the same process.** Back leaves the process alive, so opening the app
+again could show the old answer. `MainApplication.tryAgain()` reads the file again, takes the copy if
+it is still missing, and deletes nothing. The screen offers it where another try can help: a file that
+only failed to open, or no copy.

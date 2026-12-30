@@ -6,12 +6,14 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import java.io.File
+import java.io.IOException
 import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
@@ -175,6 +177,55 @@ class DatabasePreserveTest {
 
         assertEquals(2, readUserVersion(preserved!!))
         assertEquals(listOf("Metformin"), medicineNames(preserved))
+    }
+
+    @Test
+    fun aFailedCopyLeavesTheEarlierOneWholeAndNothingHalfWritten() {
+        val preservedDir = temp.newFolder("preserved")
+        val sameName = Instant.parse("2026-11-13T10:00:00Z")
+        val earlier =
+            preserveBeforeWipe(temp.checkpointedDatabase(version = 1), preservedDir, 2, sameName)!!
+        val newer = temp.uncheckpointedDatabase(version = 1, medicine = "Vitamin D")
+        assertTrue(File(newer.path + "-wal").setReadable(false))
+
+        assertThrows(IOException::class.java) { preserveBeforeWipe(newer, preservedDir, 2, sameName) }
+
+        assertEquals(setOf(earlier.name), preservedDir.list()!!.toSet())
+        assertEquals(listOf("Metformin"), medicineNames(earlier))
+    }
+
+    @Test
+    fun anEarlierCopyOfTheSameDataIsUsedWhereNothingCanBeWritten() {
+        val preservedDir = temp.newFolder("preserved")
+        val database = temp.uncheckpointedDatabase(version = 1)
+        val earlier = preserveBeforeWipe(database, preservedDir, 2)!!
+        assertTrue(preservedDir.setWritable(false))
+        for (file in preservedDir.listFiles()!!) assertTrue(file.setWritable(false))
+
+        assertEquals(earlier, preserveBeforeWipe(database, preservedDir, 2))
+        assertTrue(preservedDir.setWritable(true))
+        assertEquals(listOf("Metformin"), medicineNames(earlier))
+    }
+
+    @Test
+    fun anEarlierCopyIsUsedWhenTheDatabaseCannotBeReadAnyMore() {
+        val preservedDir = temp.newFolder("preserved")
+        val database = temp.checkpointedDatabase(version = 1)
+        val earlier = preserveBeforeWipe(database, preservedDir, 2)!!
+        assertTrue(database.setReadable(false))
+
+        assertEquals(earlier, preserveBeforeWipe(database, preservedDir, 2))
+        assertEquals(listOf("Metformin"), medicineNames(earlier))
+    }
+
+    @Test
+    fun aCutOffCopyUnderTheSameNameIsReplaced() {
+        val preservedDir = temp.newFolder("preserved")
+        val database = temp.checkpointedDatabase(version = 1)
+        val earlier = preserveBeforeWipe(database, preservedDir, 2)!!
+        earlier.writeBytes(earlier.readBytes().copyOf(200))
+
+        assertArrayEquals(database.readBytes(), preserveBeforeWipe(database, preservedDir, 2)!!.readBytes())
     }
 
     private fun siblings(database: File): Set<String> = database.parentFile!!.list()!!.toSet()

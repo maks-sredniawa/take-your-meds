@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.takeyourmeds.R
@@ -48,14 +49,14 @@ fun SchemaMismatchScreen(
     mismatch: SchemaMismatch,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SchemaMismatchViewModel =
-        viewModel(factory = SchemaMismatchViewModel.factoryFor(mismatch.preservedCopy)),
+    viewModel: SchemaMismatchViewModel = viewModel(factory = SchemaMismatchViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val picker =
         rememberLauncherForActivityResult(CreateDocument("application/zip")) { destination ->
-            if (destination != null) viewModel.save(destination.toString())
+            val copy = mismatch.preservedCopy
+            if (destination != null && copy != null) viewModel.save(copy, destination.toString())
         }
 
     SchemaMismatchContent(
@@ -63,12 +64,13 @@ fun SchemaMismatchScreen(
         state = state,
         onSave = {
             try {
-                picker.launch(preservedCopyArchiveName(mismatch.preservedCopy))
+                mismatch.preservedCopy?.let { picker.launch(preservedCopyArchiveName(it)) }
             } catch (e: ActivityNotFoundException) {
                 viewModel.pickerMissing()
             }
         },
         onWrite = { viewModel.mailHandedOff(context.sendSupportMail(SupportRequest.Bug)) },
+        onTryAgain = viewModel::tryAgain,
         onContinue = onContinue,
         modifier = modifier,
     )
@@ -80,6 +82,7 @@ internal fun SchemaMismatchContent(
     state: SchemaMismatchUiState,
     onSave: () -> Unit,
     onWrite: () -> Unit,
+    onTryAgain: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -106,28 +109,34 @@ internal fun SchemaMismatchContent(
                     else -> R.string.schema_mismatch_body
                 },
             )
-            Paragraph(R.string.schema_mismatch_copy)
+            Paragraph(
+                if (mismatch.preservedCopy == null) R.string.schema_mismatch_no_copy else R.string.schema_mismatch_copy,
+            )
         }
-        Group {
-            Paragraph(R.string.schema_mismatch_save_hint)
-            Button(
-                onClick = onSave,
-                enabled = state.save != CopySave.Saving,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.schema_mismatch_save_action))
+        if (mismatch.canTryAgain) {
+            Group {
+                Button(
+                    onClick = onTryAgain,
+                    enabled = state.retry != Retry.Running && state.save != CopySave.Saving,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Label(R.string.schema_mismatch_try_again_action)
+                }
+                if (state.retry == Retry.Unchanged) Status(stringResource(R.string.schema_mismatch_try_again_unchanged))
             }
-            when (state.save) {
-                CopySave.Saved -> Status(stringResource(R.string.schema_mismatch_saved))
-                CopySave.Failed -> Failure(stringResource(R.string.schema_mismatch_save_failed))
-                CopySave.NoPicker -> Failure(stringResource(R.string.schema_mismatch_save_no_picker))
-                CopySave.NotYet, CopySave.Saving -> Unit
-            }
+        }
+        if (mismatch.preservedCopy != null) {
+            SaveCopy(
+                save = state.save,
+                enabled = state.save != CopySave.Saving && state.retry != Retry.Running,
+                isMainAction = !mismatch.canTryAgain,
+                onSave = onSave,
+            )
         }
         Group {
             Paragraph(R.string.schema_mismatch_mail_hint)
             OutlinedButton(onClick = onWrite, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.schema_mismatch_mail_action))
+                Label(R.string.schema_mismatch_mail_action)
             }
             if (state.noMailApp) {
                 SelectionContainer {
@@ -135,7 +144,7 @@ internal fun SchemaMismatchContent(
                 }
             }
         }
-        if (!mismatch.isUnopenable) {
+        if (!mismatch.canTryAgain) {
             Group {
                 Text(
                     text = stringResource(R.string.schema_mismatch_start_over_title),
@@ -154,16 +163,43 @@ internal fun SchemaMismatchContent(
 }
 
 @Composable
+private fun SaveCopy(
+    save: CopySave,
+    enabled: Boolean,
+    isMainAction: Boolean,
+    onSave: () -> Unit,
+) {
+    Group {
+        Paragraph(R.string.schema_mismatch_save_hint)
+        if (isMainAction) {
+            Button(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Label(R.string.schema_mismatch_save_action)
+            }
+        } else {
+            OutlinedButton(onClick = onSave, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Label(R.string.schema_mismatch_save_action)
+            }
+        }
+        when (save) {
+            CopySave.Saved -> Status(stringResource(R.string.schema_mismatch_saved))
+            CopySave.Failed -> Failure(stringResource(R.string.schema_mismatch_save_failed))
+            CopySave.NoPicker -> Failure(stringResource(R.string.schema_mismatch_save_no_picker))
+            CopySave.NotYet, CopySave.Saving -> Unit
+        }
+    }
+}
+
+@Composable
 private fun StartFresh(
     enabled: Boolean,
     onStartFresh: () -> Unit,
 ) {
-    var confirming by rememberSaveable { mutableStateOf(false) }
+    var confirming by rememberSaveable(enabled) { mutableStateOf(false) }
     Paragraph(R.string.schema_mismatch_start_fresh_hint)
     OutlinedButton(onClick = { confirming = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.schema_mismatch_start_fresh_action))
+        Label(R.string.schema_mismatch_start_fresh_action)
     }
-    if (confirming) {
+    if (enabled && confirming) {
         ConfirmDialog(
             title = stringResource(R.string.schema_mismatch_start_fresh_confirm_title),
             confirmLabel = stringResource(R.string.schema_mismatch_start_fresh_confirm),
@@ -178,6 +214,13 @@ private fun StartFresh(
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.tight), content = content)
+}
+
+@Composable
+private fun Label(
+    @StringRes text: Int,
+) {
+    Text(text = stringResource(text), textAlign = TextAlign.Center)
 }
 
 @Composable
