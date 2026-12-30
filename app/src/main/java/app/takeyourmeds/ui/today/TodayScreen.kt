@@ -60,8 +60,8 @@ import app.takeyourmeds.ui.common.BannerTone
 import app.takeyourmeds.ui.common.EmptyState
 import app.takeyourmeds.ui.common.WarningBanner
 import app.takeyourmeds.ui.common.rememberTimeFormatter
+import app.takeyourmeds.work.openAppBatterySettings
 import app.takeyourmeds.work.openAppNotificationSettings
-import app.takeyourmeds.work.openBackgroundRestrictionSettings
 import app.takeyourmeds.work.openChannelNotificationSettings
 import app.takeyourmeds.work.openExactAlarmSettings
 import app.takeyourmeds.work.readGrants
@@ -140,7 +140,7 @@ fun TodayScreen(
                                 title = stringResource(R.string.today_restricted_title),
                                 body = stringResource(R.string.today_restricted_body),
                                 actionLabel = stringResource(R.string.today_restricted_action),
-                                onAct = { context.openBackgroundRestrictionSettings() },
+                                onAct = { context.openAppBatterySettings() },
                                 modifier = Modifier.padding(top = Spacing.tight),
                             )
                         }

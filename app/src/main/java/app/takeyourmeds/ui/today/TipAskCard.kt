@@ -2,7 +2,7 @@ package app.takeyourmeds.ui.today
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +33,7 @@ internal fun TipAskCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = Spacing.hair),
             )
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.tight),
                 modifier = Modifier.padding(top = Spacing.tight),
             ) {
