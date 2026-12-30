@@ -15,7 +15,7 @@ taken.** Free, ad-free, and entirely on your own phone: no account, no sign-up, 
 - **Reminds you at each time** — a notification with Taken, Snooze and Skip on it. If you do not answer,
   it reminds you once more after 30 minutes.
 - **Shows today** — every dose of the day and whether it is due, taken, skipped or missed. A missed one
-  can still be answered.
+  can still be answered until midnight.
 - **Says what stands in the way** — if the phone blocks notifications, delays alarms or restricts the
   app, Today says so and opens the setting.
 

@@ -5,7 +5,7 @@ fact that would change it**. The Console shows what was answered but never why, 
 when the app changes, when the questionnaire changes, and once a year. A re-declaration made from
 memory a year from now is how a true answer turns false.
 
-**Status: entered in the Console 2026-12-30, not yet sent for review.** Google's pages cited here were
+**Status: entered in the Console 2026-12-30, sent for review 2026-12-30, by the owner.** Google's pages cited here were
 read the same day.
 
 Two rules keep this file honest:
@@ -166,9 +166,9 @@ Human Subjects Research apps" must register as an Organization, and the
 [definition of a health app](https://support.google.com/googleplay/android-developer/answer/13996367) is broad: apps "designed to support
 and improve users' health, well-being (mental and physical), and medical management". No page names an
 exception for a reminder. The Console's AI helper answered that the rule applies to this app; a support
-ticket asking a person was sent the same day and is unanswered. A rejection for the account type is
-therefore the likely one, and the answer to it is an organization account, never a different
-declaration: the one above stays the same whatever Google replies.
+ticket asking a person was sent the same day and is unanswered. If Play rejects the app for the account
+type, the answer is an organization account, never a different declaration: the one above stays the same
+whatever Google replies.
 
 Would change: a drug list, an interaction check, a suggested dose, or data from Health Connect. Each is
 ruled out by ADR-0008 or ADR-0011.

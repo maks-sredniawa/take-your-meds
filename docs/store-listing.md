@@ -52,7 +52,7 @@ The line that appears under the name in search results, and the most-read text i
 A reminder at each time you set, and today's doses in one list. No account.
 ```
 
-### Full description — 2395/4000
+### Full description — 2532/4000
 
 **No health or safety claims**, here or on any page the listing links to — Play's enforcement reads a
 linked page as part of the listing. Say what the app cannot do instead.
@@ -86,14 +86,14 @@ HOW IT WORKS
 Add a medicine: its name, the amount in your own words ("1 tablet", "5 ml") and a note if you want one ("with food").
 Give it one or more times of day. The reminder repeats every day at those times.
 Each reminder has three buttons: Taken, Snooze for 10 minutes, and Skip.
-A dose you have not answered is reminded once more, 30 minutes later. After two hours, or at the medicine's next dose, Today shows it as missed. You can still answer it on Today.
+A dose you have not answered is reminded once more, 30 minutes later. After two hours, or at the medicine's next dose, Today shows it as missed. You can still answer it there until midnight. A dose still due at midnight stays on Today until its two hours are over.
 A dose marked by mistake on Today can be undone right after.
 
 FREE, AND NOTHING LEAVES YOUR PHONE
 No ads. No account. No server. No subscription. Take your meds does not request the internet permission, so it cannot send your list of medicines anywhere. What you enter is kept in the app's own storage on your phone, and in Android's own backup if you have that switched on. An optional tip through Google Play unlocks nothing.
 
 WHAT IT CANNOT DO
-It cannot promise that every reminder arrives, or arrives on time. A phone that is switched off, a blocked notification or a battery saver that stops apps can delay a reminder or hold it back. Where the app can see such a setting, it says so and opens the right screen. Some phones have an autostart setting that no app can read, and there it tells you what to look for.
+It cannot promise that every reminder arrives, or arrives on time. A phone that is switched off, a blocked notification or a battery saver that stops apps can delay a reminder or hold it back. Where the app can see such a setting, it says so and opens the right screen. Some phones have an autostart setting that no app can read. The app helps with it on Xiaomi phones only: it says what to look for and opens the screen.
 It does not know whether you took a medicine, only what you marked.
 It knows nothing about the medicines themselves. It does not check names, amounts or how medicines go together.
 It reminds every day. Chosen weekdays and medicines taken only when needed are not there, and neither is a history of earlier days.
@@ -124,7 +124,7 @@ Take your meds
 Przypomnienie o każdej ustawionej godzinie i dzisiejsze dawki. Bez konta.
 ```
 
-### Full description — 2556/4000
+### Full description — 2737/4000
 
 ```
 Take your meds pokazuje przypomnienie o godzinach, o których przyjmujesz leki, oraz jedną listę dzisiejszych dawek z zaznaczeniem tych już przyjętych. Leki i godziny wpisujesz samodzielnie. Aplikacja trzyma się tej listy i niczego od siebie nie dodaje.
@@ -135,14 +135,14 @@ JAK TO DZIAŁA
 Dodaj lek: nazwę, ilość własnymi słowami („1 tabletka”, „5 ml”) i, jeśli chcesz, notatkę („do posiłku”).
 Ustaw jedną lub więcej godzin. Przypomnienie powtarza się codziennie o tych godzinach.
 Każde przypomnienie ma trzy przyciski: Przyjęto, Drzemka na 10 minut i Pomiń.
-O dawce bez odpowiedzi aplikacja przypomina jeszcze raz po 30 minutach. Po dwóch godzinach lub o porze następnej dawki leku karta Dziś pokazuje ją jako dawkę bez odpowiedzi. Nadal można na nią tam odpowiedzieć.
+O dawce bez odpowiedzi aplikacja przypomina jeszcze raz po 30 minutach. Po dwóch godzinach lub o porze następnej dawki leku karta Dziś pokazuje ją jako dawkę bez odpowiedzi. Nadal można na nią tam odpowiedzieć, do północy. Dawka, która o północy jest jeszcze do przyjęcia, zostaje na karcie Dziś do końca swoich dwóch godzin.
 Pomyłkę przy oznaczaniu dawki na karcie Dziś można od razu cofnąć.
 
 ZA DARMO I NIC NIE OPUSZCZA TELEFONU
 Bez reklam, bez konta, bez serwera, bez subskrypcji. Take your meds nie prosi o uprawnienie do internetu, więc nie może nigdzie wysłać listy twoich leków. To, co wpiszesz, jest przechowywane w pamięci aplikacji na twoim telefonie oraz w kopii zapasowej Androida, jeśli jest włączona. Opcjonalny napiwek przez Google Play niczego nie odblokowuje.
 
 CZEGO NIE POTRAFI
-Nie może obiecać, że każde przypomnienie dotrze ani że dotrze na czas. Wyłączony telefon, zablokowane powiadomienia albo oszczędzanie baterii, które zatrzymuje aplikacje, mogą opóźnić przypomnienie lub je wstrzymać. Jeśli aplikacja widzi takie ustawienie, mówi o tym i otwiera właściwy ekran. Niektóre telefony mają ustawienie autostartu, którego żadna aplikacja nie odczyta, i wtedy podpowiada, czego szukać.
+Nie może obiecać, że każde przypomnienie dotrze ani że dotrze na czas. Wyłączony telefon, zablokowane powiadomienia albo oszczędzanie baterii, które zatrzymuje aplikacje, mogą opóźnić przypomnienie lub je wstrzymać. Jeśli aplikacja widzi takie ustawienie, mówi o tym i otwiera właściwy ekran. Niektóre telefony mają ustawienie autostartu, którego żadna aplikacja nie odczyta. Ta aplikacja pomaga w tym tylko na telefonach Xiaomi: mówi, czego szukać, i otwiera właściwy ekran.
 Nie wie, czy lek został przyjęty, tylko co zostało oznaczone.
 Nie wie nic o samych lekach. Nie sprawdza nazw, ilości ani tego, jak leki działają razem.
 Przypomina codziennie. Nie ma wybranych dni tygodnia, leków przyjmowanych tylko w razie potrzeby ani historii wcześniejszych dni.
