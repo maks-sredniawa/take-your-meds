@@ -23,12 +23,9 @@ exits non-zero rather than trusting that the constants still hold.
 by `scripts/gen_scheme.py`, and pasted inks stay the old hue on a ground that has moved — which is
 exactly what happened the first time an app built from this template changed its palette.
 
-The ground is `feature-background.png` beside this file when there is one (cover-fitted; record its
-provenance in art/README.md), and otherwise a gradient from the icon's own field into deeper sage.
-
-The art is a day's Doses as three capsules of the mark's shape: one Taken, with the check; one Due,
-in the tertiary amber; one still ahead, an outline. Play's asset guidance asks for an extension of
-the icon rather than a second copy of it, and for no near-black or near-white ground.
+The art is the Reminder itself, drawn as a card on mint, in the words the lock screen shows it with and
+with its three answers. Those are read out of the app's `strings.xml`, so the graphic cannot promise a
+button the app has renamed.
 
     python3 art/make-feature-graphic.py
 """
@@ -36,8 +33,9 @@ the icon rather than a second copy of it, and for no near-black or near-white gr
 import re
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import mark
 
@@ -50,27 +48,29 @@ COPY = {
     None: ("A reminder at each time you set", "No account  ·  No ads  ·  No internet access"),
     "pl": ("Przypomnienie o każdej ustawionej godzinie", "Bez konta  ·  Bez reklam  ·  Bez dostępu do internetu"),
 }
-BACKGROUND = ART / "feature-background.png"
+# The card's age and Time, which the system and the phone's clock write rather than the app.
+CARD = {None: ("now", "1:00 PM"), "pl": ("teraz", "13:00")}
+CARD_KEYS = ("reminder_text_public", "reminder_action_taken", "reminder_action_snooze", "reminder_action_skip")
+SNOOZE_MINUTES = 10
 W, H = 1024, 500
 S = 4  # supersample factor; everything below is in final pixels, scaled by S at draw time
 
 # What Play's 16:9 card takes off each side, derived from the two aspect ratios rather than measured
 # once and pasted. MARGIN is the gap from the *canvas* edge, sized to leave a real margin inside the
-# crop as well, and everything is positioned against it — including the capsules, which are
-# right-aligned to it rather than placed by eye, so they cannot drift back over the line when the mark
-# is redrawn.
+# crop as well; render() checks every line of text against it.
 CROP = round(W * (1 - (16 / 9) / (W / H)) / 2)  # 68px lost from each side
 VISIBLE_MARGIN = 40  # what a viewer of the cropped graphic should actually see
 MARGIN = CROP + VISIBLE_MARGIN  # 108px from the canvas edge to any content, both sides
 
-CAPSULE_SIZE = 140
-CAPSULE_STEP = (38, 99)  # from one capsule's centre to the next, which leaves 12px between their sides
-CAPSULES_CY = 250
-OUTLINE_WIDTH = 6
-MIN_GAP = 24  # the copy must clear the capsules by this much; render() checks it
-WORDMARK_MAX = 104  # a longer app name shrinks below this to clear the capsules
-TAGLINE_SIZES = (31, 24)  # the size wanted, and the smallest a longer translation may shrink to
-FEATURES_SIZES = (23, 19)
+CARD_W, CARD_H, CARD_TOP, CARD_RADIUS = 560, 196, 150, 34
+CARD_PAD = 30  # the card's text must stay this far from its right edge; render() checks it
+CARD_TEXT_X = 92
+ACTION_GAP = 34
+BADGE_RADIUS = 22
+BADGE_MARK = 28
+WORDMARK_SIZE = 58
+TAGLINE_SIZES = (28, 24)  # the size wanted, and the smallest a longer translation may shrink to
+FEATURES_SIZES = (21, 19)
 
 FONT_DIR = Path("/usr/share/fonts/truetype/noto")
 FONT_BOLD = FONT_DIR / "NotoSans-Bold.ttf"
@@ -86,160 +86,151 @@ def color_kt():
 
 
 def scheme(*roles):
-    """Colour roles read out of `theme/Color.kt`'s dark scheme, as (r, g, b)."""
+    """Colour roles read out of `theme/Color.kt`'s light scheme, as (r, g, b)."""
     path = color_kt()
-    body = path.read_text().split("darkColorScheme(", 1)[-1]
+    body = path.read_text().split("lightColorScheme(", 1)[-1]
     out = []
     for role in roles:
         found = re.search(rf"\b{role} = Color\(0x[0-9A-Fa-f]{{2}}([0-9A-Fa-f]{{6}})\)", body)
         if not found:
-            raise SystemExit(f"{path}: no `{role}` in the dark scheme — has it been renamed?")
+            raise SystemExit(f"{path}: no `{role}` in the light scheme — has it been renamed?")
         h = found.group(1)
         out.append(tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)))
     return out
 
 
-DEEP, DEEPEST, AMBER, MINT = scheme("primaryContainer", "onPrimary", "tertiary", "primary")
-INK = mark.MARK_INK
+MINT, SAGE, INK, CREAM, CARD_INK, MUTED = scheme(
+    "primaryContainer", "primary", "onPrimaryContainer", "surface", "onSurface", "onSurfaceVariant",
+)
 
 
 def _mix(a, b, t):
     return tuple(round(s + (g - s) * t) for s, g in zip(a, b))
 
 
-def _step(t):
-    """INK mixed `t` of the way towards DEEP, componentwise.
-
-    Two steps down from the wordmark towards the ground, so the three text weights read as one
-    family. Tinted rather than grey — a neutral grey on a coloured ground looks like a mistake — and
-    computed rather than pasted, for the reason in the module docstring.
-    """
-    return _mix(INK, DEEP, t)
-
-
-GROUND_TOP = _mix(mark.GROUND, DEEP, 0.10)
-GROUND_END = _mix(DEEP, DEEPEST, 0.30)
-TAGLINE_INK = _step(0.10)
-SUBTLE = _step(0.34)
-AHEAD = _mix(MINT, DEEP, 0.30)
+def app_strings(tag, *keys):
+    folder = "values" if tag is None else f"values-{tag}"
+    path = ART.parent / "app/src/main/res" / folder / "strings.xml"
+    found = {e.get("name"): "".join(e.itertext()) for e in ElementTree.parse(path).getroot().iter("string")}
+    missing = [key for key in keys if key not in found]
+    if missing:
+        raise SystemExit(f"{path}: no {', '.join(missing)} — has it been renamed?")
+    return [found[key] for key in keys]
 
 
-def ground(size):
-    """`feature-background.png` cover-fitted to the canvas, or a diagonal gradient in its absence.
-
-    Cover rather than a plain resize: a straight `resize()` would silently stretch a replacement that
-    is not 2.048:1, and a stretched photograph is the kind of wrong that only looks slightly odd.
-    """
-    w, h = size
-    if BACKGROUND.exists():
-        img = Image.open(BACKGROUND).convert("RGB")
-        k = max(w / img.width, h / img.height)
-        scaled = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
-        left, top = (scaled.width - w) // 2, (scaled.height - h) // 2
-        return scaled.crop((left, top, left + w, top + h))
-
+def ground():
     # Built small along the diagonal and resized: a per-pixel loop at full size is slow for nothing.
-    small = Image.new("RGB", (w // 4, h // 4))
+    top, end = _mix(MINT, CREAM, 0.25), _mix(MINT, SAGE, 0.22)
+    small = Image.new("RGB", (W // 4, H // 4))
     px = small.load()
     for y in range(small.height):
         for x in range(small.width):
-            t = (x / small.width + y / small.height) / 2
-            px[x, y] = _mix(GROUND_TOP, GROUND_END, t)
-    return small.resize((w, h), Image.BICUBIC)
+            px[x, y] = _mix(top, end, (x / small.width + y / small.height) / 2)
+    return small.resize((W * S, H * S), Image.BICUBIC).convert("RGBA")
 
 
-def draw_capsule(base, cx, cy, fill=None, check=False):
-    """One capsule from `mark.py`, centred on (cx, cy) in final pixels: filled, or an outline without `fill`.
-
-    Painted onto its own layer so the check can be punched to full transparency rather than filled
-    with a guess at the ground colour — the ground here is a gradient or a photograph, so a painted
-    hole would match it at one height at best. The launcher icon gets the same hole from the same
-    declaration, by winding rather than by alpha.
-    """
-    layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
+def draw_mark(d, cx, cy, size, fill, hole_fill):
+    """`mark.py`'s capsule and its check, centred on (cx, cy) in final pixels."""
     x0, y0, x1, y1 = mark.bounds()
-    k = CAPSULE_SIZE / max(x1 - x0, y1 - y0)
+    k = size / max(x1 - x0, y1 - y0)
 
     def tf(p):
         return ((cx + (p[0] - (x0 + x1) / 2) * k) * S, (cy + (p[1] - (y0 + y1) / 2) * k) * S)
 
     body, hole = mark.PARTS
-    edge = mark.outline(body, tf)
-    if fill is None:
-        # Stroked inside the silhouette, so an outlined capsule is the same size as a filled one.
-        inset = 1 - OUTLINE_WIDTH / CAPSULE_SIZE
-        inner = [((x - cx * S) * inset + cx * S, (y - cy * S) * inset + cy * S) for x, y in edge]
-        d.line(inner + inner[:2], fill=AHEAD + (255,), width=OUTLINE_WIDTH * S, joint="curve")
-    else:
-        d.polygon(edge, fill=fill + (255,))
-    if check:
-        d.polygon(mark.outline(hole, tf), fill=(0, 0, 0, 0))
-    base.alpha_composite(layer)
+    d.polygon(mark.outline(body, tf), fill=fill)
+    d.polygon(mark.outline(hole, tf), fill=hole_fill)
 
 
 def out_path(tag):
     return ART / ("play-feature-graphic.png" if tag is None else f"play-feature-graphic-{tag}.png")
 
 
+def font(path, size):
+    return ImageFont.truetype(str(path), round(size * S))
+
+
 def fitted(d, text, font_file, sizes, room):
-    """The largest size from `sizes[0]` down to `sizes[1]` at which `text` fits `room`, and whether one did."""
-    wanted, smallest = sizes
-    size = wanted
-    while size > smallest and d.textlength(text, font=ImageFont.truetype(str(font_file), round(size * S))) / S > room:
+    """The largest size from `sizes[0]` down to `sizes[1]` at which `text` fits `room`."""
+    size, smallest = sizes
+    while size > smallest and d.textlength(text, font=font(font_file, size)) / S > room:
         size -= 0.5
-    font = ImageFont.truetype(str(font_file), round(size * S))
-    return font, size, d.textlength(text, font=font) / S <= room
+    return font(font_file, size)
 
 
-def render(out_file, tagline_text, features_text):
-    base = ground((W, H)).convert("RGBA").resize((W * S, H * S), Image.BICUBIC)
+def draw_card(base, tag):
+    """The Reminder on its card. Returns the x its widest line reaches, and the x it must not pass."""
+    age, time = CARD[tag]
+    title, *actions = app_strings(tag, *CARD_KEYS)
+    title = title.replace("%1$s", time)
+    actions = [action.replace("%d", str(SNOOZE_MINUTES)) for action in actions]
+    left = (W - CARD_W) / 2
+    box = [left * S, CARD_TOP * S, (left + CARD_W) * S, (CARD_TOP + CARD_H) * S]
 
-    dx, dy = CAPSULE_STEP
-    last_cx = W - MARGIN - CAPSULE_SIZE / 2
-    art_left = last_cx - 2 * dx - CAPSULE_SIZE / 2
-    draw_capsule(base, last_cx - 2 * dx, CAPSULES_CY - dy, fill=INK, check=True)
-    draw_capsule(base, last_cx - dx, CAPSULES_CY, fill=AMBER)
-    draw_capsule(base, last_cx, CAPSULES_CY + dy)
+    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    lowered = [box[0], box[1] + 10 * S, box[2], box[3] + 10 * S]
+    ImageDraw.Draw(shadow).rounded_rectangle(lowered, CARD_RADIUS * S, fill=INK + (70,))
+    base.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14 * S)))
 
     d = ImageDraw.Draw(base)
-    room = art_left - MIN_GAP - MARGIN
-    full = ImageFont.truetype(str(FONT_BOLD), WORDMARK_MAX * S)
-    wordmark_size = min(WORDMARK_MAX, int(WORDMARK_MAX * room * S / d.textlength(APP_NAME, font=full)))
-    wordmark = ImageFont.truetype(str(FONT_BOLD), wordmark_size * S)
-    tagline, tagline_size, tagline_fits = fitted(d, tagline_text, FONT_REG, TAGLINE_SIZES, room)
-    features, features_size, features_fit = fitted(d, features_text, FONT_REG, FEATURES_SIZES, room)
+    d.rounded_rectangle(box, CARD_RADIUS * S, fill=CREAM)
+    cx, cy = left + 52, CARD_TOP + 50
+    d.ellipse([(cx - BADGE_RADIUS) * S, (cy - BADGE_RADIUS) * S, (cx + BADGE_RADIUS) * S, (cy + BADGE_RADIUS) * S], fill=SAGE)
+    draw_mark(d, cx, cy, BADGE_MARK, CREAM, SAGE)
 
-    x = MARGIN * S
-    d.text((x, 226 * S), APP_NAME, font=wordmark, fill=INK, anchor="ls")
-    d.text((x, 280 * S), tagline_text, font=tagline, fill=TAGLINE_INK, anchor="ls")
-    d.text((x, 346 * S), features_text, font=features, fill=SUBTLE, anchor="ls")
+    x = left + CARD_TEXT_X
+    right = x
+    for text, size, file, fill, y in (
+        (f"{APP_NAME}  ·  {age}", 20, FONT_REG, MUTED, 57),
+        (title, 30, FONT_BOLD, CARD_INK, 104),
+    ):
+        d.text((x * S, (CARD_TOP + y) * S), text, font=font(file, size), fill=fill, anchor="ls")
+        right = max(right, x + d.textlength(text, font=font(file, size)) / S)
+    action_font = font(FONT_BOLD, 23)
+    for label in actions:
+        d.text((x * S, (CARD_TOP + 160) * S), label, font=action_font, fill=SAGE, anchor="ls")
+        x += d.textlength(label, font=action_font) / S
+        right = max(right, x)
+        x += ACTION_GAP
+    return right, left + CARD_W - CARD_PAD
+
+
+def render(tag):
+    tagline_text, features_text = COPY[tag]
+    out_file = out_path(tag)
+    base = ground()
+    card_right, card_limit = draw_card(base, tag)
+
+    d = ImageDraw.Draw(base)
+    room = W - 2 * MARGIN
+    lines = (
+        (APP_NAME, font(FONT_BOLD, WORDMARK_SIZE), INK, 112),
+        (tagline_text, fitted(d, tagline_text, FONT_REG, TAGLINE_SIZES, room), INK, 404),
+        (features_text, fitted(d, features_text, FONT_REG, FEATURES_SIZES, room), _mix(INK, MINT, 0.30), 446),
+    )
+    for text, face, fill, y in lines:
+        d.text((W / 2 * S, y * S), text, font=face, fill=fill, anchor="ms")
 
     out = base.resize((W, H), Image.LANCZOS).convert("RGB")  # RGB: Play rejects alpha
     out.save(out_file, "PNG", optimize=True)
 
-    # Measured, not assumed. Both of these have been wrong in a graphic generated from this file.
-    widest = max(d.textlength(t, font=f) / S for t, f in
-                 ((APP_NAME, wordmark), (tagline_text, tagline), (features_text, features)))
-    right = MARGIN + widest
-    gap = art_left - right
-    clipped = right > W - MARGIN
-    collides = gap < MIN_GAP - 0.5 or not (tagline_fits and features_fit)
-    print(f"{out_file.name}: copy spans x {MARGIN}..{right:.0f}, capsules x {art_left:.0f}..{W - MARGIN}"
-          f" — {'CLIPPED by the 16:9 crop' if clipped else 'inside the crop'}")
-    print(f"  copy-to-capsules gap {gap:.0f}px vs {MIN_GAP}px minimum — {'COLLIDES' if collides else 'ok'}")
-    print(f"  wordmark {wordmark_size}px, tagline {tagline_size:g}px, features {features_size:g}px")
+    # Measured, not assumed.
+    widest = max(d.textlength(text, font=face) / S for text, face, _, _ in lines)
+    clipped = widest > room
+    overflows = card_right > card_limit
+    print(f"{out_file.name}: widest line {widest:.0f}px of {room}px — "
+          f"{'CLIPPED by the 16:9 crop' if clipped else 'inside the crop'}")
+    print(f"  card text ends at x {card_right:.0f} of {card_limit:.0f} — {'OVERFLOWS' if overflows else 'ok'}")
     print(f"  {out.size[0]}x{out.size[1]}  {out_file.stat().st_size / 1024:.0f} KiB  mode={out.mode}")
-    if clipped or collides:
-        print(f"Shorten {out_file.name}'s copy or shrink CAPSULE_SIZE; it was written, but do not upload it.",
-              file=sys.stderr)
+    if clipped or overflows:
+        print(f"Shorten {out_file.name}'s copy; it was written, but do not upload it.", file=sys.stderr)
         return 1
     return 0
 
 
 def main():
     print(f"crop takes {CROP}px per side -> Play shows x {CROP}..{W - CROP}")
-    return max(render(out_path(tag), *copy) for tag, copy in COPY.items())
+    return max(render(tag) for tag in COPY)
 
 
 if __name__ == "__main__":
