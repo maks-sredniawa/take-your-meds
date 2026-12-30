@@ -35,7 +35,7 @@ than opened.
 | --- | --- |
 | `Open` | this build can open the file — no mismatch, or one a registered migration can walk |
 | `Consent` | a debug build with no migration to offer: show the screen, then wipe |
-| `Refuse` | a release build that genuinely cannot read this file: a dead end offering the copy |
+| `Refuse` | a release build that genuinely cannot read this file: a screen offering the copy (see the amendment) |
 
 **The guard is structural, not procedural.** `MainApplication.container` sits behind a `lazy` that is
 forced only after the gate passes. No Room object exists, so no collection of one can exist. Every
@@ -93,3 +93,12 @@ nothing at all, and the app carried on with an empty database and no copy. So:
 The cost is one pass over the file at every process start, and a second one only when it is blocked. A
 partly readable database is refused whole: reminders built from half a schedule would look right and
 be wrong.
+
+**A damaged database can be left behind from the screen, in any build.** The refusal was a dead end:
+it named a copy nobody could reach, did not say that Reminders had stopped, and left clearing the app's
+storage as the only way on, which deletes that copy. It now says what stopped, saves the copy as one
+zip through Android's file picker, and opens a mail to the developer with nothing attached. For an
+**unreadable** file it also offers an empty app, only after a save has succeeded and a confirmation;
+`preserved/` stays. A file from **another version** gets no such button in a release build: a later
+release may open it, and a gate that once refused every ordinary upgrade would have offered to delete
+data the next fix restored. `MainApplication.consentToWipe()` holds that line, not only the screen.

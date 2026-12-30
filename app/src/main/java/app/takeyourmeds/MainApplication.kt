@@ -33,22 +33,24 @@ import java.io.File
 
 /**
  * A database this build cannot open as it stands. The copy is already taken and the original is
- * still on disk untouched; what happens next depends on which build found it (ADR-0001).
+ * still on disk untouched; what happens next depends on the file and on the build (ADR-0001).
  *
  * @param preservedCopy where the copy landed, under `filesDir`.
  * @param fromVersion the schema version the file on disk was written at.
  * @param toVersion the version this build expects.
- * @param wipeOnConsent whether continuing would destroy the file and let the app through. True in a
- *   debug build, where a schema bump is still free; false in a release build, where the open would
- *   throw instead — so the screen is a dead end offering the copy, not a button that destroys the
- *   user's history on a path where nothing was going to destroy it.
+ * @param wipeOnConsent whether Room's destructive fallback is on, as in a debug build, so that
+ *   continuing past a file of another version empties it. False in a release build, where the open
+ *   would throw instead.
  */
 data class SchemaMismatch(
     val preservedCopy: File,
     val fromVersion: Int,
     val toVersion: Int,
     val wipeOnConsent: Boolean,
-)
+) {
+    /** Damaged rather than from another version, so no later release can open it either. */
+    val isUnreadable: Boolean get() = fromVersion == UNREADABLE_USER_VERSION
+}
 
 /**
  * Holds the one [AppContainer] for the process, and **the wipe guard that stands in front of it**.
@@ -154,15 +156,15 @@ class MainApplication :
     }
 
     /**
-     * The user has read the screen and continued. Only reachable in a build where continuing is
-     * survivable — a release build's screen is a dead end by design.
+     * The user has read the screen and chosen an empty app: for an unreadable file in any build, for
+     * a file of another version only where the destructive fallback is on (ADR-0001).
      *
      * Room's fallback empties a file it can open; an unreadable one has to go first.
      */
     fun consentToWipe() {
-        if (_schemaMismatch.value?.fromVersion == UNREADABLE_USER_VERSION) {
-            SQLiteDatabase.deleteDatabase(getDatabasePath(APP_DATABASE_FILE))
-        }
+        val mismatch = _schemaMismatch.value ?: return
+        check(mismatch.isUnreadable || mismatch.wipeOnConsent) { "A later version may still open this file" }
+        if (mismatch.isUnreadable) SQLiteDatabase.deleteDatabase(getDatabasePath(APP_DATABASE_FILE))
         _schemaMismatch.value = null
         onDatabaseUsable()
     }
