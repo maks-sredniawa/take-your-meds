@@ -93,7 +93,8 @@ open class MainApplication :
      */
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private var consent: Job? = null
+    internal var consent: Job? = null
+        private set
     private var retry: Deferred<Boolean>? = null
 
     private val _schemaMismatch = MutableStateFlow<SchemaMismatch?>(null)

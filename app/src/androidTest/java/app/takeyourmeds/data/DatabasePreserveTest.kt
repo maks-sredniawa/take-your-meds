@@ -219,6 +219,18 @@ class DatabasePreserveTest {
     }
 
     @Test
+    fun anEarlierCopyIsNotTheSameDataWhenTheLogCannotBeReadAnyMore() {
+        val preservedDir = temp.newFolder("preserved")
+        val database = temp.uncheckpointedDatabase(version = 1)
+        val earlier = preserveBeforeWipe(database, preservedDir, 2)!!
+        assertTrue(File(database.path + "-wal").setReadable(false))
+
+        assertThrows(IOException::class.java) { preserveBeforeWipe(database, preservedDir, 2) }
+
+        assertEquals(listOf("Metformin"), medicineNames(earlier))
+    }
+
+    @Test
     fun aCutOffCopyUnderTheSameNameIsReplaced() {
         val preservedDir = temp.newFolder("preserved")
         val database = temp.checkpointedDatabase(version = 1)

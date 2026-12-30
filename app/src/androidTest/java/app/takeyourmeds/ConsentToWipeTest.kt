@@ -139,8 +139,7 @@ class ConsentToWipeTest {
         assertTrue(database.parentFile!!.setWritable(false))
 
         onMain { app.consentToWipe() }
-        Thread.sleep(1_000)
-        onMain {}
+        runBlocking { withTimeout(10_000) { app.consent!!.join() } }
         assertTrue(database.parentFile!!.setWritable(true))
 
         assertTrue("fixture: the delete must fail", database.exists())
