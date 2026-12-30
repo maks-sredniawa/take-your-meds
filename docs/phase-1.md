@@ -696,7 +696,7 @@ rule 3 working:
   R4).
 - **A force-stop does the same until the app is opened or the phone restarts.** Android cancels a
   force-stopped app's alarms; nothing the app owns runs until then.
-- **Xiaomi and kin without autostart.** The ROM does not start the process for the alarm; phase 2's
+- **Xiaomi and kin without autostart.** The ROM may not start the process for the alarm; phase 2's
   setup screen owns the hand-off and says what it costs, and only `scripts/device-gate.py` reads it.
 - **An unanswered Dose stays Due all day, and leaves Today at midnight.** No Missed until phase 2 and
   no History until phase 3; a 23:30 Dose unanswered at midnight is answerable only from its Reminder,

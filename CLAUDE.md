@@ -159,10 +159,10 @@ most time, and none of it is discoverable from the code. What belongs here:>
   and for a brand-new `applicationId`, `adb push` the APK to `/sdcard/Download/` and tap it in the
   file manager.
 - **Xiaomi kills background work aggressively.** Scheduled notifications need battery-optimisation
-  exemption and **autostart**, and autostart is the load-bearing one: without it the ROM does not
-  start the process for a broadcast at all. It has no appop, it is a Settings toggle, and the grant
-  **lapses on its own** — re-read it before any run that depends on it. `scripts/device-gate.py`
-  reads and sets it.
+  exemption and **autostart**, and autostart is the load-bearing one: without it the ROM may not
+  start the process for a broadcast at all (HyperOS 3 did start it: ADR-0003, 2026-12-30). It has no
+  appop, it is a Settings toggle, and the grant **lapses on its own** — re-read it before any run
+  that depends on it. `scripts/device-gate.py` reads and sets it.
 - **Two device readings look identical to a pass when they are nothing at all.** A database pulled
   without its `-wal` sidecar is **stale** — the app's most recent writes sit in the WAL, so a deleted
   row still reads as present. Pull both and `PRAGMA wal_checkpoint(TRUNCATE)` on the host. And
