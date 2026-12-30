@@ -720,6 +720,19 @@ def wait_for_app(timeout: float = 12.0) -> None:
     raise StepFailed("the app never took focus")
 
 
+def wait_for_content(timeout: float = 60.0) -> None:
+    """Until the app shows a label. The first launch on a CI emulator holds focus, empty, for over ten seconds."""
+    deadline = time.time() + timeout
+    nodes: list[Node] = []
+    while time.time() < deadline:
+        nodes = dump_ui()
+        if any(node.package == PACKAGE and node.label for node in nodes):
+            return
+        settle(1.0)
+    seen = ", ".join(sorted({f"{n.package}: {n.label}" for n in nodes if n.label})[:15])
+    raise StepFailed(f"the app drew nothing in {timeout:.0f}s; on screen: {seen or 'an empty dump'}")
+
+
 def relaunch() -> None:
     """A fresh start, so every scene walks from the same place.
 
@@ -1189,6 +1202,7 @@ def clear_data() -> None:
         shell(f"cmd locale set-app-locales {PACKAGE} --locales {_LOCALE}")
     shell(f"am start -n {ACTIVITY}")
     wait_for_app()
+    wait_for_content()
     # Re-pin the rotation the wipe just cost us. Only the rotation: the navigation mode is a global
     # and survives, and re-writing it would buy another 3s settle per wiping scene for nothing.
     repin_rotation()
