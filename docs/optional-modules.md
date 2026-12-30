@@ -102,7 +102,7 @@ other code needs them after the reminders are gone.
   `ExactAlarms.kt`, `ReminderChannels.kt`, its test and the `channel_reminders_*` strings;
   `NotificationPermission.kt` if nothing else posts; `Autostart.kt`, `BatteryExemption.kt` and the
   `com.miui.securitycenter` `<queries>` entry if nothing else runs in the background
-- `res/drawable/ic_notification.xml` and `res/raw/keep.xml`, if nothing else posts
+- `res/drawable/ic_notification.xml`, if nothing else posts
 - `androidTest/…/ManifestWiringTest.kt`'s boot, update and boot-permission cases, or the whole file
   if the share case has gone with the backup
 - `app/proguard-rules.pro`'s *Workers, across versions* note; `.gitignore`'s `/doze-*/` and
