@@ -39,7 +39,9 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
 ## Owed from phase 2, on a real phone
 
 - [ ] **A night on a Xiaomi without autostart** (`phase-2.md`, R8): a Reminder the next morning, off the
-      charger, in natural Doze. The rest of R8 passed, 2026-12-30. Before the first closed release.
+      charger, in natural Doze. Before the first closed release. R8's other readings with autostart off
+      passed, 2026-12-30. Autostart on was not read: off is the harder case and every Reminder came, so on
+      could only be easier. If the night fails, it is repeated with autostart on.
 
 ## Before the first upload
 

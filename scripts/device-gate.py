@@ -8,10 +8,10 @@ completely silent on a real device. The readings below are the platform's own an
 
 Three things it reads, and the reason each one matters:
 
-  * **Autostart** (Xiaomi only). The load-bearing one. Without it the ROM **does not start the
-    process for a broadcast at all** — not `MY_PACKAGE_REPLACED` after a real `adb install -r`, not
-    an explicit `am broadcast` to a manifest receiver. `pidof` stays empty with `stopped=false`, and
-    the broadcast is simply never delivered. With it granted, both work.
+  * **Autostart** (Xiaomi only). The load-bearing one. Without it the ROM **may not start the
+    process for a broadcast**. Observed: neither `MY_PACKAGE_REPLACED` after a real `adb install -r`
+    nor an explicit `am broadcast` was delivered, `pidof` empty with `stopped=false`; with it granted,
+    both worked. HyperOS 3 did start it for an alarm and for `BOOT_COMPLETED` (`phase-2.md`, R8).
 
     It is a Settings toggle with **no appop and no readable per-app state**, and the grant **lapses
     on its own** — observed granted in the morning and gone by that evening, with neither `pm clear`
@@ -662,7 +662,7 @@ def main() -> int:
     # was printed as `autostart screen present` and read `False` on a phone whose autostart screen is
     # plainly there and had just been counted — the one misreading that would send a device session
     # looking for a missing Settings screen instead of at a revoked grant, which is the thing ADR-0003
-    # says makes a boot broadcast never arrive.
+    # says may keep a boot broadcast from arriving.
     count, allowed = autostart_state()
     print(f"autostart allowed        : {'yes' if allowed else 'no'}  ({AUTOSTART_LABEL})")
     print(f"apps allowed to autostart: {count}")
