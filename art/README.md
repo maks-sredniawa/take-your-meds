@@ -115,8 +115,8 @@ Three things about the phone are not the script's to set, and all three show in 
   exactly that needs no padding, so `pad-screenshot.py` only drops the alpha channel. The Pixel 9
   skin also draws its rounded corners into a screenshot, as black wedges.
 - **The system's language.** The shade's own words, its date and a 24-hour clock follow SystemUI's
-  language and not the app's. SystemUI keeps the clock and date formats it had until the time zone
-  changes, so the zone is moved and put back.
+  language and not the app's. SystemUI keeps the clock format and the *Manage* and *Clear all* buttons
+  it had until it restarts, so it is crashed after its language is set.
 
 ```bash
 # An emulator of your own, API 36, named in ANDROID_SERIAL. Swipe its own notifications away first.
@@ -129,10 +129,9 @@ sed -i 's/Take your meds debug/Take your meds/' app/src/debug/res/values/strings
 git checkout app/src/debug/res/values/strings.xml
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 
-zone=$(adb shell getprop persist.sys.timezone)
 for tag in en pl; do
     adb shell cmd locale set-app-locales com.android.systemui --locales "$([ $tag = pl ] && echo pl-PL)"
-    adb shell cmd alarm set-timezone UTC && adb shell cmd alarm set-timezone "$zone"
+    adb shell am crash com.android.systemui && sleep 10
     scripts/screenshots.py --out "$RAW/$tag" --locale $tag --numbered --seed listing --clock 13:00 \
         --scene today,reminder,medicine-edit,first-run,medicines
     for shot in "$RAW/$tag"/light/[1-4]_*.png "$RAW/$tag"/dark/5_*.png; do
