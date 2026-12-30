@@ -413,6 +413,7 @@ The re-plan, by trigger:
 | --- | --- | --- |
 | the alarm firing | only `[armedFor, now]` | arm the next |
 | Taken (notification or Today), Snooze | no; that Dose's Reminder is cancelled | arm the next |
+| Undo *(phase 2)* | only that Dose, for a Snooze end or Follow-up that passed while it was answered | arm the next |
 | Schedule saved, Medicine deleted | no; a deleted Medicine's Reminders are cancelled | arm the next |
 | boot, update (`BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`) | **yes**, `dosesToRepost` | arm the next; ensure the sweep |
 | `TIME_SET`, `TIMEZONE_CHANGED` | **yes** | arm the next |
@@ -703,10 +704,8 @@ rule 3 working:
   inexact alarm armed more than 80 minutes ahead a one-hour window, and in deep Doze it landed at the
   window's end. Today's banner says so and offers the grant; closing the gap means the grant, which
   is why the app asks for it at the first Schedule's save.
-- **The gate on API 26–30: G1 and G2 both unread** (amended verdict 1). The API 26 emulator image
-  cannot put AlarmManager into idle (§1, *The verdict, taken*), so both need a real Android 8–11 (API 26–30)
-  phone before the door, or `minSdk` rises. G1 there is verdict 3's veto condition, so the reading
-  does not stop at G2's close-pair number.
+- **The gate on API 26–30: G1 and G2 both unread** (amended verdict 1). Settled 2026-12-29: phase 2
+  read API 30 on an emulator and raised `minSdk` to 30 (`phase-2.md` §1).
 
 ## Readings
 
@@ -720,11 +719,10 @@ once before any timed reading: R1–R3, R5–R10 on 2026-11-13 from the debug bu
 R8's API 26 half and R11 on 2026-11-17 from 0.4.0's. `SeedReceiver`'s `soon` variant (`--es variant soon --ei minutes N`)
 gives Vitamin D one Time N minutes ahead through the real save and re-plan.
 
-**Owed to a real phone** (amended verdict 1 and R3b): G1 and G2 on an Android 8–11 phone (API
-26–30), before the door, or `minSdk` rises (`DOD.md`); with the probe gone, G1 is R1's recipe and
-G2 is two Medicines with Times five minutes apart, the second alarm armed from inside the first
-firing as the planner always does. And R3b's release half: the Play install of 0.2.0 updated to
-0.3.0 from the internal track, opened, its Medicines still there.
+**Owed to a real phone:** R3b's release half, the Play install of 0.2.0 updated to 0.3.0 from the
+internal track, opened, its Medicines still there. G1 and G2 on API 26–30 are settled by phase 2's gate
+(`phase-2.md` §1). With the probe gone, G1 is R1's recipe and G2 is two Medicines with Times five
+minutes apart, the second alarm armed from inside the first firing as the planner always does.
 
 Device state each reading depends on, and how it is set:
 

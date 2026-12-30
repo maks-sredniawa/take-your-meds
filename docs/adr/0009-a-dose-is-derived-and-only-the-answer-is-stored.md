@@ -77,3 +77,7 @@ hours after the later of its Time and its answer (`docs/phase-2.md` §3).
 
 A Snooze's end never brings the Reminder before the Dose's Time. It can lie before it only after a
 flight west, and the Dose is then reminded at its Time where the phone now is.
+
+The reason given above for deleting an unanswered Snooze is out of date in one point: Today does show
+yesterday's Dose until it is Missed. The rule stands, because such a Snooze's end is two hours past
+(`docs/phase-1.md` §7).
