@@ -20,13 +20,10 @@ Two rules keep this file honest:
 
 ## What the artifact carries
 
-Read at **versionCode 87, versionName 0.4.1** by `publish-play.yml`'s verify step on 2026-11-17
-([run](https://github.com/maks-sredniawa/take-your-meds/actions/runs/44096585623)):
+Read at **versionCode 119, versionName 0.5.0** by `publish-play.yml`'s verify step on 2026-12-30
+([run](https://github.com/maks-sredniawa/take-your-meds/actions/runs/52782403996)):
 
 > 8 permissions, all accounted for; none of the 6 forbidden ones present; 0 <uses-feature> declared; 0 of the 4 activities lock their orientation, every one of them expected
-
-⚠ **0.4.1 is not the build the closed test opens with.** Read the same line off the 0.5.0 run and
-replace this one before submitting anything. A local bundle of the phase 2 branch printed the same line.
 
 | Permission | Whose | What it is for | Console consequence |
 | --- | --- | --- | --- |
@@ -162,13 +159,16 @@ Every app on a closed, open or production track has to complete this form, healt
 | The policy covers access, collection, use and sharing in full | [`privacy-policy.md`](privacy-policy.md) |
 | No permission the core function does not need | *What the artifact carries*, above |
 
-**The account type is an open question, to settle before this is submitted.** Play's
+**The account is a personal one, and the owner chose on 2026-12-30 to submit from it.** Play's
 [Play Console Requirements](https://support.google.com/googleplay/android-developer/answer/10788890) say developers providing "Health apps, such as Medical apps and
 Human Subjects Research apps" must register as an Organization, and the
-[account type page](https://support.google.com/googleplay/android-developer/answer/13634885) repeats it. This account is recorded as a personal one (`DOD.md`, *Plan
-the closed test*). Google's [definition of a health app](https://support.google.com/googleplay/android-developer/answer/13996367) is broad: apps "designed to support
-and improve users' health, well-being (mental and physical), and medical management". The page names no
-exception for a reminder. The declaration above stays the same whatever the answer.
+[account type page](https://support.google.com/googleplay/android-developer/answer/13634885) repeats it. Google's
+[definition of a health app](https://support.google.com/googleplay/android-developer/answer/13996367) is broad: apps "designed to support
+and improve users' health, well-being (mental and physical), and medical management". No page names an
+exception for a reminder. The Console's AI helper answered that the rule applies to this app; a support
+ticket asking a person was sent the same day and is unanswered. A rejection for the account type is
+therefore the likely one, and the answer to it is an organization account, never a different
+declaration: the one above stays the same whatever Google replies.
 
 Would change: a drug list, an interaction check, a suggested dose, or data from Health Connect. Each is
 ruled out by ADR-0008 or ADR-0011.
