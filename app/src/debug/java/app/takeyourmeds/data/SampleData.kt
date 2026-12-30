@@ -94,6 +94,55 @@ object SampleData {
         doses.saveTimes(vitaminD.id, listOf(now.plusMinutes(minutes).toLocalTime()), now)
     }
 
+    private fun listed(
+        name: String,
+        amount: String,
+        times: String,
+        note: String? = null,
+    ) = MedicineEntity(name = name, amount = amount, note = note) to times.split(" ").map(LocalTime::parse)
+
+    private val listing =
+        listOf(
+            listed("Metformin", "1 tablet", "08:00 13:00 19:00", note = "With a meal"),
+            listed("Vitamin D", "1 capsule", "08:00"),
+            listed("Omega-3", "2 capsules", "19:00", note = "With dinner"),
+            listed("Eye drops", "1 drop in each eye", "21:00", note = "Bottle in the fridge"),
+        )
+
+    private val listingPolish =
+        listOf(
+            listed("Metformina", "1 tabletka", "08:00 13:00 19:00", note = "Do posiłku"),
+            listed("Witamina D", "1 kapsułka", "08:00"),
+            listed("Omega-3", "2 kapsułki", "19:00", note = "Do kolacji"),
+            listed("Krople do oczu", "1 kropla do każdego oka", "21:00", note = "Buteleczka w lodówce"),
+        )
+
+    /**
+     * The Play listing's own list, in place of [seed]'s: generic names only, in the app's [language].
+     * The first Medicine's 08:00 Dose is Taken at 08:04, so with the phone's clock between 13:00 and
+     * 15:00 Today shows a Dose Taken, Missed, Due and still ahead, and one Reminder is due.
+     */
+    suspend fun seedListing(
+        repository: MedicineRepository,
+        doses: DoseRepository,
+        language: String,
+    ) {
+        wipe(repository)
+        val today = LocalDate.now()
+        val list = if (language == "pl") listingPolish else listing
+        list.forEachIndexed { index, (medicine, times) ->
+            repository.save(medicine.copy(createdAt = newest.minusSeconds(index.toLong())))
+            doses.saveTimes(medicine.id, times, today.atStartOfDay())
+        }
+        val breakfast = today.atTime(8, 0)
+        doses.answer(
+            list.first().first,
+            breakfast,
+            DoseAnswer.Taken,
+            breakfast.plusMinutes(4).atZone(ZoneId.systemDefault()).toInstant(),
+        )
+    }
+
     suspend fun wipe(repository: MedicineRepository) {
         for (medicine in repository.all()) repository.delete(medicine)
     }

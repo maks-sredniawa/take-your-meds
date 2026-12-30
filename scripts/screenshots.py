@@ -18,6 +18,7 @@ two drifting copies of it would both keep producing screenshots, just of the wro
     scripts/screenshots.py --out DIR --scene medicines,settings # one screen, while iterating
     scripts/screenshots.py --out DIR --scene medicines,settings --numbered   # 1_medicines-en.png, 2_settings-en.png
     scripts/screenshots.py --out DIR --build release --numbered --scene …  # the store set, see below
+    scripts/screenshots.py --out DIR --numbered --seed listing --clock 13:00 --scene …  # or seeded, see art/README.md
     scripts/screenshots.py --restore                        # hand the phone back
 
 **A store set comes from the shipped build** — `--build release`, which drives the release
@@ -54,6 +55,7 @@ debug install for armed state before running this**, or accept that it is gone.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import importlib.util
 import json
 import re
@@ -194,6 +196,82 @@ def locale_tag(locale: str | None) -> str:
 
 
 # --------------------------------------------------------------------------------------------
+# The listing's own scenes
+# --------------------------------------------------------------------------------------------
+
+# `--clock`, as (hour, minute). A seed that reads the clock shows a different Today every minute, so
+# the clock goes back to this before each scene, and every shot of a set is the same moment.
+_CLOCK: "tuple[int, int] | None" = None
+
+
+def pin_clock() -> None:
+    """Put the phone's clock on `--clock`, today by its own calendar. The app re-posts what is Due."""
+    if _CLOCK is None:
+        return
+    hour, minute = _CLOCK
+    at = int(e2e.shell(f"date -d {hour:02d}:{minute:02d} +%s").strip())
+    e2e.shell(f"cmd alarm set-time {at * 1000}")
+    # Demo mode freezes the status bar's clock at whatever it last drew.
+    e2e.shell(f"am broadcast -a com.android.systemui.demo -e command clock -e hhmm {hour:02d}{minute:02d}")
+    e2e.settle(1.0)
+
+
+def restore_clock() -> None:
+    if _CLOCK is not None:
+        e2e.shell(f"cmd alarm set-time {int(time.time() * 1000)}")
+
+
+def open_reminder(_: str) -> None:
+    """Open the notification shade on the Reminder of the Dose that is Due, expanded.
+
+    Do Not Disturb goes off first, or the shade shows it on above a Reminder it would have silenced;
+    [close_reminder] puts it back. The Reminder's own button is the proof it is there, read from the
+    system's nodes because [e2e.find] only looks at the app's.
+    """
+    pin_clock()
+    e2e.set_dnd(False)
+    e2e.shell("cmd statusbar expand-notifications")
+    taken = e2e.load_strings(e2e._LOCALE)["reminder_action_taken"]
+    app_names = {e2e.project.APP_NAME, e2e.project.DEBUG_APP_NAME}
+    for _attempt in range(5):
+        e2e.settle(1.5)
+        shade = [node for node in e2e.dump_ui() if node.package != e2e.PACKAGE]
+        button = next((node for node in shade if node.text == taken), None)
+        if button is None:
+            continue
+        # Only an expanded notification names its app.
+        if any(node.text in app_names for node in shade):
+            return
+        beside_title = [
+            node
+            for node in shade
+            if node.clickable and node.desc and not node.text and node.bounds.top < button.bounds.top < node.bounds.bottom + 200
+        ]
+        if beside_title:
+            expander = beside_title[-1].bounds
+            e2e.shell(f"input tap {(expander.left + expander.right) // 2} {(expander.top + expander.bottom) // 2}")
+    raise e2e.StepFailed(f"no expanded Reminder with a {taken!r} button in the shade: is a Dose Due on this seed and clock?")
+
+
+def close_reminder() -> None:
+    e2e.shell("cmd statusbar collapse")
+    e2e.set_dnd(True)
+    # Closing the shade puts the notification icons back in a demo status bar.
+    e2e.shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
+
+
+e2e.STEP_RUNNERS["open_reminder"] = open_reminder
+
+# Shot only when named in `--scene`: they want the `listing` seed, and edge-to-edge.py's inset check has
+# nothing to say about the system's own shade.
+LISTING_SCENES = [
+    e2e.Scene("reminder", "system", [("open_reminder", "")], seed="listing"),
+    e2e.Scene("medicine-edit", "form", [("tap", "Medicines"), ("tap", "Omega-3"), ("tap", "Edit")], seed="listing"),
+]
+AFTER_SHOT = {"reminder": close_reminder}
+
+
+# --------------------------------------------------------------------------------------------
 # Capture
 # --------------------------------------------------------------------------------------------
 
@@ -210,8 +288,11 @@ def capture(scene, out_dir: Path, tag: str) -> dict:
     [tag] is the locale suffix the file is named with — see [locale_tag] for why it is in the name
     and not only in the manifest.
     """
+    pin_clock()
+    after = AFTER_SHOT.get(scene.name, lambda: None)
     error = e2e.reach_scene(scene)
     if error is not None:
+        after()
         return {"scene": scene.name, "family": scene.family, "error": error}
 
     e2e.settle(0.8)
@@ -222,6 +303,7 @@ def capture(scene, out_dir: Path, tag: str) -> dict:
     prefix = f"{_ORDER[scene.name]:0{width}d}_" if scene.name in _ORDER else ""
     shot = out_dir / f"{prefix}{scene.name}-{tag}.png"
     shot.write_bytes(e2e.adb("exec-out", "screencap", "-p", binary=True))
+    after()
     return {
         "scene": scene.name,
         "family": scene.family,
@@ -247,6 +329,7 @@ def run_cell(theme: str, locale: str | None, scenes: list, out: Path, reseed: bo
     # has no --locale, and the phone's language cannot change underneath a single cell.
     tag = locale_tag(locale)
 
+    pin_clock()
     if reseed:
         # Invalidated first, so a cell always reseeds even when the previous one left the same seed
         # on the phone — a consumed one-shot prompt is the reason (see above), and only a fresh
@@ -333,6 +416,15 @@ def main() -> int:
         "come from — and implies --no-reseed",
     )
     parser.add_argument(
+        "--seed",
+        help="shoot the chosen seeded scenes on this seed variant instead of their own, e.g. listing",
+    )
+    parser.add_argument(
+        "--clock",
+        help="HH:MM the phone's clock is put back to before each scene, for a seed that reads it. "
+        "The host's time is written back afterwards; needs automatic time off on the phone",
+    )
+    parser.add_argument(
         "--no-reseed",
         action="store_true",
         help="skip the wipe-and-seed each cell starts with. For iterating on one screen, not for a full set",
@@ -392,13 +484,22 @@ def main() -> int:
         # A list, not a set: under --numbered the order asked for *is* the listing's order, and a set
         # would silently substitute SCENES' own ordering for the one that was typed.
         wanted = [name.strip() for name in args.scene.split(",") if name.strip()]
-        unknown = set(wanted) - {scene.name for scene in scenes}
+        by_name = {scene.name: scene for scene in scenes + LISTING_SCENES}
+        unknown = set(wanted) - set(by_name)
         if unknown:
             parser.error(f"unknown scene(s): {', '.join(sorted(unknown))}")
-        by_name = {scene.name: scene for scene in scenes}
         scenes = [by_name[name] for name in wanted]
     elif args.numbered:
         parser.error("--numbered needs --scene: the number is the position in the list you asked for")
+
+    if args.seed:
+        scenes = [dataclasses.replace(scene, seed=args.seed) if scene.suite == "full" else scene for scene in scenes]
+
+    if args.clock:
+        if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", args.clock):
+            parser.error(f"--clock takes HH:MM, not {args.clock!r}")
+        global _CLOCK
+        _CLOCK = (int(args.clock[:2]), int(args.clock[3:]))
 
     scenes = e2e.on_this_api(scenes)
 
@@ -450,6 +551,7 @@ def main() -> int:
         e2e.set_dnd(False)
         e2e.set_demo_status_bar(False)
         restore_theme(*phone_theme)
+        restore_clock()
 
     manifest["seconds"] = round(time.time() - started)
     manifest_path = args.out / "manifest.json"
