@@ -274,7 +274,7 @@ reachable from Settings. The card and the tip card never show together; the setu
 
 | Row | Shown when | Can be re-read | Hand-off |
 | --- | --- | --- | --- |
-| Battery | see below | yes, on every resume | `openBatteryOptimisationSettings()`; while Restricted, `openBackgroundRestrictionSettings()` |
+| Battery | see below | yes, on every resume | `openAppBatterySettings()` |
 | Autostart | `hasAutostartSettings()` | **never** | `openAutostartSettings()` |
 
 A phone that needs neither row sees no card and no Settings row.
@@ -293,19 +293,22 @@ ask for something the readings say they do not need.
   autostart screen, whose vendor battery saver no emulator can read (R8).
 - **The card** therefore appears only on a phone with the autostart screen.
 
-**Lifting *Restricted* has a page of its own.** The exemption list, where
-`openBatteryOptimisationSettings()` lands, names every app and on API 30 and 33 opens filtered to the
-exempt ones, so this app is not on it until the filter is changed. The banner, and the battery row while
-Restricted, open the app's own battery page. Read on emulators, 2026-12-29:
+**One page for both limits.** The banner and the battery row open the app's own battery page, whether
+the app is Restricted or only without the exemption. Android's exemption list
+(`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`) is not used: it names every app and on API 30 and 33
+opens filtered to the exempt ones, so this app is not on it until the filter is changed. Read on
+emulators, lifting *Restricted* on 2026-12-29 and giving the exemption on 2026-12-30:
 
-| API | Action | What lifts it there |
-| --- | --- | --- |
-| 30 | `android.settings.APP_BATTERY_SETTINGS` | *Background restriction*, then *Remove* |
-| 33 | `android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL` | *Optimised* or *Unrestricted* |
-| 36 | the same | *Allow background usage* |
+| API | Action | What lifts *Restricted* there | What gives the exemption there |
+| --- | --- | --- | --- |
+| 30 | `android.settings.APP_BATTERY_SETTINGS` | *Background restriction*, then *Remove* | *Battery optimization*, then in the list it opens *All apps*, this app, *Don't optimize* |
+| 33 | `android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL` | *Optimised* or *Unrestricted* | *Unrestricted* |
+| 36 | the same | *Allow background usage* | the *Allow background usage* row, not its switch, then *Unrestricted* |
 
-Each cleared the banner on resume. A phone with neither action gets the app's *App info* page. No Xiaomi
-was read.
+Lifting *Restricted* cleared the banner on resume. After the exemption `dumpsys deviceidle whitelist`
+named the app and the state line read `setup_battery_state_off` on return, on all three levels. API 30
+still passes through the filtered list, because its page has no exemption control of its own. A phone
+with neither action gets the app's *App info* page. No Xiaomi was read.
 
 **When a resume finds that neither row is needed, the setup screen closes**: a stock phone that has just
 lifted Restricted would otherwise be left with an introduction to nothing.
@@ -339,8 +342,7 @@ re-read on resume and announced (`liveRegion`). **The Settings row** opens a new
 | `setup_battery_state_on` | Android is set to limit this app when saving battery |
 | `setup_battery_body` | When Android limits an app, it can hold a reminder back or leave it out, most often after the phone has been unused for a long time. |
 | `setup_battery_action` | Open battery settings |
-| `setup_battery_action_hint` | Opens Android's settings. Find Take your meds and choose the option that does not limit it. |
-| `setup_battery_action_hint_restricted` | while Restricted, when the row opens the app's own page: Opens Take your meds in Android's settings. Choose the battery option that does not limit it. |
+| `setup_battery_action_hint` | Opens Take your meds in Android's settings. Choose the battery option that does not limit it. |
 | `setup_open_failed` | This phone did not open that screen. Look for it in the phone's Settings, under Apps. |
 | `settings_reminders` | Reminders |
 | `settings_setup_hint` | Phone settings that can hold reminders back |

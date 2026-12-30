@@ -29,9 +29,8 @@ import app.takeyourmeds.ui.common.DetailScaffold
 import app.takeyourmeds.ui.common.LinkRow
 import app.takeyourmeds.ui.common.LinkTarget
 import app.takeyourmeds.ui.common.SectionHeader
+import app.takeyourmeds.work.openAppBatterySettings
 import app.takeyourmeds.work.openAutostartSettings
-import app.takeyourmeds.work.openBackgroundRestrictionSettings
-import app.takeyourmeds.work.openBatteryOptimisationSettings
 import app.takeyourmeds.work.readPhoneLimits
 
 /** The phone settings that can stop the app (`docs/phase-2.md` §5). Leaves once the phone needs neither row. */
@@ -90,22 +89,9 @@ fun SetupScreen(
                 }
                 HandOff(
                     title = R.string.setup_battery_action,
-                    hint =
-                        if (limits.backgroundRestricted) {
-                            R.string.setup_battery_action_hint_restricted
-                        } else {
-                            R.string.setup_battery_action_hint
-                        },
+                    hint = R.string.setup_battery_action_hint,
                     failed = state.failed == SetupRow.Battery,
-                    onOpen = {
-                        val opened =
-                            if (limits.backgroundRestricted) {
-                                context.openBackgroundRestrictionSettings()
-                            } else {
-                                context.openBatteryOptimisationSettings()
-                            }
-                        viewModel.handedOff(SetupRow.Battery, opened)
-                    },
+                    onOpen = { viewModel.handedOff(SetupRow.Battery, context.openAppBatterySettings()) },
                 )
             }
         }

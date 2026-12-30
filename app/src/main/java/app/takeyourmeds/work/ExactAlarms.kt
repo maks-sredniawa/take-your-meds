@@ -35,7 +35,7 @@ fun Context.canScheduleExactAlarms(): Boolean {
  *
  * **The ask is a deep link, not a dialog.** There is no runtime-permission path for this one and no
  * result to read, which is why every caller re-reads [canScheduleExactAlarms] on resume instead of
- * waiting for an answer. Same shape as [openBatteryOptimisationSettings], and for the same reason:
+ * waiting for an answer. Same shape as [openAppBatterySettings], and for the same reason:
  * the app explains the state, then hands the decision over.
  *
  * The app-specific action first, the whole list second. `ACTION_REQUEST_SCHEDULE_EXACT_ALARM` is
