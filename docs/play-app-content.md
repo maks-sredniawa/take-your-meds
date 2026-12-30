@@ -5,8 +5,8 @@ fact that would change it**. The Console shows what was answered but never why, 
 when the app changes, when the questionnaire changes, and once a year. A re-declaration made from
 memory a year from now is how a true answer turns false.
 
-**Status: entered in the Console and sent for review by the owner on 2026-12-30, rejected the same day
-for the account type** (*Health apps declaration*, below). Google's pages cited here were
+**Status: entered in the Console and sent for review twice on 2026-12-30, rejected both times that day
+for the account type; an appeal is open** (*Health apps declaration*, below). Google's pages cited here were
 read the same day.
 
 Two rules keep this file honest:
@@ -170,9 +170,23 @@ exception for a reminder. The Console's AI helper answered that the rule applies
 ticket asking a person was sent the same day and is unanswered. Play rejected the first submission the same day,
 under *Play Console Requirements*: "You have selected an app category or declared your app offers certain
 features that require you to submit your app using an organization account." The owner then moved the
-store category from *Medical* to *Productivity*, to be sent once more. If that fails too, what is left is
-an appeal, an organization account, or publishing outside Play. It is never a different declaration: the
-one above stays the same whatever Google replies.
+store category from *Medical* to *Productivity*, and the second submission was rejected the same evening
+in the same words, so the category was not what blocked it.
+
+**An appeal went to Play's policy team on 2026-12-30** as a support ticket from the issue page. It asks
+whether this app can be published from a personal account and, if not, which declared feature requires an
+organization. Before accepting it, the form showed an AI recommendation, marked as fallible: any
+feature ticked under *Medical* requires an organization account, and an app that is "solely a general
+personal reminder tool without medical claims" may remove the tick. Google's own description of the
+feature, quoted above, still names medication reminders, so **the declaration changes only if a person
+at Google says so in writing**. Otherwise what is left is an organization account or publishing outside
+Play. Nothing is sent for review again until the appeal is answered.
+
+**Uploads to internal testing fail in the meantime.** `publish-play.yml` for v0.5.2 built and verified
+the bundle, then Play refused the commit: "Changes cannot be sent for review automatically"
+([run](https://github.com/maks-sredniawa/take-your-meds/actions/runs/52839700853)). The
+`changesNotSentForReview` parameter it suggests is not set: the build would wait beside the rejected
+changes, and sending those is a third submission.
 
 Would change: a drug list, an interaction check, a suggested dose, or data from Health Connect. Each is
 ruled out by ADR-0008 or ADR-0011.

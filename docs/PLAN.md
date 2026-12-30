@@ -126,7 +126,8 @@ nothing.
 **The third clause is the one that gets left out, and it is the one that generates support mail.**
 These denials nearly all fail *silently*: a denied notification permission leaves a foreground
 service running with no way to stop it, a denied autostart may leave reboot restore never firing, a
-denied battery exemption leaves a schedule never firing. In each case the app knows and the user does
+denied battery exemption may leave a Reminder late (R8 in [`phase-2.md`](phase-2.md) read it on time
+without one, in forced Doze). In each case the app knows and the user does
 not. A re-read tells the app; **nothing tells the person holding the phone** unless a screen does.
 `ui/common/Surfaces.kt`'s `WarningBanner` is the idiom for a state the app can re-read; a permanent
 row that makes no claim is the idiom for one it cannot.
