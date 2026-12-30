@@ -99,7 +99,8 @@ private const val UNDAMAGED = "ok"
 private fun SQLiteDatabase.quickCheck(): String =
     rawQuery("PRAGMA quick_check(1)", null).use { if (it.moveToFirst()) it.getString(0) else "" }
 
-private val PAGE_NOT_READ = Regex("""failed to get page|unable to get the page\. error code=(\d+)""")
+private val PAGE_NOT_READ =
+    Regex("""failed to get page|Failed to read ptrmap|unable to get the page\. error code=(\d+)""")
 private const val SQLITE_CORRUPT = 11
 private const val SQLITE_NOTADB = 26
 

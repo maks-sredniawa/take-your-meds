@@ -17,6 +17,7 @@ class ReportsDamageTest {
     fun `a page that could not be read is not damage`() {
         assertFalse(reportsDamage("*** in database main ***\nPage 2: unable to get the page. error code=266"))
         assertFalse(reportsDamage("*** in database main ***\nPage 2: failed to get page 7"))
+        assertFalse(reportsDamage("*** in database main ***\nTree 3 page 4: Failed to read ptrmap key=4"))
         assertFalse(reportsDamage(""))
     }
 }
