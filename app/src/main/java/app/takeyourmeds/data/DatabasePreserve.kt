@@ -3,9 +3,7 @@ package app.takeyourmeds.data
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
-import java.io.DataInputStream
 import java.io.File
-import java.nio.ByteBuffer
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -31,8 +29,6 @@ const val UNREADABLE_USER_VERSION = -1
 internal val keepCorruptDatabase = DatabaseErrorHandler {}
 
 private const val SQLITE_HEADER_BYTES = 100
-private const val USER_VERSION_OFFSET = 60
-private val SQLITE_MAGIC = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
 
 /**
  * Filesystem-safe and sorts chronologically. Colons in a filename are a portability trap.
@@ -48,41 +44,29 @@ internal val PRESERVED_TIMESTAMP_FORMAT: DateTimeFormatter =
  * Reads the schema version of [databaseFile] as SQLite sees it, `-wal` included (ADR-0001).
  *
  * Returns 0 for a missing or empty file, which is how a fresh install looks, and
- * [UNREADABLE_USER_VERSION] for anything that is not a readable database. Never checkpoints or
- * writes the database or its log, so Room opens what was read. The one file it can create is a
- * missing `-shm` beside a `-wal`, an index SQLite rebuilds from the log.
+ * [UNREADABLE_USER_VERSION] for anything that is not a readable, undamaged database. Never
+ * checkpoints or writes the database or its log, so Room opens what was read. SQLite may leave an
+ * empty `-wal` and a rebuilt `-shm` beside it, which hold no data and which Room reuses.
  */
 fun readUserVersion(databaseFile: File): Int {
-    if (!databaseFile.isFile) return 0
-    return if (File(databaseFile.path + "-wal").length() > 0) {
-        readUserVersionThroughSqlite(databaseFile)
-    } else {
-        readUserVersionFromHeader(databaseFile)
-    }
-}
-
-private fun readUserVersionThroughSqlite(databaseFile: File): Int =
-    try {
+    if (!databaseFile.isFile || databaseFile.length() == 0L) return 0
+    if (databaseFile.length() < SQLITE_HEADER_BYTES) return UNREADABLE_USER_VERSION
+    return try {
         SQLiteDatabase
             .openDatabase(
                 databaseFile.path,
                 null,
                 SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
                 keepCorruptDatabase,
-            ).use { it.version }
+            ).use { if (it.isUndamaged()) it.version else UNREADABLE_USER_VERSION }
     } catch (e: SQLiteException) {
         UNREADABLE_USER_VERSION
     }
-
-private fun readUserVersionFromHeader(databaseFile: File): Int {
-    val length = databaseFile.length()
-    if (length == 0L) return 0
-    if (length < SQLITE_HEADER_BYTES) return UNREADABLE_USER_VERSION
-    val header = ByteArray(SQLITE_HEADER_BYTES)
-    DataInputStream(databaseFile.inputStream()).use { it.readFully(header) }
-    if (!header.copyOf(SQLITE_MAGIC.size).contentEquals(SQLITE_MAGIC)) return UNREADABLE_USER_VERSION
-    return ByteBuffer.wrap(header, USER_VERSION_OFFSET, Int.SIZE_BYTES).int
 }
+
+/** Reads every page, where opening a database reads only its header and schema. */
+internal fun SQLiteDatabase.isUndamaged(): Boolean =
+    rawQuery("PRAGMA quick_check(1)", null).use { it.moveToFirst() && it.getString(0) == "ok" }
 
 /**
  * Whether the file on disk is at a version this build cannot simply open — the one rule behind both
@@ -132,10 +116,12 @@ fun preserveBeforeWipe(
         File(preservedDir, "$PRESERVED_PREFIX${PRESERVED_TIMESTAMP_FORMAT.format(timestamp)}$PRESERVED_SUFFIX")
     databaseFile.copyTo(preserved, overwrite = true)
 
+    val logHoldsWrites = File(databaseFile.path + "-wal").length() > 0
     for (suffix in PRESERVED_SIDECAR_SUFFIXES) {
         val sidecar = File(databaseFile.path + suffix)
         val preservedSidecar = File(preserved.path + suffix)
-        if (sidecar.isFile) sidecar.copyTo(preservedSidecar, overwrite = true) else preservedSidecar.delete()
+        val worthKeeping = logHoldsWrites && sidecar.isFile
+        if (worthKeeping) sidecar.copyTo(preservedSidecar, overwrite = true) else preservedSidecar.delete()
     }
     return preserved
 }

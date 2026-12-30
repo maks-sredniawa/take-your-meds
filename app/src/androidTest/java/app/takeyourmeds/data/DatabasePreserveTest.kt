@@ -38,12 +38,15 @@ class DatabasePreserveTest {
     }
 
     @Test
-    fun readingACheckpointedDatabaseCreatesNoSidecar() {
+    fun readingACheckpointedDatabaseLeavesTheFileAloneAndAnEmptyLog() {
         val database = temp.checkpointedDatabase(version = 7)
         assertEquals("fixture: closing checkpoints", setOf(APP_DATABASE_FILE), siblings(database))
 
+        val before = database.readBytes()
+
         assertEquals(7, readUserVersion(database))
-        assertEquals(setOf(APP_DATABASE_FILE), siblings(database))
+        assertArrayEquals(before, database.readBytes())
+        assertEquals(0, File(database.path + "-wal").length())
     }
 
     @Test
@@ -90,6 +93,21 @@ class DatabasePreserveTest {
 
         assertEquals(UNREADABLE_USER_VERSION, readUserVersion(database))
         assertEquals(before, contents(database))
+    }
+
+    @Test
+    fun damageBehindAHealthyHeaderIsUnreadableAndPreserved() {
+        for (table in listOf(null, "medicines")) {
+            val database = temp.checkpointedDatabase(version = 2)
+            damagePage(database, if (table == null) 1 else rootPageOf(database, table))
+            val damaged = database.readBytes()
+            assertEquals("fixture: the header must still look healthy", 2, headerUserVersion(database))
+
+            assertEquals("damaged: ${table ?: "schema"}", UNREADABLE_USER_VERSION, readUserVersion(database))
+            val preserved = preserveBeforeWipe(database, temp.newFolder(), appSchemaVersion = 2)
+            assertArrayEquals(damaged, preserved!!.readBytes())
+            assertArrayEquals(damaged, database.readBytes())
+        }
     }
 
     @Test

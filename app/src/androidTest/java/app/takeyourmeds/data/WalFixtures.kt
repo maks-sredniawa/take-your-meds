@@ -45,6 +45,30 @@ fun headerUserVersion(database: File): Int =
         file.readInt()
     }
 
+fun rootPageOf(
+    database: File,
+    table: String,
+): Int =
+    SQLiteDatabase.openDatabase(database.path, null, SQLiteDatabase.OPEN_READONLY).use { opened ->
+        opened.rawQuery("SELECT rootpage FROM sqlite_master WHERE name = ?", arrayOf(table)).use { cursor ->
+            cursor.moveToFirst()
+            cursor.getInt(0)
+        }
+    }
+
+/** Page 1 keeps its 100-byte header, so the file still says it is a healthy database. */
+fun damagePage(
+    database: File,
+    page: Int,
+) = RandomAccessFile(database, "rw").use { file ->
+    file.seek(16)
+    val pageSize = file.readUnsignedShort()
+    val pageStart = (page - 1) * pageSize
+    val damageStart = if (page == 1) 100 else pageStart
+    file.seek(damageStart.toLong())
+    file.write(ByteArray(pageStart + pageSize - damageStart) { 0x5A })
+}
+
 private fun openWal(file: File): SQLiteDatabase =
     SQLiteDatabase.openDatabase(
         file.path,

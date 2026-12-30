@@ -1,6 +1,7 @@
 package app.takeyourmeds
 
 import android.app.Application
+import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -12,6 +13,7 @@ import app.takeyourmeds.data.AppPreferences
 import app.takeyourmeds.data.PRESERVED_DIRECTORY
 import app.takeyourmeds.data.SchemaGate
 import app.takeyourmeds.data.ThemeMode
+import app.takeyourmeds.data.UNREADABLE_USER_VERSION
 import app.takeyourmeds.data.destructiveMigrationAllowed
 import app.takeyourmeds.data.preserveBeforeWipe
 import app.takeyourmeds.data.readUserVersion
@@ -154,8 +156,13 @@ class MainApplication :
     /**
      * The user has read the screen and continued. Only reachable in a build where continuing is
      * survivable — a release build's screen is a dead end by design.
+     *
+     * Room's fallback empties a file it can open; an unreadable one has to go first.
      */
     fun consentToWipe() {
+        if (_schemaMismatch.value?.fromVersion == UNREADABLE_USER_VERSION) {
+            SQLiteDatabase.deleteDatabase(getDatabasePath(APP_DATABASE_FILE))
+        }
         _schemaMismatch.value = null
         onDatabaseUsable()
     }

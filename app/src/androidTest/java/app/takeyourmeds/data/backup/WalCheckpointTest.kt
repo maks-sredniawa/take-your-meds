@@ -3,7 +3,10 @@ package app.takeyourmeds.data.backup
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.takeyourmeds.data.APP_DATABASE_FILE
+import app.takeyourmeds.data.checkpointedDatabase
+import app.takeyourmeds.data.damagePage
 import app.takeyourmeds.data.medicineNames
+import app.takeyourmeds.data.rootPageOf
 import app.takeyourmeds.data.uncheckpointedDatabase
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -41,6 +44,17 @@ class WalCheckpointTest {
         assertThrows(IOException::class.java) { checkpointDatabaseTo(database, staged) }
 
         assertArrayEquals(garbage, database.readBytes())
+        assertFalse(staged.exists())
+    }
+
+    @Test
+    fun aDatabaseWithDamagedRowsIsNotStaged() {
+        val database = temp.checkpointedDatabase(version = 2)
+        damagePage(database, rootPageOf(database, "medicines"))
+        val staged = File(temp.newFolder(), "staged.db")
+
+        assertThrows(IOException::class.java) { checkpointDatabaseTo(database, staged) }
+
         assertFalse(staged.exists())
     }
 

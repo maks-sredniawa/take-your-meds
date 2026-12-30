@@ -92,6 +92,7 @@ fun destructiveMigrationAllowed(): Boolean = BuildConfig.DEBUG
 fun buildAppDatabase(context: Context): AppDatabase =
     Room
         .databaseBuilder(context, AppDatabase::class.java, APP_DATABASE_FILE)
+        .openHelperFactory(keepCorruptOpenHelperFactory)
         .apply {
             if (destructiveMigrationAllowed()) {
                 fallbackToDestructiveMigration(dropAllTables = true)
