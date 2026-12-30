@@ -39,7 +39,7 @@ was extracted from and the first app built from it settled on exactly this split
   autostart, with what a refusal costs; the first run, with the not-a-medical-device line (ADR-0011);
   `minSdk` raised to 30 on a reading. Editing a Schedule without rewriting past Doses, once planned here,
   shipped in phase 1. Built and read on emulators; still open: R8, a real Xiaomi with and without
-  autostart (`DOD.md`), and the rest of R10: the layout matrix in Polish and dark
+  autostart (`DOD.md`)
 - [ ] **Phase D** — The door ← **closed testing opens here.** What Play reviews with the first closed
   release: the listing in English and Polish, screenshots, the privacy policy, Data safety ("no data
   collected"), the Health apps declaration and the other App content answers. It freezes the
