@@ -163,11 +163,24 @@
     <string name="channel_reminders_description">A notification at each time a medicine is due.</string>
 
     <!-- The schema gate's screen. Deliberately plain: someone reading it is already worried. -->
-    <string name="schema_mismatch_title">This data was saved by a different version</string>
-    <string name="schema_mismatch_body">The data on this phone was saved at version %1$d, and this build reads version %2$d.</string>
-    <string name="schema_mismatch_copy">A copy has been kept as %1$s. Nothing has been deleted.</string>
-    <string name="schema_mismatch_unreadable_title">This app could not read its data</string>
-    <string name="schema_mismatch_unreadable">This app could not read the data saved on this phone. A copy has been kept as %1$s. Nothing has been deleted.</string>
+    <string name="schema_mismatch_title">Reminders have stopped</string>
+    <string name="schema_mismatch_loss">The app shows no reminders and cannot show your medicines.</string>
+    <string name="schema_mismatch_unreadable">The app cannot read the data saved on this phone.</string>
+    <string name="schema_mismatch_body">The data on this phone was saved by a different version of the app, and this version cannot read it. A newer version from Google Play may be able to read it.</string>
+    <string name="schema_mismatch_copy">Nothing has been deleted. A copy of the data is kept inside the app.</string>
+    <string name="schema_mismatch_save_hint">You can save that copy as one file in a place you choose, such as Downloads. The file holds everything you entered in the app.</string>
+    <string name="schema_mismatch_save_action">Save a copy</string>
+    <string name="schema_mismatch_saved">Copy saved.</string>
+    <string name="schema_mismatch_save_failed">The copy could not be saved. Try another place.</string>
+    <string name="schema_mismatch_mail_hint">Opens your email app with the app version, Android version, phone model and language filled in. The copy is not attached. The developer may not be able to repair the data.</string>
+    <string name="schema_mismatch_mail_action">Write to the developer</string>
+    <string name="schema_mismatch_start_over_title">To start over</string>
+    <string name="schema_mismatch_start_over">Clearing the app\'s storage in Android\'s settings makes the app start empty. It also deletes the copy kept inside the app. The app cannot load a saved copy back in.</string>
+    <string name="schema_mismatch_start_fresh_hint">Once you have saved a copy, you can start with an empty app. The app cannot load a saved copy back in.</string>
+    <string name="schema_mismatch_start_fresh_action">Start with an empty app</string>
+    <string name="schema_mismatch_start_fresh_confirm_title">Start with an empty app?</string>
+    <string name="schema_mismatch_start_fresh_confirm_body">You will need to enter your medicines and times again. The copy inside the app and the file you saved both stay.</string>
+    <string name="schema_mismatch_start_fresh_confirm">Start empty</string>
 
     <!-- shared:support begin. Synced into every app by android-starter's scripts/sync-support.py:
          change it there, never in an app. -->

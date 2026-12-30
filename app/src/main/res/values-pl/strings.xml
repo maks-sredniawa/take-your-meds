@@ -133,11 +133,24 @@
     <string name="channel_reminders_name">Przypomnienia</string>
     <string name="channel_reminders_description">Powiadomienie o każdej godzinie, o której lek jest do przyjęcia.</string>
 
-    <string name="schema_mismatch_title">Te dane zapisała inna wersja</string>
-    <string name="schema_mismatch_body">Dane na tym telefonie zapisano w wersji %1$d, a ta kompilacja odczytuje wersję %2$d.</string>
-    <string name="schema_mismatch_copy">Kopia została zachowana jako %1$s. Nic nie zostało usunięte.</string>
-    <string name="schema_mismatch_unreadable_title">Aplikacja nie mogła odczytać swoich danych</string>
-    <string name="schema_mismatch_unreadable">Aplikacja nie mogła odczytać danych zapisanych na tym telefonie. Kopia została zachowana jako %1$s. Nic nie zostało usunięte.</string>
+    <string name="schema_mismatch_title">Przypomnienia przestały przychodzić</string>
+    <string name="schema_mismatch_loss">Aplikacja nie pokazuje przypomnień i nie może pokazać twoich leków.</string>
+    <string name="schema_mismatch_unreadable">Aplikacja nie może odczytać danych zapisanych na tym telefonie.</string>
+    <string name="schema_mismatch_body">Dane na tym telefonie zapisała inna wersja aplikacji i ta wersja nie może ich odczytać. Być może odczyta je nowsza wersja z Google Play.</string>
+    <string name="schema_mismatch_copy">Nic nie zostało usunięte. Kopia danych jest przechowywana w aplikacji.</string>
+    <string name="schema_mismatch_save_hint">Możesz zapisać tę kopię jako jeden plik w wybranym miejscu, na przykład w folderze Pobrane. Plik zawiera wszystko, co wpisano w aplikacji.</string>
+    <string name="schema_mismatch_save_action">Zapisz kopię</string>
+    <string name="schema_mismatch_saved">Zapisano kopię.</string>
+    <string name="schema_mismatch_save_failed">Nie udało się zapisać kopii. Spróbuj wybrać inne miejsce.</string>
+    <string name="schema_mismatch_mail_hint">Otwiera aplikację pocztową z wpisaną wersją aplikacji, wersją Androida, modelem telefonu i językiem. Kopia nie jest dołączana. Naprawa danych może się nie udać.</string>
+    <string name="schema_mismatch_mail_action">Napisz do twórcy</string>
+    <string name="schema_mismatch_start_over_title">Aby zacząć od nowa</string>
+    <string name="schema_mismatch_start_over">Wyczyszczenie danych aplikacji w ustawieniach Androida sprawia, że aplikacja zaczyna od zera. Usuwa też kopię przechowywaną w aplikacji. Aplikacja nie potrafi wczytać zapisanej kopii z powrotem.</string>
+    <string name="schema_mismatch_start_fresh_hint">Po zapisaniu kopii można zacząć z pustą aplikacją. Aplikacja nie potrafi wczytać zapisanej kopii z powrotem.</string>
+    <string name="schema_mismatch_start_fresh_action">Zacznij z pustą aplikacją</string>
+    <string name="schema_mismatch_start_fresh_confirm_title">Zacząć z pustą aplikacją?</string>
+    <string name="schema_mismatch_start_fresh_confirm_body">Leki i godziny trzeba będzie wpisać jeszcze raz. Kopia w aplikacji i zapisany plik zostaną.</string>
+    <string name="schema_mismatch_start_fresh_confirm">Zacznij od nowa</string>
 
     <!-- shared:support begin. Synced into every app by android-starter's scripts/sync-support.py:
          change it there, never in an app. -->

@@ -296,3 +296,17 @@ If the app's saved data is ever damaged, the app now says so and keeps a copy. B
 ```
 Jeśli zapisane dane aplikacji ulegną uszkodzeniu, aplikacja teraz o tym informuje i zachowuje kopię. Wcześniej mogła otworzyć się z pustą listą, bez żadnego komunikatu.
 ```
+
+### 0.6.0
+
+**English** — 198/500:
+
+```
+If the app cannot read its saved data, it now says that reminders have stopped. You can save a copy of the data as a file, write to the developer, and start with an empty app if the data is damaged.
+```
+
+**Polish** — 215/500:
+
+```
+Gdy aplikacja nie może odczytać zapisanych danych, informuje teraz, że przypomnienia przestały przychodzić. Można zapisać kopię danych do pliku, napisać do twórcy, a gdy dane są uszkodzone, zacząć z pustą aplikacją.
+```
