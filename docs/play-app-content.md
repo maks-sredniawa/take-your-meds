@@ -5,8 +5,8 @@ fact that would change it**. The Console shows what was answered but never why, 
 when the app changes, when the questionnaire changes, and once a year. A re-declaration made from
 memory a year from now is how a true answer turns false.
 
-**Status: proposed, not submitted.** Nothing below has been entered in the Console. Each section gets
-its submission date the day it is answered there. Google's pages cited here were read on 2026-12-30.
+**Status: entered in the Console 2026-12-30, not yet sent for review.** Google's pages cited here were
+read the same day.
 
 Two rules keep this file honest:
 
@@ -53,7 +53,7 @@ policy names them anyway, because a user sent to two Settings screens should fin
 
 ## Ads
 
-**No.** Proposed, not submitted.
+**No.** Entered 2026-12-30.
 
 The app has no ad SDK and shows no ads. The tip card on Today is the app's own and leads to Play Billing;
 it advertises nobody else. *More MaksForge apps* is a plain link to the developer's own site.
@@ -63,7 +63,7 @@ arriving through a dependency.
 
 ## App access
 
-**All functionality is available without special access.** Proposed, not submitted. The Console now
+**All functionality is available without special access.** Entered 2026-12-30. The Console now
 calls this page *Sign-in details*.
 
 There is no account, no sign-in and nothing locked. A reviewer sees a Reminder by adding a Medicine with
@@ -72,13 +72,13 @@ a Time a few minutes ahead and allowing notifications. Would change: a feature b
 ## Content rating
 
 **The IARC questionnaire: category *All other app types*, every question No except *purchase digital
-goods*.** Proposed, not submitted. Rating contact `take-your-meds.support@maksforge.com` — the listing's
+goods*.** Entered 2026-12-30. Rating contact `take-your-meds.support@maksforge.com` — the listing's
 address, so there is one address to keep alive, not two.
 
-**Read any question about drugs before answering it.** The app ships no medicine names, pictures or
-information about drugs; the only names in it are the ones the user types, and nobody else sees them. If
-a question is about showing or promoting drugs, the answer is No. The questionnaire's wording is visible
-only in the Console and was not read for this draft.
+**No question asked about drugs.** The nine were: ratings-relevant content in the package, users
+interacting, content from outside the download, age-restricted goods, sharing a precise location, buying
+digital goods, cash rewards or transferable assets, a browser or search engine, and a news or educational
+product.
 
 The category is *All other app types* unless the app's purpose is something the questionnaire names.
 Not *Social or communication* for an app that only touches calls or messages: that category means
@@ -88,8 +88,8 @@ people talking to each other through the app.
 (ADR-0007). Its follow-up, *can these purchases include random items* (loot boxes), is
 **No**. The first two apps built from this template, both category *All other app types*, came out
 at PEGI 3, ESRB Everyone, USK 0 and 3+ elsewhere, with an *In-app purchases* notice — and **Brazil's
-ClassInd at 14+**, which it gives any app selling digital goods. Expect the same, and decide before
-submitting that a tip is worth it; deleting the tip is the only answer that keeps Brazil at L.
+ClassInd at 14+**, which it gives any app selling digital goods. This app got the same on
+2026-12-30; deleting the tip is the only answer that keeps Brazil at L.
 
 In the Console the questionnaire shows one section at a time, and *Next* stays disabled until
 *Save* has been pressed. With managed publishing off, saving the summary sends it for review at once.
@@ -101,7 +101,7 @@ Play's surface rather than the app's.
 
 ## Target audience and content
 
-**18 and over.** Proposed, not submitted.
+**18 and over.** Entered 2026-12-30.
 
 The user is an adult who manages medicines, their own or someone else's. Nothing in the app is made for
 children, and the privacy policy says it is not directed at them. A band that includes children brings in
@@ -120,16 +120,16 @@ higher"* before any rating existed.
 
 ## Government, financial and health features
 
-**Government: No.** Proposed, not submitted. The app is not made by or for a government body.
+**Government: No.** Entered 2026-12-30. The app is not made by or for a government body.
 
-**Financial: *My app doesn't provide any financial features*.** Proposed, not submitted. A tip is an
+**Financial: *My app doesn't provide any financial features*.** Entered 2026-12-30. A tip is an
 in-app purchase, not a financial feature.
 
 **Health: Yes.** It has its own section, next.
 
 ## Health apps declaration
 
-**One feature ticked: Medical → *Medication and Treatment Management*.** Proposed, not submitted.
+**One feature ticked: Medical → *Medication and Treatment Management*.** Entered 2026-12-30.
 
 Every app on a closed, open or production track has to complete this form, health features or not
 ([Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291)). Google describes that feature as:
@@ -175,7 +175,7 @@ ruled out by ADR-0008 or ADR-0011.
 
 ## Data safety
 
-**No data collected. No data shared.** Proposed, not submitted.
+**No data collected. No data shared.** Entered 2026-12-30.
 
 Health information *is* what the app holds, and the form has a *Health info* type for it. It stays
 unticked because of where the data goes, not because of what it is.
@@ -223,12 +223,12 @@ Would change any of it:
 ## Advertising ID
 
 **No.** The artifact carries no `com.google.android.gms.permission.AD_ID`, and `aab-permissions.py`
-forbids it. Proposed, not submitted.
+forbids it. Entered 2026-12-30.
 
 ## Exact alarms
 
-**Nothing to declare: the app requests `SCHEDULE_EXACT_ALARM` and not `USE_EXACT_ALARM`.** Proposed, not
-submitted.
+**Nothing to declare: the app requests `SCHEDULE_EXACT_ALARM` and not `USE_EXACT_ALARM`.** Not a
+form of its own.
 
 Play's [permissions policy](https://support.google.com/googleplay/android-developer/answer/16558241) restricts `USE_EXACT_ALARM`, the one Android grants without
 asking: it is for apps whose core function needs precise timing, "such as" an alarm or timer app or a
@@ -247,7 +247,7 @@ Would change: `USE_EXACT_ALARM` in the artifact, which `aab-permissions.py` refu
 
 ## Foreground service permissions
 
-**None declared.** Proposed, not submitted. As shipped, WorkManager merges `FOREGROUND_SERVICE` but no foreground service
+**None declared**, and the Console did not ask. As shipped, WorkManager merges `FOREGROUND_SERVICE` but no foreground service
 *type*, and nothing here starts one. If the app gains a foreground service, this section records the
 type, the `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` text if it is `specialUse`, and the three answers the
 declaration asks for: what the user sees, why it cannot wait, and why no named type fits.
@@ -258,7 +258,7 @@ captures no audio, so say so in the declaration if the service's job is a sound.
 
 ## Store settings (not App content, recorded here because it is asked for the same reason)
 
-Proposed, not submitted:
+Entered 2026-12-30:
 
 - **Category:** *Medical*. Play's [category page](https://support.google.com/googleplay/android-developer/answer/9859673) names medication reminders under neither
   neighbour:
@@ -271,8 +271,7 @@ Proposed, not submitted:
   The Health apps declaration settles it, because it lists medication reminders under *Medical*. The same
   word in both places gives a reviewer nothing to ask about. Other medication reminders on Play sit in
   either category. It can be changed later without a release.
-- **Tags:** only one that plainly names a medication reminder, if the Console offers it; otherwise none.
-  No fitness, wellness or diagnosis tag. The list is visible only in the Console.
+- **Tags:** none.
 - **Contact email:** `take-your-meds.support@maksforge.com`, public on the listing and the same address
   `ui/support/SupportConfig.kt` compiles in. The Console field changes without a release; the app's copy needs
   one.
@@ -369,7 +368,7 @@ What a reviewer can still ask about, and the answer:
 
 - **The *Contains in-app purchases* label** on a free app: the tip unlocks nothing, and the Support
   section says so in the user's language.
-- **The content rating**: proposed above, with Brazil at 14+.
+- **The content rating**: entered above, with Brazil at 14+.
 - **Data safety**: point 4 above.
 - **Financial features**: unchanged. A tip is an in-app purchase, not a financial feature.
 
