@@ -90,5 +90,6 @@ nothing at all, and the app carried on with an empty database and no copy. So:
   the app runs is an error then, and the gate's screen at the next launch.
 - A backup run fails on a damaged database, so the last good backup is not replaced (ADR-0005).
 
-The cost is one pass over the file at every process start, and a second one only when it is blocked. A partly readable database is refused
-whole: reminders built from half a schedule would look right and be wrong.
+The cost is one pass over the file at every process start, and a second one only when it is blocked. A
+partly readable database is refused whole: reminders built from half a schedule would look right and
+be wrong.
