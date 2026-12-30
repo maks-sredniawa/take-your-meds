@@ -1,20 +1,12 @@
 # Play Console — App content answers
 
-The answers this app gave in the Console's **App content** pages, what each one rests on, and **the
+The answers this app gives in the Console's **App content** pages, what each one rests on, and **the
 fact that would change it**. The Console shows what was answered but never why, and Play asks again:
 when the app changes, when the questionnaire changes, and once a year. A re-declaration made from
 memory a year from now is how a true answer turns false.
 
-<!--
-    A template with real structure. Every section below is a page the Console will make you answer
-    before a closed release, and the answers are pre-filled for the template *as shipped*: no
-    network, no account, no ads, reminders on the device. Delete what your app does not
-    have, re-reason what it adds, and date every answer the day you give it in the Console.
-
-    The first app built from this template wrote this file in its fifth phase, after `DOD.md` had
-    carried it as owed since before the first upload. Writing it while you fill in the Console is
-    cheaper: the reasons are in front of you then, and gone a week later.
--->
+**Status: proposed, not submitted.** Nothing below has been entered in the Console. Each section gets
+its submission date the day it is answered there. Google's pages cited here were read on 2026-12-30.
 
 Two rules keep this file honest:
 
@@ -28,15 +20,19 @@ Two rules keep this file honest:
 
 ## What the artifact carries
 
-Read at **versionCode _, versionName _** by `publish-play.yml`'s verify step on _<date>_:
+Read at **versionCode 87, versionName 0.4.1** by `publish-play.yml`'s verify step on 2026-11-17
+([run](https://github.com/maks-sredniawa/take-your-meds/actions/runs/44096585623)):
 
-> _paste the summary line `aab-permissions.py` prints_
+> 8 permissions, all accounted for; none of the 6 forbidden ones present; 0 <uses-feature> declared; 0 of the 4 activities lock their orientation, every one of them expected
+
+⚠ **0.4.1 is not the build the closed test opens with.** Read the same line off the 0.5.0 run and
+replace this one before submitting anything. A local bundle of the phase 2 branch printed the same line.
 
 | Permission | Whose | What it is for | Console consequence |
 | --- | --- | --- | --- |
 | `POST_NOTIFICATIONS` | ours | reminder notifications, asked from a screen that explains them when the first Schedule is saved (API 33+) | none |
 | `RECEIVE_BOOT_COMPLETED` | ours | `BootReceiver` re-arms the sweep after a restart | none: normal, install-time |
-| `SCHEDULE_EXACT_ALARM` | ours | a reminder that must land on its minute (ADR-0003, ADR-0010); asked right after notifications, as a hand-off to system settings, and Today shows *Reminders may be late* while it is refused | **none today, but watch it**: Play restricts exact alarms, and `USE_EXACT_ALARM` is forbidden outright |
+| `SCHEDULE_EXACT_ALARM` | ours | a reminder that must land on its minute (ADR-0003, ADR-0010); asked right after notifications, as a hand-off to system settings, and Today shows *Reminders may be late* while it is refused | **no declaration found**, see *Exact alarms* below |
 | `WAKE_LOCK` | WorkManager | the worker's own wake lock | none |
 | `ACCESS_NETWORK_STATE` | WorkManager, and Play Billing's `datatransport` | WorkManager reads connectivity for job constraints, `datatransport` before its (blocked) log upload; neither opens anything | none, but a reviewer may ask why an app with no network reads it — this row is the answer |
 | `FOREGROUND_SERVICE` | WorkManager | its `SystemForegroundService`, never started by this app | none while nothing declares a foreground service *type* |
@@ -60,23 +56,32 @@ policy names them anyway, because a user sent to two Settings screens should fin
 
 ## Ads
 
-**No.** Answered _<date>_.
+**No.** Proposed, not submitted.
+
+The app has no ad SDK and shows no ads. The tip card on Today is the app's own and leads to Play Billing;
+it advertises nobody else. *More MaksForge apps* is a plain link to the developer's own site.
 
 Would change: any ad SDK, ever. `AD_ID` absent from the artifact is the check that would catch one
 arriving through a dependency.
 
 ## App access
 
-**All functionality is available without special access.** Answered _<date>_. The Console now calls
-this page *Sign-in details*.
+**All functionality is available without special access.** Proposed, not submitted. The Console now
+calls this page *Sign-in details*.
 
-There is no account and no sign-in. Would change: a feature behind a login.
+There is no account, no sign-in and nothing locked. A reviewer sees a Reminder by adding a Medicine with
+a Time a few minutes ahead and allowing notifications. Would change: a feature behind a login.
 
 ## Content rating
 
-**The IARC questionnaire.** Answered _<date>_, category _<category>_, rating contact
-`take-your-meds.support@maksforge.com` — the listing's address, so there is one address to keep alive, not two. Every
-question answered No gives Everyone (ESRB) and PEGI 3.
+**The IARC questionnaire: category *All other app types*, every question No except *purchase digital
+goods*.** Proposed, not submitted. Rating contact `take-your-meds.support@maksforge.com` — the listing's
+address, so there is one address to keep alive, not two.
+
+**Read any question about drugs before answering it.** The app ships no medicine names, pictures or
+information about drugs; the only names in it are the ones the user types, and nobody else sees them. If
+a question is about showing or promoting drugs, the answer is No. The questionnaire's wording is visible
+only in the Console and was not read for this draft.
 
 The category is *All other app types* unless the app's purpose is something the questionnaire names.
 Not *Social or communication* for an app that only touches calls or messages: that category means
@@ -99,10 +104,18 @@ Play's surface rather than the app's.
 
 ## Target audience and content
 
-**18 and over** _(or your answer)_. Answered _<date>_.
+**18 and over.** Proposed, not submitted.
 
-Would change: lowering it. Any age band under 18 brings in the Families policy and its design and
-SDK requirements.
+The user is an adult who manages medicines, their own or someone else's. Nothing in the app is made for
+children, and the privacy policy says it is not directed at them. A band that includes children brings in
+the [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335), and Google's page warns that 13-15 counts as children in some places
+([Target audience](https://support.google.com/googleplay/android-developer/answer/9867159)).
+
+**Leave *Restrict Minor Access* unticked.** It is a separate checkbox on the same page that stops anyone
+Google takes for a minor from finding or installing the app. Play asks for it from apps suitable only for
+adults, and this is not one.
+
+Would change: designing anything for children, or lowering the band.
 
 ⚠ Re-read this page once the content rating is submitted. On Darek, built from this template
 (2026-10-31), it showed the under-13 bands blocked by *"your app's ESRB rating is set to Teen or
@@ -110,20 +123,64 @@ higher"* before any rating existed.
 
 ## Government, financial and health features
 
-**No to all three** _(or your answer)_. Answered _<date>_.
+**Government: No.** Proposed, not submitted. The app is not made by or for a government body.
 
-> **Do not submit this answer.** It is the template's, and wrong for a medication reminder: Health is
-> a yes. Phase D answers this page, with the Health apps declaration (`PLAN.md`).
+**Financial: *My app doesn't provide any financial features*.** Proposed, not submitted. A tip is an
+in-app purchase, not a financial feature.
 
-Health is the one to guard, for an app anywhere near wellbeing. **Keep health claims out of the
-listing, the site and the tags** — Play's enforcement has treated a linked page as part of the
-listing. Would change: copy or a tag that sells the app as good for you.
+**Health: Yes.** It has its own section, next.
+
+## Health apps declaration
+
+**One feature ticked: Medical → *Medication and Treatment Management*.** Proposed, not submitted.
+
+Every app on a closed, open or production track has to complete this form, health features or not
+([Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291)). Google describes that feature as:
+
+> "Apps for managing medication schedules, pharmacy services, and ensuring adherence to treatment plans.
+> May include pill identifiers, medication reminders, and prescription management."
+
+*Medication reminders* is this app by name, so *no health features* would be a false declaration.
+
+**Not ticked, and why:**
+
+- **Medical Device Apps.** For apps regulated as medical devices. The app repeats the user's own list
+  back at the times the user set: it calculates no dose, compares nothing, and interprets nothing
+  (ADR-0011). ⚠ Whether it is a medical device in law is the owner's statement to make, not this file's.
+- **Healthcare Services and Management.** Its *reminders* sit beside appointments, telehealth and
+  records shared with providers. The app connects to nobody.
+- **Clinical Decision Support, Medical Reference and Education.** The app holds no medical information.
+- **Diseases and Conditions Management.** It does not ask what a medicine is for.
+
+**What the [Health Content and Services policy](https://support.google.com/googleplay/android-developer/answer/16679511) then asks, and where it is met:**
+
+| Requirement | Where |
+| --- | --- |
+| The description says the app is "not a medical device and does not diagnose, treat, cure, or prevent any medical condition" | the second paragraph of both descriptions in [`store-listing.md`](store-listing.md) |
+| Users are reminded to consult a healthcare professional | the same paragraph, and the first-run screen (*Not medical advice*) |
+| A privacy policy link in the Console and in the app, at a public address that is not a PDF | *Store settings* below; *Help and feedback*, *Privacy policy* |
+| The policy covers access, collection, use and sharing in full | [`privacy-policy.md`](privacy-policy.md) |
+| No permission the core function does not need | *What the artifact carries*, above |
+
+**The account type is an open question, to settle before this is submitted.** Play's
+[Play Console Requirements](https://support.google.com/googleplay/android-developer/answer/10788890) say developers providing "Health apps, such as Medical apps and
+Human Subjects Research apps" must register as an Organization, and the
+[account type page](https://support.google.com/googleplay/android-developer/answer/13634885) repeats it. This account is recorded as a personal one (`DOD.md`, *Plan
+the closed test*). Google's [definition of a health app](https://support.google.com/googleplay/android-developer/answer/13996367) is broad: apps "designed to support
+and improve users' health, well-being (mental and physical), and medical management". The page names no
+exception for a reminder. The declaration above stays the same whatever the answer.
+
+Would change: a drug list, an interaction check, a suggested dose, or data from Health Connect. Each is
+ruled out by ADR-0008 or ADR-0011.
 
 ## Data safety
 
-**No data collected. No data shared.** Answered _<date>_ against versionCode _.
+**No data collected. No data shared.** Proposed, not submitted.
 
-Play's definitions, from its Data safety help page (support.google.com, answer 10787469) — re-read
+Health information *is* what the app holds, and the form has a *Health info* type for it. It stays
+unticked because of where the data goes, not because of what it is.
+
+Play's definitions, from its [Data safety help page](https://support.google.com/googleplay/android-developer/answer/10787469) — re-read
 them at each re-declaration rather than trusting this quote:
 
 > "'Collect' means transmitting data from your app off a user's device."
@@ -137,7 +194,9 @@ The answer rests on one fact per route data could take:
    `aab-permissions.py` fails the upload if it ever appears. This one fact is most of the answer.
 2. **Auto Backup is still "no data collected".** The platform moves the user's backup to the user's
    own Google Drive; the developer never sees it. That is Android transmitting the user's backup, not
-   the app transmitting to the developer. ⚠ The backup is the database alone, and it lands on the
+   the app transmitting to the developer. The help page does not name Android's Auto Backup. Its nearest
+   FAQ is about users uploading to their own Google Drive: no declaration is needed when the drive's
+   terms govern the upload and the app "never collects or accesses the data in question". ⚠ The backup is the database alone, and it lands on the
    user's *next* phone too — see ADR-0005 for why the preferences stay behind.
 3. **A support mail is still "no data collected", and the reason is the definition rather than an
    exemption.** A `mailto:` hands a draft to **another app**; the user reads it, can edit every line,
@@ -164,11 +223,31 @@ Would change any of it:
 ## Advertising ID
 
 **No.** The artifact carries no `com.google.android.gms.permission.AD_ID`, and `aab-permissions.py`
-forbids it. Answered _<date>_.
+forbids it. Proposed, not submitted.
+
+## Exact alarms
+
+**Nothing to declare: the app requests `SCHEDULE_EXACT_ALARM` and not `USE_EXACT_ALARM`.** Proposed, not
+submitted.
+
+Play's [permissions policy](https://support.google.com/googleplay/android-developer/answer/16558241) restricts `USE_EXACT_ALARM`, the one Android grants without
+asking: it is for apps whose core function needs precise timing, "such as" an alarm or timer app or a
+calendar with event notifications, and an app that asks for it is reviewed. To everyone else it says to
+use `SCHEDULE_EXACT_ALARM` instead, "but access must be granted by the user". That is what this app does
+(ADR-0010).
+
+[Android 14 and later refuse it by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms),
+so the app explains it, opens Android's switch, and keeps working without it: reminders come late and
+Today says so.
+
+If a reviewer asks why it is needed: a reminder to take a medicine at 9:00 is the app's whole purpose, and
+without the permission it was read landing an hour late (`phase-1.md`, R4).
+
+Would change: `USE_EXACT_ALARM` in the artifact, which `aab-permissions.py` refuses.
 
 ## Foreground service permissions
 
-**None declared** as shipped: WorkManager merges `FOREGROUND_SERVICE` but no foreground service
+**None declared.** Proposed, not submitted. As shipped, WorkManager merges `FOREGROUND_SERVICE` but no foreground service
 *type*, and nothing here starts one. If the app gains a foreground service, this section records the
 type, the `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` text if it is `specialUse`, and the three answers the
 declaration asks for: what the user sees, why it cannot wait, and why no named type fits.
@@ -179,8 +258,21 @@ captures no audio, so say so in the declaration if the service's job is a sound.
 
 ## Store settings (not App content, recorded here because it is asked for the same reason)
 
-- **Category:** _<category>_, and why not the obvious neighbour.
-- **Tags:** _<tags>_.
+Proposed, not submitted:
+
+- **Category:** *Medical*. Play's [category page](https://support.google.com/googleplay/android-developer/answer/9859673) names medication reminders under neither
+  neighbour:
+
+  | Category | Google's examples | Fit |
+  | --- | --- | --- |
+  | Medical | "Drug and clinical references, calculators, handbooks for healthcare providers, medical journals and news" | the subject is right, the examples are reference works |
+  | Health and Fitness | "Personal fitness, workout tracking, diet and nutritional tips, health and safety" | the app has no fitness, diet or advice in it |
+
+  The Health apps declaration settles it, because it lists medication reminders under *Medical*. The same
+  word in both places gives a reviewer nothing to ask about. Other medication reminders on Play sit in
+  either category. It can be changed later without a release.
+- **Tags:** only one that plainly names a medication reminder, if the Console offers it; otherwise none.
+  No fitness, wellness or diagnosis tag. The list is visible only in the Console.
 - **Contact email:** `take-your-meds.support@maksforge.com`, public on the listing and the same address
   `ui/support/SupportConfig.kt` compiles in. The Console field changes without a release; the app's copy needs
   one.
@@ -190,7 +282,12 @@ captures no audio, so say so in the declaration if the service's job is a sound.
 
 ## Production access — the application, and the answers it was given
 
-**Submitted _<date>_.** Asked once, from the Console's Dashboard, after the closed test's 14 days.
+**Not submitted.** The requirement, from [Testing requirements for personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465): a
+personal account created after 13 November 2023 needs a closed test with at least 12 testers, opted in
+continuously for the 14 days before it applies. A tester who leaves and returns starts again. An
+organization account may not owe it; the page speaks only of personal ones.
+
+Asked once, from the Console's Dashboard, after the closed test's 14 days.
 Record the answers **verbatim**, not summarised: the Console asks the same set again for the next app
 on this account, and an answer re-read a year later has to be the one that was given.
 
@@ -272,7 +369,7 @@ What a reviewer can still ask about, and the answer:
 
 - **The *Contains in-app purchases* label** on a free app: the tip unlocks nothing, and the Support
   section says so in the user's language.
-- **The content rating**: re-answered above, with Brazil at 14+.
+- **The content rating**: proposed above, with Brazil at 14+.
 - **Data safety**: point 4 above.
 - **Financial features**: unchanged. A tip is an in-app purchase, not a financial feature.
 
