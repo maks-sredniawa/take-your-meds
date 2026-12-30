@@ -428,6 +428,9 @@ def set_demo_status_bar(on: bool) -> None:
     rather than pinning to full. Fewer icons than asked for is the safe direction for a listing — do
     not "fix" the ignored rows another way: the point is emptiness, not a fake phone.
 
+    Wi-Fi is drawn full, which Play's asset guidance asks for and the shade's Internet tile reads. The
+    mobile row is left out: API 36's demo mode draws it white on a light status bar.
+
     Like [set_dnd] this is **phone-wide**, so every caller's `off` belongs in a `finally` — and
     unlike Do Not Disturb, a demo status bar left behind looks like a broken phone.
     """
@@ -443,6 +446,7 @@ def set_demo_status_bar(on: bool) -> None:
         for command in (
             "-e command notifications -e visible false",
             "-e command battery -e level 100 -e plugged false",
+            "-e command network -e wifi show -e level 4 -e fully true",
         ):
             shell(f"am broadcast -a com.android.systemui.demo {command}")
         settle(1.0)
