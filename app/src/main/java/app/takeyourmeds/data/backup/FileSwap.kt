@@ -9,11 +9,11 @@ import java.io.File
 
 private const val PART_SUFFIX = ".part"
 
-private val DATABASE_SIDECAR_SUFFIXES = listOf("-wal", "-shm")
+private val DATABASE_SIDECAR_SUFFIXES = listOf("-wal", "-shm", "-journal")
 
 /**
  * Puts [replacement] in place of [databaseFile]. The sidecars go after the slow copy and before the
- * rename: a `-wal` left beside a different `app.db` is a corrupt open on the next launch.
+ * rename: a `-wal` or `-journal` left beside a different `app.db` is a corrupt open on the next launch.
  */
 fun installDatabase(
     replacement: File,
