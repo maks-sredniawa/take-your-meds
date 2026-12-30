@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import app.takeyourmeds.MainActivity
@@ -12,6 +13,7 @@ import app.takeyourmeds.data.Dose
 import app.takeyourmeds.data.DoseKey
 import app.takeyourmeds.data.MedicineEntity
 import app.takeyourmeds.data.SNOOZE_LENGTH
+import app.takeyourmeds.theme.LightColors
 import java.time.LocalTime
 
 internal fun reminderNotification(
@@ -24,16 +26,20 @@ internal fun reminderNotification(
     val time = formatTime(dose.scheduledAt.toLocalTime())
     val text = if (isFollowUp) R.string.reminder_text_followup else R.string.reminder_text
     val publicText = if (isFollowUp) R.string.reminder_text_followup_public else R.string.reminder_text_public
+    // One colour for light and dark: the system darkens or lightens it for contrast.
+    val accent = LightColors.primary.toArgb()
     val public =
         NotificationCompat
             .Builder(context, ReminderChannel.Reminders.id)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(accent)
             .setContentTitle(context.getString(publicText, time))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
     return NotificationCompat
         .Builder(context, ReminderChannel.Reminders.id)
         .setSmallIcon(R.drawable.ic_notification)
+        .setColor(accent)
         .setContentTitle(medicine.name)
         .setContentText(context.getString(text, medicine.amount, time))
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
