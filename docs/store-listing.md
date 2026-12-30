@@ -282,3 +282,17 @@ Ikona przypomnienia ma teraz zielony kolor aplikacji.
 
 Na telefonach z ustawieniem autostartu ekran, który je opisuje, mówi teraz, że przy wyłączonym autostarcie telefon może nie uruchomić aplikacji w porze przypomnienia, a nie, że jej nie uruchamia.
 ```
+
+### 0.5.2
+
+**English** — 135/500:
+
+```
+If the app's saved data is ever damaged, the app now says so and keeps a copy. Before, it could open with an empty list and no message.
+```
+
+**Polish** — 168/500:
+
+```
+Jeśli zapisane dane aplikacji ulegną uszkodzeniu, aplikacja teraz o tym informuje i zachowuje kopię. Wcześniej mogła otworzyć się z pustą listą, bez żadnego komunikatu.
+```
