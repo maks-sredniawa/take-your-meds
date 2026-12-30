@@ -1,6 +1,7 @@
 package app.takeyourmeds.data
 
 import android.content.Context
+import app.takeyourmeds.MainApplication
 
 /**
  * **The wipe guard, asked from a background entry point** — the one shape every worker, receiver and
@@ -8,11 +9,14 @@ import android.content.Context
  *
  * The hazard is specific: the OS can start this process to run a worker or deliver a broadcast with
  * no UI and no user present, and anything that forces the container over a schema this build cannot
- * open destroys the database in the background on a phone nobody is looking at. So the question is
- * asked through [readUserVersion] rather than through Room, and the answer is `true` exactly when the
- * right move is to do nothing.
+ * open destroys the database in the background on a phone nobody is looking at. The answer is `true`
+ * exactly when the right move is to do nothing.
  *
- * **It asks the launch gate's question, not "do the versions differ".** A debug build still blocks
+ * It is the launch gate's own answer, [MainApplication.schemaMismatch], because the gate reads the
+ * whole file and Android runs `MainApplication.onCreate` before any receiver or worker. The backup
+ * agent's process has no [MainApplication], so it must never ask here.
+ *
+ * **It is the launch gate's question, not "do the versions differ".** A debug build still blocks
  * on any mismatch — it has no migrations registered, so opening means wiping — and a release build
  * still blocks on a file no migration covers, where opening would throw in a process with nobody to
  * show it to. What it does *not* block is the ordinary upgrade: a mismatch a registered migration
@@ -24,7 +28,4 @@ import android.content.Context
  * point needs it, and it belongs to the database, not to WorkManager.
  */
 internal fun Context.schemaBlocksBackgroundWork(): Boolean =
-    schemaGateDecision(
-        readUserVersion(getDatabasePath(APP_DATABASE_FILE)),
-        APP_SCHEMA_VERSION,
-    ) != SchemaGate.Open
+    (applicationContext as MainApplication).schemaMismatch.value != null

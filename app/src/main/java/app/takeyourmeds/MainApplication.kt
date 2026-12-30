@@ -78,7 +78,7 @@ class MainApplication :
 
     private val _schemaMismatch = MutableStateFlow<SchemaMismatch?>(null)
 
-    /** Non-null while a blocking schema screen should be shown instead of the app. */
+    /** Non-null exactly while the database is blocked: the schema screen shows and background work declines. */
     val schemaMismatch: StateFlow<SchemaMismatch?> = _schemaMismatch.asStateFlow()
 
     /**

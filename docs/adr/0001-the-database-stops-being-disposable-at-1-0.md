@@ -84,9 +84,11 @@ nothing at all, and the app carried on with an empty database and no copy. So:
 - It opens read-only, except beside a non-empty `-journal`: a process killed while the file was out of
   WAL mode leaves a half-written transaction that only a read-write connection can roll back. Refusing
   that file would refuse healthy data. A journal that still cannot be applied is copied aside with it.
+- `schemaBlocksBackgroundWork()` reuses the gate's answer, `MainApplication.schemaMismatch`, and does
+  not read the file again. Android creates the `Application` before any receiver or worker.
 - Room opens through `keepCorruptOpenHelperFactory`, which keeps the file. Damage that appears while
   the app runs is an error then, and the gate's screen at the next launch.
 - A backup run fails on a damaged database, so the last good backup is not replaced (ADR-0005).
 
-The cost is one pass over the file at every process start. A partly readable database is refused
+The cost is one pass over the file at every process start, and a second one only when it is blocked. A partly readable database is refused
 whole: reminders built from half a schedule would look right and be wrong.
