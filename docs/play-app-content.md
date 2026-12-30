@@ -112,6 +112,9 @@ higher"* before any rating existed.
 
 **No to all three** _(or your answer)_. Answered _<date>_.
 
+> **Do not submit this answer.** It is the template's, and wrong for a medication reminder: Health is
+> a yes. Phase D answers this page, with the Health apps declaration (`PLAN.md`).
+
 Health is the one to guard, for an app anywhere near wellbeing. **Keep health claims out of the
 listing, the site and the tags** — Play's enforcement has treated a linked page as part of the
 listing. Would change: copy or a tag that sells the app as good for you.

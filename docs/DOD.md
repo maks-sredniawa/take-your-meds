@@ -91,8 +91,8 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
       **None of this is inherited from the template** — GitHub copies files, never settings — and
       the build stays green while it is all still undone. **Write the PAT's expiry date into this
       item** the day you create it: when it lapses the release PR simply stops appearing.
-      Ruleset 2026-11-11. `RELEASE_PLEASE_TOKEN` is the fine-grained PAT `take_your_meds`,
-      regenerated 2026-11-13, **expires 2027-11-11**.
+      Ruleset 2026-11-11. `RELEASE_PLEASE_TOKEN` is a fine-grained PAT, replaced 2026-12-30 after
+      GitHub began to refuse the previous one, **expires 2027-12-29**.
 - [x] **Set the five Play secrets and create the service account** (`docs/RELEASING.md`) — the
       service account is the one step CI cannot do for itself. No account permissions; two app
       permissions, on this app only; no expiry date. 2026-11-12:

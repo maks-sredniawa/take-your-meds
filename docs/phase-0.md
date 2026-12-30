@@ -47,7 +47,8 @@ profile README.
 - **Schedules, Times, Doses, Today.** Phase 1's mechanism. A Medicine screen without them is the
   honest phase-0 app: a list the next phase hangs Schedules on.
 - **`minSdk`.** Phase 2 freezes it with the permission set, because phase 1's exact-alarm and
-  notification asks are the `SDK_INT` branches that decide it. 26 stands until then.
+  notification asks are the `SDK_INT` branches that decide it. 26 stands until then. *(Raised to 30,
+  2026-12-29: `phase-2.md` §1. Phase D is what freezes it.)*
 - **Deleting the tip.** It stays (ADR-0007); `PLAN.md` already counts its ask in Taken Doses.
 - **Room and the reminder machinery.** Both stay: Doses are history read by day and by Medicine
   (ADR-0009), and phase 1 builds on `work/`.

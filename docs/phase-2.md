@@ -427,6 +427,11 @@ Whether the Follow-up makes a sound is a reading.
 - **A phone switched on after the Follow-up's time gets one Reminder for that Dose**, the re-post.
 - **On a spring-forward day, a Medicine with both 02:30 and 03:00 goes straight to Missed for 02:30**,
   with no Reminder: the clock skips 02:30, so it falls at 03:30, after the 03:00 Dose.
+- **On the night the clocks go back, a Time added during the repeated hour, for a minute that has
+  already passed once, is Due with no Reminder that night.** A Dose in that hour is reminded at the
+  first of its two instants (`phase-1.md` §3). Older than this phase.
+- **A first Reminder or a re-post landing at 9:29 is followed by the Follow-up at 9:30.** The
+  Follow-up's time comes from the Dose, not from when the first one landed.
 - **A Skip or a Taken tapped by mistake on a Reminder cannot be undone.** Undo is on Today only;
   changing an answer is History's.
 - **A Missed Dose leaves Today at midnight, or at its bound if later,** and cannot be answered until
@@ -442,13 +447,13 @@ Device state and commands are `phase-1.md`'s, *Readings*. On emulators unless th
 | --- | --- | --- | --- |
 | G1, G2 | §1's gate | `phase-1.md` R1's recipe, but after `force-idle deep` run `dumpsys deviceidle step deep` twice (`IDLE_MAINTENANCE`, then `IDLE`) and confirm *Idling until* in `dumpsys alarm` | **API 30**, 2026-12-29, `small-api30`, 0.4.1 debug: G1 `lateMs=200`, `524`, `559`, **pass**; G2 `81` then **`240004`**, `409` then **`240002`**, the nine-minute limit. **API 26**, `urgent-api26`: **unread**, no *Idling until* after 21 deep steps in three sequences, `mAllowWhileIdleMinTime=+5s0ms` throughout. **API 33**, 2026-12-29, `urgent-api33`, 0.4.1 debug, no exemption: G1 `lateMs=571`, `285`, `370`; G2 `348` then `447`, `342` then `321`. **Pass.** Without the two steps this image shows API 26's symptom (`mMotionSensor=null`, no *Idling until*) and reads nothing |
 | G3 | The exemption: is it needed, and what does Restricted do? | G1 on API 33 with `appops set <pkg> RUN_ANY_IN_BACKGROUND ignore`, then again with `dumpsys deviceidle whitelist +<pkg>` | 2026-12-29, one run each. Restricted: not delivered 5 min 12 s after its time, posted when the app was opened. Restricted and exempt: `lateMs=319`. Longer waits and the Settings screen's own switch were not read |
-| R1 | The Follow-up in deep Doze, process killed, **sounds** with the first Reminder still in the tray | `logcat -s Reminders`; `dumpsys notification` for the alert | |
-| R2 | A reboot between the Reminder and the Follow-up keeps the Follow-up | `adb reboot` | |
-| R3 | An answered Dose gets no Follow-up: Taken, and Skipped from the lock screen with the process dead | the database with its `-wal` | |
-| R4 | A 23:30 Dose: Follow-up at 00:00, on Today under yesterday, gone at 01:30 | a time zone that puts midnight minutes away | |
-| R5 | Today shows Missed at the bound, and answering it records the real time | screenshots, then the database | |
-| R6 | First run: once on a fresh install, once after an update, never again | install over 0.4.1 | |
+| R1 | The Follow-up in deep Doze, process killed, **sounds** with the first Reminder still in the tray | `logcat -s Reminders`; `logcat -b events` (`notification_alert`) for the alert | 2026-12-29, API 33, real time: killed 21:55:26, a new process at 22:24:00.0 with `followUps=1`, and an alert with a beep. **Pass.** On API 30, 2026-12-30, it alerted at 30 min, and 30 min after a Snooze's end; the clock was moved there |
+| R2 | A reboot between the Reminder and the Follow-up keeps the Follow-up | `adb reboot` | 2026-12-29, API 33, real time: on its minute, with sound. **Pass** |
+| R3 | An answered Dose gets no Follow-up: Taken, and Skipped from the lock screen with the process dead | the database with its `-wal` | 2026-12-29: none after Taken, nor after Skip over the lock screen with the process dead (API 33); one `Skipped` record from a PIN-locked screen (API 37). **Pass** |
+| R4 | A 23:30 Dose: Follow-up at 00:00, on Today under yesterday, gone at 01:30 | a time zone that puts midnight minutes away, or the clock moved | 2026-12-29, clock moved: all three as written. **Pass** |
+| R5 | Today shows Missed at the bound, and answering it records the real time | screenshots, then the database | 2026-12-29: Missed at two hours, and Taken and Skip record the real time. **Pass** |
+| R6 | First run: once on a fresh install, once after an update, never again | install over a build of `main` with data | 2026-12-29, API 30 and 36, and 2026-12-30, API 33: once after a fresh install and once after an update, not again after a force-stop or a reboot; every row kept. **Pass** |
 | R7 | The card appears after the first Reminder, not before, and once | fresh install | |
 | R8 | **A real Xiaomi**, with and without autostart: does the Reminder come? | `scripts/device-gate.py`, then R1's recipe | |
-| R9 | The merged permission set is still the eight | `scripts/aab-permissions.py` on `bundleRelease` | |
+| R9 | The merged permission set is still the eight | `scripts/aab-permissions.py` on `bundleRelease` | 2026-12-29, the setup screen's build: the same eight. **Pass** |
 | R10 | Every new screen edge to edge, English and Polish, light and dark | `scripts/edge-to-edge.py` | |

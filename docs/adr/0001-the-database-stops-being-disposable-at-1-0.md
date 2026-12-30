@@ -65,3 +65,9 @@ A completely green migration suite says nothing about whether a real upgrade is 
   one file per variant, so a release binary carries neither it nor its string; the flag is still
   needed because `-PreleaseShapedDebug` compiles the debug half without the destructive fallback.
 - `preserved/` is never pruned. It is small and it is the last copy.
+
+## Amendment, 2026-12-30
+
+**The rule under *From 1.0* starts at the door, not at 1.0**: from the first closed release (Phase D),
+every schema version that reaches a device carries a tested forward migration, because a tester's Dose
+history is real. The app may still be on 0.x then.

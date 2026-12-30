@@ -2,8 +2,8 @@
 """Drive the app through the edge-to-edge matrix and check it against the system insets.
 
 Play Console raises edge-to-edge against every app targeting SDK 35+, and the notice is generic
-advice rather than a detected defect. `MainActivity` already calls `enableEdgeToEdge()` and the
-shell's `Scaffold` owns the insets, so the mechanism is in place; what is owed is *evidence*, and
+advice rather than a detected defect. `MainActivity` draws behind the system bars and the shell's
+`Scaffold` owns the insets, so the mechanism is in place; what is owed is *evidence*, and
 evidence for four configurations across twenty-odd screens is not something anyone captures by hand
 twice.
 

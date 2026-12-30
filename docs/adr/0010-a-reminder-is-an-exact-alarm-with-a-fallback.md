@@ -108,3 +108,6 @@ and a foreground-service declaration for a few events a day.
   end.
 - *Today is not bound by it*, said above of the two-hour bound, no longer holds: the bound now decides
   when a Dose is Missed, and how long yesterday's Doses stay on Today (ADR-0009).
+- **The gate on API 26–30, answered** (phase 2, §1): API 30 lands an alarm on its minute in deep Doze, so
+  `minSdk` is 30, and API 26 stays unread. On API 30 the second of two alarms within nine minutes waits
+  for the ninth.
