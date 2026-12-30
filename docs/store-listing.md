@@ -310,3 +310,17 @@ If the app cannot read its saved data, it now says that reminders have stopped. 
 ```
 Gdy aplikacja nie może odczytać zapisanych danych, informuje teraz, że przypomnienia przestały przychodzić. Można zapisać kopię danych do pliku, napisać do twórcy, a gdy dane są uszkodzone, zacząć z pustą aplikacją.
 ```
+
+### 0.6.1
+
+**English** — 207/500:
+
+```
+If the app cannot open its saved data, you can now try again without closing it. When the phone is out of space, the app says that it could not make a copy of the data. Before, it could close at every start.
+```
+
+**Polish** — 247/500:
+
+```
+Gdy aplikacja nie może otworzyć zapisanych danych, można teraz spróbować ponownie bez jej zamykania. Gdy na telefonie brakuje miejsca, aplikacja informuje, że nie udało się zrobić kopii danych. Wcześniej mogła zamykać się przy każdym uruchomieniu.
+```

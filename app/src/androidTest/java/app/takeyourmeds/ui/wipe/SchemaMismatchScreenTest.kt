@@ -1,11 +1,17 @@
 package app.takeyourmeds.ui.wipe
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,6 +46,7 @@ class SchemaMismatchScreenTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private var startedFresh = 0
+    private var retries = 0
 
     @Test
     fun bothVariantsSayFirstThatRemindersStopped() {
@@ -68,6 +75,64 @@ class SchemaMismatchScreenTest {
         compose.onNodeWithText(string(R.string.schema_mismatch_start_over_title)).assertDoesNotExist()
         compose.onNodeWithText(string(R.string.schema_mismatch_start_fresh_action)).assertDoesNotExist()
         compose.onNodeWithText(string(R.string.schema_mismatch_continue)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.schema_mismatch_try_again_action)).performScrollTo().performClick()
+        assertEquals(1, retries)
+    }
+
+    @Test
+    fun withoutACopyTheScreenPromisesNoneAndOffersOnlyAnotherTry() {
+        var fromVersion by mutableStateOf(DAMAGED_USER_VERSION)
+        compose.setContent { Content(fromVersion, preservedCopy = null, wipeOnConsent = true) }
+        state = SchemaMismatchUiState(CopySave.Saved)
+
+        for (version in listOf(DAMAGED_USER_VERSION, UNOPENABLE_USER_VERSION, APP_SCHEMA_VERSION + 1)) {
+            fromVersion = version
+            compose.onNodeWithText(string(R.string.schema_mismatch_no_copy)).assertExists()
+            compose.onNodeWithText(string(R.string.schema_mismatch_try_again_action)).assertIsEnabled()
+            for (absent in NEEDS_A_COPY) compose.onNodeWithText(string(absent)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun aFileWithACopyThatWillNotOpenLaterOffersNoOtherTry() {
+        show(fromVersion = DAMAGED_USER_VERSION)
+
+        compose.onNodeWithText(string(R.string.schema_mismatch_copy)).assertExists()
+        compose.onNodeWithText(string(R.string.schema_mismatch_try_again_action)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aTryThatChangedNothingSaysSoPolitely() {
+        show(fromVersion = UNOPENABLE_USER_VERSION)
+        val line = compose.onNodeWithText(string(R.string.schema_mismatch_try_again_unchanged))
+        line.assertDoesNotExist()
+
+        state = SchemaMismatchUiState(retry = Retry.Unchanged)
+        line.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+
+        state = SchemaMismatchUiState(retry = Retry.Running)
+        line.assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.schema_mismatch_try_again_action)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun theConfirmationDoesNotComeBackWithoutASavedCopy() {
+        val restoration = StateRestorationTester(compose)
+        state = SchemaMismatchUiState(CopySave.Saved)
+        restoration.setContent { Content(DAMAGED_USER_VERSION) }
+        val confirm = compose.onNodeWithText(string(R.string.schema_mismatch_start_fresh_confirm))
+        compose
+            .onNodeWithText(string(R.string.schema_mismatch_start_fresh_action))
+            .performScrollTo()
+            .performClick()
+        confirm.assertExists()
+
+        state = SchemaMismatchUiState()
+        restoration.emulateSavedInstanceStateRestore()
+        confirm.assertDoesNotExist()
+
+        state = SchemaMismatchUiState(CopySave.Saved)
+        confirm.assertDoesNotExist()
     }
 
     @Test
@@ -126,17 +191,36 @@ class SchemaMismatchScreenTest {
     ) {
         shown = true
         state = SchemaMismatchUiState(save)
-        val mismatch =
-            SchemaMismatch(
-                preservedCopy = File("db-20261113T080000Z.db"),
-                fromVersion = fromVersion,
-                toVersion = APP_SCHEMA_VERSION,
-                wipeOnConsent = wipeOnConsent,
-            )
-        compose.setContent {
-            SchemaMismatchContent(mismatch, state, onSave = {}, onWrite = {}, onContinue = { startedFresh++ })
-        }
+        compose.setContent { Content(fromVersion, wipeOnConsent = wipeOnConsent) }
     }
 
+    @Composable
+    private fun Content(
+        fromVersion: Int,
+        preservedCopy: File? = File("db-20261113T080000Z.db"),
+        wipeOnConsent: Boolean = false,
+    ) = SchemaMismatchContent(
+        SchemaMismatch(preservedCopy, fromVersion, APP_SCHEMA_VERSION, wipeOnConsent),
+        state,
+        onSave = {},
+        onWrite = {},
+        onTryAgain = { retries++ },
+        onContinue = { startedFresh++ },
+    )
+
     private fun string(id: Int): String = context.getString(id)
+
+    private companion object {
+        val NEEDS_A_COPY =
+            listOf(
+                R.string.schema_mismatch_copy,
+                R.string.schema_mismatch_save_hint,
+                R.string.schema_mismatch_save_action,
+                R.string.schema_mismatch_saved,
+                R.string.schema_mismatch_start_over_title,
+                R.string.schema_mismatch_start_over,
+                R.string.schema_mismatch_start_fresh_action,
+                R.string.schema_mismatch_continue,
+            )
+    }
 }

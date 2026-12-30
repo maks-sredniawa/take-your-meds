@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import app.takeyourmeds.R
 import app.takeyourmeds.theme.Spacing
 
@@ -20,6 +21,6 @@ fun SchemaMismatchContinue(onContinue: () -> Unit) {
         onClick = onContinue,
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.section),
     ) {
-        Text(stringResource(R.string.schema_mismatch_continue))
+        Text(stringResource(R.string.schema_mismatch_continue), textAlign = TextAlign.Center)
     }
 }

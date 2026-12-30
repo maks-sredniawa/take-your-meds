@@ -132,6 +132,22 @@ class ConsentToWipeTest {
         assertEquals(1, app.opened)
     }
 
+    @Test
+    fun aDamagedFileThatCouldNotBeDeletedIsStillRefused() {
+        val database = File(temp.newFolder(), "cut-off.db").apply { writeBytes(ByteArray(50)) }
+        val app = launchRelease(database)
+        assertTrue(database.parentFile!!.setWritable(false))
+
+        onMain { app.consentToWipe() }
+        Thread.sleep(1_000)
+        onMain {}
+        assertTrue(database.parentFile!!.setWritable(true))
+
+        assertTrue("fixture: the delete must fail", database.exists())
+        assertEquals(DAMAGED_USER_VERSION, app.schemaMismatch.value?.fromVersion)
+        assertEquals(0, app.opened)
+    }
+
     private fun damagedDatabase(): File =
         temp.checkpointedDatabase(version = APP_SCHEMA_VERSION).also { damagePage(it, rootPageOf(it, "medicines")) }
 
