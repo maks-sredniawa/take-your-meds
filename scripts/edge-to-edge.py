@@ -587,13 +587,45 @@ class Node:
     # itself carries no text (the label is a child `TextView`), which is why [showing_home] compares
     # rectangles instead of reading it off the labelled node.
     selected: bool = False
+    resource_id: str = ""
 
     @property
     def label(self) -> str:
         return self.text or self.desc or self.cls.rsplit(".", 1)[-1]
 
 
+NOT_RESPONDING_WAIT = "android:id/aerr_wait"
+NOT_RESPONDING_TITLE = "android:id/alertTitle"
+NOT_RESPONDING_LIMIT = 5
+
+
+class AppNotResponding(Exception):
+    """Our own app hung. Not a [StepFailed], so no retry can turn it into a flaky pass."""
+
+
 def dump_ui() -> list[Node]:
+    """What [read_screen] sees once no *isn't responding* dialog of the system's covers it.
+
+    A slow emulator raises one for System UI or the launcher, and it hides the app until answered.
+    """
+    title = ""
+    for _ in range(NOT_RESPONDING_LIMIT):
+        nodes = read_screen()
+        wait = next((node for node in nodes if node.resource_id == NOT_RESPONDING_WAIT), None)
+        if wait is None:
+            return nodes
+        title = next((node.text for node in nodes if node.resource_id == NOT_RESPONDING_TITLE), "")
+        if any(name in title for name in (project.APP_NAME, project.DEBUG_APP_NAME, project.APPLICATION_ID)):
+            raise AppNotResponding(title)
+        print(f"     (the system said {title!r}; tapped Wait)")
+        x = (wait.bounds.left + wait.bounds.right) // 2
+        y = (wait.bounds.top + wait.bounds.bottom) // 2
+        shell(f"input touchscreen tap {x} {y}")
+        settle(1.0)
+    raise StepFailed(f"{title!r} came back after {NOT_RESPONDING_LIMIT} taps on Wait")
+
+
+def read_screen() -> list[Node]:
     """Every visible node on screen, ours and the system's.
 
     `uiautomator dump` writes to the device and `exec-out cat` reads it back byte-for-byte; going
@@ -634,6 +666,7 @@ def dump_ui() -> list[Node]:
                 package=attrs.get("package", ""),
                 clickable=attrs.get("clickable") == "true",
                 selected=attrs.get("selected") == "true",
+                resource_id=attrs.get("resource-id", ""),
             )
         )
     return nodes
@@ -721,12 +754,12 @@ def wait_for_app(timeout: float = 12.0) -> None:
 
 
 def wait_for_content(timeout: float = 60.0) -> None:
-    """Until the app shows a label. The first launch on a CI emulator holds focus, empty, for over ten seconds."""
+    """Until the app shows text: it takes focus before it draws, and a tap sent then is lost."""
     deadline = time.time() + timeout
     nodes: list[Node] = []
     while time.time() < deadline:
         nodes = dump_ui()
-        if any(node.package == PACKAGE and node.label for node in nodes):
+        if any(node.package == PACKAGE and (node.text or node.desc) for node in nodes):
             return
         settle(1.0)
     seen = ", ".join(sorted({f"{n.package}: {n.label}" for n in nodes if n.label})[:15])
@@ -1901,6 +1934,11 @@ def run_scene(scene: Scene, config: Config, out_dir: Path, retries: int = 0) -> 
         return result
 
     settle(0.8)
+    # Before the screenshot, so a system dialog it clears is not in the picture.
+    try:
+        nodes = dump_ui()
+    except StepFailed as failure:
+        return {"scene": scene.name, "family": scene.family, "error": str(failure)}
     shot = out_dir / f"{scene.name}.png"
     shot.write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
@@ -1911,7 +1949,7 @@ def run_scene(scene: Scene, config: Config, out_dir: Path, retries: int = 0) -> 
     if missing:
         error = f"no {' or '.join(missing)} inset could be read"
         return {"scene": scene.name, "family": scene.family, "error": error}
-    findings = check(dump_ui(), insets)
+    findings = check(nodes, insets)
     result = {
         "scene": scene.name,
         "family": scene.family,
