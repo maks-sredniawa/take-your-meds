@@ -169,7 +169,7 @@ Bez zgody na dokładne alarmy Android może dostarczyć przypomnienie z godzinny
 
 ### 0.5.0
 
-**English** — 445/500:
+**English** — 481/500:
 
 ```
 A dose you have not answered is reminded once more after 30 minutes. After two hours, or at the medicine's next dose, Today shows it as missed. You can still answer it.
@@ -178,17 +178,21 @@ New Skip button, on the reminder and on Today. Undo on Today works for taken and
 
 Deleting a medicine asks first.
 
-A new first screen says what the app does and that it sends nothing anywhere. You see it once after this update. Your medicines stay as they are.
+If your phone can hold reminders back, Settings shows what to change.
+
+A new first screen says what the app does and that it sends nothing anywhere. Your medicines stay as they are.
 ```
 
-**Polish** — 479/500:
+**Polish** — 493/500:
 
 ```
 O dawce bez odpowiedzi aplikacja przypomina jeszcze raz po 30 minutach. Po dwóch godzinach lub o porze następnej dawki leku karta Dziś pokazuje ją jako dawkę bez odpowiedzi. Nadal można odpowiedzieć.
 
-Nowy przycisk Pomiń, na przypomnieniu i karcie Dziś. Cofnij na karcie Dziś działa dla dawki przyjętej i pominiętej.
+Nowy przycisk Pomiń. Cofnij na karcie Dziś działa dla dawki przyjętej i pominiętej.
 
 Usunięcie leku wymaga potwierdzenia.
 
-Nowy pierwszy ekran mówi, co robi aplikacja i że niczego nie wysyła. Po aktualizacji pojawi się raz. Zapisane leki zostają.
+Gdy telefon może wstrzymywać przypomnienia, Ustawienia pokazują, co zmienić.
+
+Nowy pierwszy ekran mówi, co robi aplikacja i że niczego nie wysyła. Zapisane leki zostają.
 ```

@@ -138,6 +138,8 @@
     <string name="setup_battery_body">When Android limits an app, it can hold a reminder back or leave it out, most often after the phone has been unused for a long time.</string>
     <string name="setup_battery_action">Open battery settings</string>
     <string name="setup_battery_action_hint">Opens Android\'s settings. Find Take your meds and choose the option that does not limit it.</string>
+    <!-- Used instead of the hint above when the app is Restricted: the row then opens this app's own page. -->
+    <string name="setup_battery_action_hint_restricted">Opens Take your meds in Android\'s settings. Choose the battery option that does not limit it.</string>
     <string name="setup_open_failed">This phone did not open that screen. Look for it in the phone\'s Settings, under Apps.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme_system">System</string>

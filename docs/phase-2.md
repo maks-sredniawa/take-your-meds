@@ -340,6 +340,7 @@ re-read on resume and announced (`liveRegion`). **The Settings row** opens a new
 | `setup_battery_body` | When Android limits an app, it can hold a reminder back or leave it out, most often after the phone has been unused for a long time. |
 | `setup_battery_action` | Open battery settings |
 | `setup_battery_action_hint` | Opens Android's settings. Find Take your meds and choose the option that does not limit it. |
+| `setup_battery_action_hint_restricted` | while Restricted, when the row opens the app's own page: Opens Take your meds in Android's settings. Choose the battery option that does not limit it. |
 | `setup_open_failed` | This phone did not open that screen. Look for it in the phone's Settings, under Apps. |
 | `settings_reminders` | Reminders |
 | `settings_setup_hint` | Phone settings that can hold reminders back |

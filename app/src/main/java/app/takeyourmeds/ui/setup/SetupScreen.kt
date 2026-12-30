@@ -90,7 +90,12 @@ fun SetupScreen(
                 }
                 HandOff(
                     title = R.string.setup_battery_action,
-                    hint = R.string.setup_battery_action_hint,
+                    hint =
+                        if (limits.backgroundRestricted) {
+                            R.string.setup_battery_action_hint_restricted
+                        } else {
+                            R.string.setup_battery_action_hint
+                        },
                     failed = state.failed == SetupRow.Battery,
                     onOpen = {
                         val opened =
