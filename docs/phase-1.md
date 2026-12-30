@@ -204,6 +204,9 @@ banner bodies in §6, by a threshold also fixed now (15 minutes).
 > `DOD.md`'s *Decide `minSdk` deliberately*: either a real Android 8–11 phone (API 26–30) reads them, or
 > `minSdk` rises above the unread range. G1 there is still verdict 3's veto condition: a late or
 > unstarted G1 on that phone brings verdict 3 back as written, with D re-decided in a new ADR.
+>
+> **Settled 2026-12-29:** phase 2's gate read G1 on its minute on API 30 and raised `minSdk` to 30, so
+> neither is owed any more (`phase-2.md` §1). API 26 was never read.
 
 **API 36 (G1, G2): verdict 1's conditions hold.** G1 fired 322, 312 and 508 ms late, three runs of
 three, each with `deviceidle get deep` reading `IDLE` at the firing, the process started from killed
@@ -211,7 +214,7 @@ and `posted=true`. G2's second alarm, armed from inside the first firing, fired 
 two runs, with Doze forced across both firings. The alarms read `exactAllowReason=permission
 flags=0x5` in `dumpsys alarm`, and the second ones carried a live `device_idle` policy term, so
 AlarmManager was idling. D is built on ADR-0010 as written, under the amended verdict 1 above: API
-36 only, with API 26–30 owed before the door.
+36 only, with API 26–30 owed before the door until phase 2 settled it.
 
 **API 26: not a reading.** The `urgent-api26` image (`android-26` `google_apis` x86_64, the only API 26
 image on this machine) has no significant-motion sensor: `dumpsys deviceidle` shows
@@ -220,7 +223,7 @@ so `deviceidle get deep` reads `IDLE` while `dumpsys alarm` shows no *Idling unt
 `mAllowWhileIdleMinTime=+5s0ms`, not the 9-minute idle limit. Its G1 (31, 65, 28 ms) and G2 second
 alarms (0, 1 ms) are what an awake API 26 phone does, and say nothing about the allow-while-idle
 limit G2 was set to catch. `dumpsys deviceidle step deep` and a fresh `force-idle deep` did not change
-it. *Known gaps* and `DOD.md`'s `minSdk` item carry that the number is still owed.
+it. The number stayed owed until phase 2 raised `minSdk` past API 26.
 
 **G3: the first banner body, overturned by R4.** The fallback landed 2 min 15.5 s, 2 min 16.0 s and
 1 min 44.0 s late on API 36, inside 15 minutes in every run, so §6 took the first body for now. Those
@@ -412,7 +415,7 @@ The re-plan, by trigger:
 | Trigger | Re-posts still-Due Doses? | Then |
 | --- | --- | --- |
 | the alarm firing | only `[armedFor, now]` | arm the next |
-| Taken (notification or Today), Snooze | no; that Dose's Reminder is cancelled | arm the next |
+| Taken or Skip *(Skip: phase 2)* (notification or Today), Snooze | no; that Dose's Reminder is cancelled | arm the next |
 | Undo *(phase 2)* | only that Dose, for a Snooze end or Follow-up that passed while it was answered | arm the next |
 | Schedule saved, Medicine deleted | no; a deleted Medicine's Reminders are cancelled | arm the next |
 | boot, update (`BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`) | **yes**, `dosesToRepost` | arm the next; ensure the sweep |

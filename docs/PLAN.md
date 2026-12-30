@@ -38,7 +38,8 @@ was extracted from and the first app built from it settled on exactly this split
   a confirmation before a Medicine is deleted; the setup screen for battery optimisation and
   autostart, with what a refusal costs; the first run, with the not-a-medical-device line (ADR-0011);
   `minSdk` raised to 30 on a reading. Editing a Schedule without rewriting past Doses, once planned here,
-  shipped in phase 1. Readings: Xiaomi with and without autostart, the one that needs a real phone
+  shipped in phase 1. Built and read on emulators; still open: R8, a real Xiaomi with and without
+  autostart (`DOD.md`), and R10, the edge-to-edge matrix
 - [ ] **Phase D** — The door ← **closed testing opens here.** What Play reviews with the first closed
   release: the listing in English and Polish, screenshots, the privacy policy, Data safety ("no data
   collected"), the Health apps declaration and the other App content answers. It freezes the
@@ -165,8 +166,7 @@ in `RELEASING.md` is filled in; its NordPass copy was confirmed on 2026-11-13. T
 0.2.0 (versionCode 22), phase 0's build, is on internal testing, but it went up in the Console rather
 than through CI, because Play knows no package until a first bundle has been uploaded
 (`RELEASING.md`); CI's first upload is the next tag. The repository ruleset dates from 2026-11-11;
-`RELEASE_PLEASE_TOKEN` is the fine-grained PAT `take_your_meds`, regenerated on 2026-11-13, which
-expires 2027-11-11.
+`RELEASE_PLEASE_TOKEN` is a fine-grained PAT, replaced on 2026-12-30, which expires 2027-12-29.
 
 ## Phase 1 — The mechanism on the phone
 
