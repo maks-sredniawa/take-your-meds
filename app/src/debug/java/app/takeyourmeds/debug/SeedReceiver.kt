@@ -32,8 +32,8 @@ import kotlinx.coroutines.launch
  * rather than on a timeout. `am broadcast` prints `result=0` and the result data, so a driver can
  * assert on it. Without a result there is no way to tell "seeded" from "the process died first".
  *
- * ⚠️ On Xiaomi's HyperOS, **an explicit broadcast to a manifest receiver does not start the process
- * at all** unless *autostart* is granted for the app: `pidof` stays empty with `stopped=false`, and
+ * ⚠️ On Xiaomi's HyperOS, **an explicit broadcast to a manifest receiver may not start the process**
+ * unless *autostart* is granted for the app: `pidof` stays empty with `stopped=false`, and
  * the broadcast is simply never delivered. A run against an unknown autostart state proves nothing
  * either way — read it first with `scripts/device-gate.py`.
  */

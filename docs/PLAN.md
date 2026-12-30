@@ -38,8 +38,9 @@ was extracted from and the first app built from it settled on exactly this split
   a confirmation before a Medicine is deleted; the setup screen for battery optimisation and
   autostart, with what a refusal costs; the first run, with the not-a-medical-device line (ADR-0011);
   `minSdk` raised to 30 on a reading. Editing a Schedule without rewriting past Doses, once planned here,
-  shipped in phase 1. Built and read on emulators; still open: one night on a real Xiaomi, the
-  last of R8 (`DOD.md`)
+  shipped in phase 1. Built and read on emulators; still open: one night on a real Xiaomi with
+  autostart off (`DOD.md`). Autostart on was not read: off is the harder case and every Reminder came;
+  if the night fails, it is repeated with autostart on
 - [ ] **Phase D** — The door ← **closed testing opens here.** What Play reviews with the first closed
   release: the listing in English and Polish, screenshots, the privacy policy, Data safety ("no data
   collected"), the Health apps declaration and the other App content answers. It freezes the
@@ -124,7 +125,7 @@ nothing.
 
 **The third clause is the one that gets left out, and it is the one that generates support mail.**
 These denials nearly all fail *silently*: a denied notification permission leaves a foreground
-service running with no way to stop it, a denied autostart leaves reboot restore never firing, a
+service running with no way to stop it, a denied autostart may leave reboot restore never firing, a
 denied battery exemption leaves a schedule never firing. In each case the app knows and the user does
 not. A re-read tells the app; **nothing tells the person holding the phone** unless a screen does.
 `ui/common/Surfaces.kt`'s `WarningBanner` is the idiom for a state the app can re-read; a permanent

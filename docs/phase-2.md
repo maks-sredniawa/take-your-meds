@@ -308,7 +308,7 @@ emulators, lifting *Restricted* on 2026-12-29 and giving the exemption on 2026-1
 Lifting *Restricted* cleared the banner on resume. After the exemption `dumpsys deviceidle whitelist`
 named the app and the state line read `setup_battery_state_off` on return, on all three levels. API 30
 still passes through the filtered list, because its page has no exemption control of its own. A phone
-with neither action gets the app's *App info* page. No Xiaomi was read.
+with neither action gets the app's *App info* page. The Xiaomi reading is R8.
 
 **When a resume finds that neither row is needed, the setup screen closes**: a stock phone that has just
 lifted Restricted would otherwise be left with an introduction to nothing.
@@ -322,9 +322,9 @@ lifted Restricted would otherwise be left with an introduction to nothing.
 **The card** is an `OutlinedCard` in the tip card's shape, below the banners and above the first Time,
 held back while the blocked banner shows. **The screen** is a `DetailScaffold` with no progress count,
 because a count would claim to know the autostart state. Autostart comes first, being the one that
-decides (ADR-0003), and never carries a tick or a state line. The battery section's state line is
-re-read on resume and announced (`liveRegion`). **The Settings row** opens a new first section,
-*Reminders*. `SectionHeader` gains `heading()`.
+may keep the app from starting (ADR-0003), and never carries a tick or a state line. The battery
+section's state line is re-read on resume and announced (`liveRegion`). **The Settings row** opens a
+new first section, *Reminders*. `SectionHeader` gains `heading()`.
 
 | Key | English |
 | --- | --- |
@@ -456,6 +456,6 @@ Device state and commands are `phase-1.md`'s, *Readings*. On emulators unless th
 | R5 | Today shows Missed at the bound, and answering it records the real time | screenshots, then the database | 2026-12-29, API 36, clock moved: Missed at two hours, and Taken and Skip record the real time. **Pass** |
 | R6 | First run: once on a fresh install, once after an update, never again | install over a build of `main` with data | 2026-12-29, API 30 and 36, and 2026-12-30, API 33: once after a fresh install and once after an update, not again after a force-stop or a reboot; every row kept. **Pass** |
 | R7 | The card appears after the first Reminder, not before, and once | fresh install, *Pretend this phone has an autostart screen* on in the debug settings | 2026-12-30, API 33 and 36: absent before the first real Reminder, there after it; *Not now* or opening the screen ends it, also after a restart. **Pass**, with the autostart screen pretended: a real one is R8 |
-| R8 | **A real Xiaomi**, with and without autostart: does the Reminder come? | `scripts/device-gate.py`, then R1's recipe | 2026-12-30, Redmi Note 14 Pro+ 5G, HyperOS 3, Android 16, debug build, **autostart off** (its row read off, 11 other apps on), no battery exemption, one run each. Process killed, awake: `lateMs=537`. Killed, deep Doze forced: `487`. Swiped out of recents, deep Doze forced: `597`. After a reboot and unlock `BootReceiver` ran and re-armed. Doze was forced with the screen on. Both rows of the setup screen opened the right pages: HyperOS's *Background autostart* and this app's *App battery usage*. **Open: a night in natural Doze**, which is where ADR-0003's 03:00 alarm landed at 06:50 |
+| R8 | **A real Xiaomi**, with and without autostart: does the Reminder come? | `scripts/device-gate.py`, then R1's recipe | 2026-12-30, Redmi Note 14 Pro+ 5G, HyperOS 3, Android 16, debug build, **autostart off** (its row read off, 11 other apps on), no battery exemption, one run each. Process killed, awake: `lateMs=537`. Killed, deep Doze forced: `487`. Swiped out of recents, deep Doze forced again after the swipe: `597`, with `deviceidle get deep` reading `IDLE` 15 s after the Reminder fired. After a reboot and unlock `BootReceiver` ran and re-armed. Doze was forced with the screen on. Both rows of the setup screen opened the right pages: HyperOS's *Background autostart* and this app's *App battery usage*. **Autostart on was not read**: off is the harder case and every Reminder came, so on could only be easier. **Open: a night in natural Doze**, autostart off, which is where ADR-0003's 03:00 alarm landed at 06:50; if it fails, the night is repeated with autostart on |
 | R9 | The merged permission set is still the eight | `scripts/aab-permissions.py` on `bundleRelease` | 2026-12-29, the setup screen's build: the same eight. **Pass** |
 | R10 | Every new screen edge to edge, English and Polish, light and dark | `scripts/edge-to-edge.py` | 2026-12-30, CI run 52787186858, `571b435`: API 30, 32 and 36, portrait and landscape, gesture and three-button, nothing drawn under a system bar in any of the 12 cells. That run is English and light. 2026-12-30, API 33 emulator, in dark, all four configurations, in Polish and again in English: Today and its late, Missed, restricted and setup states, Settings' *Reminders*, the setup screen, the delete dialog and the first run, nothing drawn under a system bar. **Pass.** Polish in light was run for the first run (PR 34) and the delete dialog (PR 37) only; the theme changes colours, not layout |

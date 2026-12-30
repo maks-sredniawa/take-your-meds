@@ -6,9 +6,9 @@ import android.content.Intent
 import app.takeyourmeds.ui.common.startActivitySafely
 
 /**
- * Xiaomi's autostart manager. The activity that decides, on HyperOS, whether this app's background
- * work is allowed to run at all (ADR-0003) — and the one with no readable state anywhere. Named
- * explicitly in the manifest's `<queries>` so it can be looked up at all.
+ * Xiaomi's autostart manager. Without its grant HyperOS may not run this app's background work
+ * (ADR-0003), and the grant has no readable state anywhere. Named explicitly in the manifest's
+ * `<queries>` so it can be looked up at all.
  *
  * **This file is split out of `BatteryExemption.kt` on purpose**, which now holds only the
  * battery-optimisation half. The two are not the same kind of thing — one is a state the app can

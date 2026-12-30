@@ -39,7 +39,7 @@
 
     <!--
         Package visibility (API 30+) for the one OEM screen the app offers to open: Xiaomi's
-        autostart manager, which on HyperOS decides whether background work runs at all. Without
+        autostart manager, without whose grant HyperOS may not run background work. Without
         this declaration `resolveActivity` returns null on a phone where the activity exists, and
         the app would either hide a button that works or show one that does nothing.
 
