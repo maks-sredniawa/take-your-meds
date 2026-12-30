@@ -100,7 +100,11 @@ internal fun SchemaMismatchContent(
             )
             Paragraph(R.string.schema_mismatch_loss)
             Paragraph(
-                if (mismatch.isUnreadable) R.string.schema_mismatch_unreadable else R.string.schema_mismatch_body,
+                when {
+                    mismatch.isDamaged -> R.string.schema_mismatch_unreadable
+                    mismatch.isUnopenable -> R.string.schema_mismatch_unopenable
+                    else -> R.string.schema_mismatch_body
+                },
             )
             Paragraph(R.string.schema_mismatch_copy)
         }
@@ -116,6 +120,7 @@ internal fun SchemaMismatchContent(
             when (state.save) {
                 CopySave.Saved -> Status(stringResource(R.string.schema_mismatch_saved))
                 CopySave.Failed -> Failure(stringResource(R.string.schema_mismatch_save_failed))
+                CopySave.NoPicker -> Failure(stringResource(R.string.schema_mismatch_save_no_picker))
                 CopySave.NotYet, CopySave.Saving -> Unit
             }
         }
@@ -130,19 +135,21 @@ internal fun SchemaMismatchContent(
                 }
             }
         }
-        Group {
-            Text(
-                text = stringResource(R.string.schema_mismatch_start_over_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            if (mismatch.isUnreadable) {
-                StartFresh(enabled = state.save == CopySave.Saved, onStartFresh = onContinue)
-            } else {
-                Paragraph(R.string.schema_mismatch_start_over)
+        if (!mismatch.isUnopenable) {
+            Group {
+                Text(
+                    text = stringResource(R.string.schema_mismatch_start_over_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                if (mismatch.isDamaged) {
+                    StartFresh(enabled = state.save == CopySave.Saved, onStartFresh = onContinue)
+                } else {
+                    Paragraph(R.string.schema_mismatch_start_over)
+                }
             }
+            if (mismatch.wipeOnConsent) SchemaMismatchContinue(onContinue)
         }
-        if (mismatch.wipeOnConsent) SchemaMismatchContinue(onContinue)
     }
 }
 

@@ -18,7 +18,7 @@ enum class SchemaGate {
     /** Show the consent screen, then wipe — a debug build with no migration to offer (ADR-0001). */
     Consent,
 
-    /** Show the refusal screen and stop. A release build that genuinely cannot read this file. */
+    /** Show the refusal screen, whose ways on depend on why a release build cannot open this file. */
     Refuse,
 }
 

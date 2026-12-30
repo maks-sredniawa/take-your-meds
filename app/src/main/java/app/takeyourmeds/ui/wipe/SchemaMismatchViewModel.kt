@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 
-enum class CopySave { NotYet, Saving, Saved, Failed }
+enum class CopySave { NotYet, Saving, Saved, Failed, NoPicker }
 
 data class SchemaMismatchUiState(
     val save: CopySave = CopySave.NotYet,
@@ -37,7 +37,7 @@ class SchemaMismatchViewModel(
         }
     }
 
-    fun pickerMissing() = _state.update { it.copy(save = CopySave.Failed) }
+    fun pickerMissing() = _state.update { it.copy(save = CopySave.NoPicker) }
 
     fun mailHandedOff(opened: Boolean) = _state.update { it.copy(noMailApp = !opened) }
 

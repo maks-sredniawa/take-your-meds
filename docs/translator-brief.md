@@ -89,6 +89,7 @@ most languages.
 | Time (of a Dose) | `schedule_*` | pl: *godzina*, the clock time, never *czas* (a duration) | *Dodaj godzinę* |
 | Medicines (the tab) | `tab_medicines`, quoted in `today_empty` | one word everywhere: the empty line names the tab, so it uses the tab's exact word | *w zakładce Leki* |
 | Today (the tab) | `tab_today`, quoted in `first_run_what_body` | the first run names the tab, so it uses the tab's exact word | *w zakładce Dziś* |
+| The data cannot be read, could not be opened | `schema_mismatch_unreadable`, `schema_mismatch_unopenable` | two different facts. *Cannot read* is damaged data; *could not open* is one failed try, and the data may be fine. pl: *nie może odczytać* and *nie mogła otworzyć*, never *uszkodzone* for the second | *Dane mogą być w porządku* |
 | Continue | `first_run_action`, `ask_notifications_action` | one word everywhere | *Dalej* |
 
 Words that genuinely *are* one word everywhere — *Settings*, *Close*, *Edit*, *Delete* — belong in

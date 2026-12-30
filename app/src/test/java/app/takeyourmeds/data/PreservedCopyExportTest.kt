@@ -1,7 +1,9 @@
 package app.takeyourmeds.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -33,6 +35,21 @@ class PreservedCopyExportTest {
             mapOf(copy.name to "rows", "${copy.name}-wal" to "newest rows", "${copy.name}-journal" to "undo"),
             entries(output.toByteArray()),
         )
+    }
+
+    @Test
+    fun `an archive passes for the copy only when every byte matches`() {
+        val copy = copy()
+        File(copy.path + "-wal").writeText("newest rows")
+        val archive = ByteArrayOutputStream().also { writePreservedCopy(copy, it) }.toByteArray()
+
+        assertTrue(isArchiveOf(copy, archive.inputStream()))
+        assertFalse("empty", isArchiveOf(copy, ByteArray(0).inputStream()))
+        assertFalse("cut short", isArchiveOf(copy, archive.dropLast(1).toByteArray().inputStream()))
+        assertFalse("longer", isArchiveOf(copy, (archive + 0).inputStream()))
+
+        File(copy.path + "-wal").delete()
+        assertFalse("other entries", isArchiveOf(copy, archive.inputStream()))
     }
 
     @Test

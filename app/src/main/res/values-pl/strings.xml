@@ -136,12 +136,14 @@
     <string name="schema_mismatch_title">Przypomnienia przestały przychodzić</string>
     <string name="schema_mismatch_loss">Aplikacja nie pokazuje przypomnień i nie może pokazać twoich leków.</string>
     <string name="schema_mismatch_unreadable">Aplikacja nie może odczytać danych zapisanych na tym telefonie.</string>
+    <string name="schema_mismatch_unopenable">Aplikacja nie mogła otworzyć danych zapisanych na tym telefonie. Dane mogą być w porządku. Zamknij aplikację i otwórz ją ponownie. Jeśli ten ekran nadal się pojawia, uruchom telefon ponownie.</string>
     <string name="schema_mismatch_body">Dane na tym telefonie zapisała inna wersja aplikacji i ta wersja nie może ich odczytać. Być może odczyta je nowsza wersja z Google Play.</string>
     <string name="schema_mismatch_copy">Nic nie zostało usunięte. Kopia danych jest przechowywana w aplikacji.</string>
-    <string name="schema_mismatch_save_hint">Możesz zapisać tę kopię jako jeden plik w wybranym miejscu, na przykład w folderze Pobrane. Plik zawiera wszystko, co wpisano w aplikacji.</string>
+    <string name="schema_mismatch_save_hint">Możesz zapisać tę kopię jako jeden plik w wybranym miejscu, na przykład w folderze Pobrane. Plik może zawierać wszystko, co wpisano w aplikacji.</string>
     <string name="schema_mismatch_save_action">Zapisz kopię</string>
     <string name="schema_mismatch_saved">Zapisano kopię.</string>
     <string name="schema_mismatch_save_failed">Nie udało się zapisać kopii. Spróbuj wybrać inne miejsce.</string>
+    <string name="schema_mismatch_save_no_picker">Nie udało się zapisać kopii, bo na tym telefonie nie ma aplikacji do wybierania miejsca na plik.</string>
     <string name="schema_mismatch_mail_hint">Otwiera aplikację pocztową z wpisaną wersją aplikacji, wersją Androida, modelem telefonu i językiem. Kopia nie jest dołączana. Naprawa danych może się nie udać.</string>
     <string name="schema_mismatch_mail_action">Napisz do twórcy</string>
     <string name="schema_mismatch_start_over_title">Aby zacząć od nowa</string>

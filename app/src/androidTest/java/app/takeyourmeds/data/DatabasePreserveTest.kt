@@ -78,7 +78,7 @@ class DatabasePreserveTest {
         val garbage = ByteArray(8192) { it.toByte() }
         database.writeBytes(garbage)
 
-        assertEquals(UNREADABLE_USER_VERSION, readUserVersion(database))
+        assertEquals(DAMAGED_USER_VERSION, readUserVersion(database))
         assertArrayEquals(garbage, database.readBytes())
 
         val preserved = preserveBeforeWipe(database, temp.newFolder("preserved"), appSchemaVersion = 2)
@@ -93,7 +93,7 @@ class DatabasePreserveTest {
         File(database.path + "-wal").writeBytes(ByteArray(4096) { 7 })
         val before = contents(database)
 
-        assertEquals(UNREADABLE_USER_VERSION, readUserVersion(database))
+        assertEquals(DAMAGED_USER_VERSION, readUserVersion(database))
         assertEquals(before, contents(database))
     }
 
@@ -105,7 +105,7 @@ class DatabasePreserveTest {
             val damaged = database.readBytes()
             assertEquals("fixture: the header must still look healthy", 2, headerUserVersion(database))
 
-            assertEquals("damaged: ${table ?: "schema"}", UNREADABLE_USER_VERSION, readUserVersion(database))
+            assertEquals("damaged: ${table ?: "schema"}", DAMAGED_USER_VERSION, readUserVersion(database))
             val preserved = preserveBeforeWipe(database, temp.newFolder(), appSchemaVersion = 2)
             assertArrayEquals(damaged, preserved!!.readBytes())
             assertArrayEquals(damaged, database.readBytes())
@@ -157,7 +157,7 @@ class DatabasePreserveTest {
         damagePage(original, rootPageOf(original, "schedules"))
         val database = temp.withHotJournal(original)
 
-        assertEquals(UNREADABLE_USER_VERSION, readUserVersion(database))
+        assertEquals(DAMAGED_USER_VERSION, readUserVersion(database))
         val preserved = preserveBeforeWipe(database, temp.newFolder("preserved"), appSchemaVersion = 2)
 
         assertEquals(listOf("Metformin"), medicineNames(database))
@@ -170,6 +170,7 @@ class DatabasePreserveTest {
         val database = temp.withHotJournal(temp.checkpointedDatabase(version = 2))
         assertTrue("fixture: a read-only file cannot be rolled back", database.setReadOnly())
 
+        assertEquals(UNOPENABLE_USER_VERSION, readUserVersion(database))
         val preserved = preserveBeforeWipe(database, temp.newFolder("preserved"), appSchemaVersion = 2)
 
         assertEquals(2, readUserVersion(preserved!!))

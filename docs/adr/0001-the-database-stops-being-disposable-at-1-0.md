@@ -79,7 +79,7 @@ Android's default corruption handler, which Room uses, deleted the file. A damag
 nothing at all, and the app carried on with an empty database and no copy. So:
 
 - `readUserVersion` always opens the file through SQLite and runs `PRAGMA quick_check`. A damaged file
-  is unreadable: it is copied aside and refused, and background work stays away from it. The header
+  is never opened: it is copied aside and refused, and background work stays away from it. The header
   shortcut described above is gone.
 - It opens read-only, except beside a non-empty `-journal`: a process killed while the file was out of
   WAL mode leaves a half-written transaction that only a read-write connection can roll back. Refusing
@@ -97,8 +97,17 @@ be wrong.
 **A damaged database can be left behind from the screen, in any build.** The refusal was a dead end:
 it named a copy nobody could reach, did not say that Reminders had stopped, and left clearing the app's
 storage as the only way on, which deletes that copy. It now says what stopped, saves the copy as one
-zip through Android's file picker, and opens a mail to the developer with nothing attached. For an
-**unreadable** file it also offers an empty app, only after a save has succeeded and a confirmation;
-`preserved/` stays. A file from **another version** gets no such button in a release build: a later
-release may open it, and a gate that once refused every ordinary upgrade would have offered to delete
-data the next fix restored. `MainApplication.consentToWipe()` holds that line, not only the screen.
+zip through Android's file picker, and opens a mail to the developer with nothing attached. A save
+counts only once the archive has been read back and matches. For a **damaged** file it also offers an
+empty app, only after a save has succeeded and a confirmation; `preserved/` stays. Two other files get
+no such button:
+
+- One from **another version**, in a release build: a later release may open it, and a gate that once
+  refused every ordinary upgrade would have offered to delete data the next fix restored.
+- One that **only failed to open**, in any build: a lock, a full disk or a read error says nothing about
+  the data. Damaged means SQLite said so: a corruption error, a failed `quick_check` or a cut-off
+  header. Anything else is copied aside and refused, and the screen asks for the app to be opened again.
+
+`MainApplication.consentToWipe()` holds that line, not only the screen. It reads the file again just
+before deleting, so a file that opens by then is kept and opened, and one that is no longer known to be
+damaged stays refused.
