@@ -74,8 +74,10 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
       and IARC's rating contact too; `ui/support/SupportConfig.kt` says why it lives on our own domain.
 - [ ] **Write the listing.** `docs/store-listing.md` — every heading in it is parsed by a script.
       The Console's *Review* step then asks for the AI-generated assets declaration: the owner's to make.
-- [ ] **Capture the screenshots** with `scripts/screenshots.py` from a release-shaped build, in every
+- [x] **Capture the screenshots** with `scripts/screenshots.py` from a release-shaped build, in every
       listing language, into `art/play-screenshots/`. Play wants at least two before the first review.
+      Five each in English and Polish, 2026-12-30, on an API 36 emulator; `art/README.md`, *The
+      listing's screenshots*, has the scenes and the commands.
 - [x] **Put the app on maksforge.com.** Under In development with its icon, and in the profile README,
       2026-11-12.
 - [ ] **Write the privacy policy** and confirm `maksforge.com/<repo>/privacy-policy`

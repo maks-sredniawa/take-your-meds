@@ -10,7 +10,7 @@ the `VectorDrawable`s.
 | `concept.png` | the concept the mark was chosen from, with its provenance below | committed |
 | `drawable/ic_launcher_{background,foreground,monochrome}.xml`, `drawable/ic_notification.xml`, `mipmap-*`, `play-icon-512.png` | `mark.py` → `make-launcher-icon.py` | generated |
 | `play-feature-graphic.png`, `play-feature-graphic-<tag>.png` (1024×500, one per translated listing; `COPY`) | `mark.py` + `theme/Color.kt` (+ `feature-background.png` if present) → `make-feature-graphic.py` | generated |
-| `play-screenshots/<n>_<scene>-<tag>.png` | `scripts/screenshots.py --build release --numbered` → `pad-screenshot.py` | — |
+| `play-screenshots/<n>_<scene>-<tag>.png` | `scripts/screenshots.py --numbered`, seeded or `--build release` → `pad-screenshot.py`; see *The listing's screenshots* | captured 2026-12-30, English and Polish |
 
 ## The mark
 
@@ -92,6 +92,58 @@ warns against near-black and near-white grounds, which is why the ground is the 
 
 A photographic ground is `art/feature-background.png` (cover-fitted, never stretched). Record where
 it came from in the provenance table below, like the concept image.
+
+## The listing's screenshots
+
+Five, in upload order. The first two are meant to explain the app with nothing else beside them.
+
+| # | Scene | Shows |
+| --- | --- | --- |
+| 1 | `today` | Today at 13:00: a Dose Taken, one Missed and one Due |
+| 2 | `reminder` | the Reminder in the phone's notification shade, with Taken, Snooze and Skip |
+| 3 | `medicine-edit` | a Medicine being edited: name, Amount and Note in the user's words, its Time |
+| 4 | `first-run` | the first-run screen: what the app does, where the data is, not medical advice |
+| 5 | `medicines` | the Medicines list, from the dark cell |
+
+`--build release` shoots whatever is set up on an install from Play, and is still the route once
+there is one. This set is seeded instead. `--seed listing` puts every scene on `SampleData.seedListing`:
+a list a person could have, generic names only, in the app's language. `--clock 13:00` holds the
+phone's clock there, because Today and the Reminder are derived from it.
+
+Three things about the phone are not the script's to set, and all three show in a shot:
+
+- **The app's label.** An expanded notification names its app, and a debug build is called
+  *Take your meds debug*. The capture build carries the shipped label, as a change that is not committed.
+- **The screen.** Play wants 9:16 at 1080×1920 or more for its larger formats. An emulator set to
+  exactly that needs no padding, so `pad-screenshot.py` only drops the alpha channel. The Pixel 9
+  skin also draws its rounded corners into a screenshot, as black wedges.
+- **The system's language.** The shade's own words, its date and a 24-hour clock follow SystemUI's
+  language and not the app's. SystemUI keeps the clock and date formats it had until the time zone
+  changes, so the zone is moved and put back.
+
+```bash
+# An emulator of your own, API 36, named in ANDROID_SERIAL. Swipe its own notifications away first.
+adb shell cmd overlay disable --user 0 com.android.internal.emulation.pixel_9
+adb shell cmd overlay disable --user 0 com.android.systemui.emulation.pixel_9
+adb shell wm size 1080x1920
+
+sed -i 's/Take your meds debug/Take your meds/' app/src/debug/res/values/strings.xml
+./gradlew assembleDebug -PreleaseShapedDebug
+git checkout app/src/debug/res/values/strings.xml
+adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+
+zone=$(adb shell getprop persist.sys.timezone)
+for tag in en pl; do
+    adb shell cmd locale set-app-locales com.android.systemui --locales "$([ $tag = pl ] && echo pl-PL)"
+    adb shell cmd alarm set-timezone UTC && adb shell cmd alarm set-timezone "$zone"
+    scripts/screenshots.py --out "$RAW/$tag" --locale $tag --numbered --seed listing --clock 13:00 \
+        --scene today,reminder,medicine-edit,first-run,medicines
+    for shot in "$RAW/$tag"/light/[1-4]_*.png "$RAW/$tag"/dark/5_*.png; do
+        python3 art/pad-screenshot.py "$shot" "art/play-screenshots/$(basename "$shot")"
+    done
+done
+adb shell cmd locale set-app-locales com.android.systemui --locales
+```
 
 ## Provenance
 
