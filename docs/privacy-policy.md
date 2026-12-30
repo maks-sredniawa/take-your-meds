@@ -16,7 +16,8 @@ is short because the app does very little.
 Take your meds has no account, no sign-in, and no server. Nothing you enter is transmitted anywhere.
 
 What it keeps is what you enter and what you answer: each medicine's name, its amount, your note and
-its times; each dose you mark as taken or skipped, with the time you did; and a snooze while it lasts.
+its times; the earlier times you changed or removed, with the dates they applied, until you delete the
+medicine; each dose you mark as taken or skipped, with the time you did; and a snooze while it lasts.
 It also keeps your settings and a few notes to itself, such as which reminder comes next. All of it is
 stored **only in the app's private storage on your own phone**, where other apps cannot read it. The
 app does not check, compare or judge any of it.
@@ -39,8 +40,8 @@ The Google Play Billing library, which handles tips, carries usage logging of it
   background work and Google Play Billing, can check this. Neither can open a connection.
 - **Whether Android limits the app in the background.** The app reads this about itself only, to tell
   you when a reminder can be held back, and opens the phone's battery settings if you ask it to.
-- **The autostart screen, on phones that have one.** The app checks whether the phone has that screen
-  and can open it for you. It cannot see whether autostart is on.
+- **The autostart screen, on Xiaomi phones only.** The app checks whether the phone has Xiaomi's
+  autostart screen and can open it for you. It cannot see whether autostart is on.
 - **Google Play billing.** Lets the app ask the Google Play app for the price of a tip and open its
   payment sheet. It gives the app nothing about you.
 
@@ -57,7 +58,7 @@ A mail you send is used to answer you and to fix the app. It stays in the develo
 your email address, until you ask for it to be deleted.
 
 The other rows send nothing. Rating the app opens Google Play, and the app's web page, this policy and
-More MaksForge apps open in your web browser, each under its own privacy policy.
+More MaksForge apps open in your web browser. All of these are outside the app.
 
 ## The two things that happen outside the app
 
@@ -89,10 +90,14 @@ The app is not directed at children and collects nothing from anyone.
 
 ## Deleting your data
 
-Deleting a medicine in the app removes it with its note and its times. The doses you marked as taken or
-skipped stay on the phone, each with the medicine's name and amount. To remove everything, uninstall
-the app, or clear its storage in Android's settings. The app deletes nothing on a schedule of its own
-apart from snoozes that have ended.
+Deleting a medicine in the app removes it with its note and all its times, the earlier ones included.
+The doses you marked as taken or skipped stay on the phone, each with the medicine's name and amount.
+To remove everything, uninstall the app, or clear its storage in Android's settings. The app deletes
+nothing on a schedule of its own apart from snoozes that have ended.
+
+If the app ever finds saved data it cannot open, because the data is damaged or a different version of
+the app saved it, it tells you and keeps a copy of that data in its private storage, and only
+uninstalling the app or clearing its storage removes the copy.
 
 A copy can be in two other places:
 
