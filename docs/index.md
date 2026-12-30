@@ -5,33 +5,39 @@ title: Take your meds
 
 # Take your meds
 
-<!--
-    The site root, published from `docs/` at maksforge.com/<repo>/. It exists for two reasons: Play's listing
-    asks for a Website, and the privacy policy needs a hosted URL. Both come free from a public
-    repo — no hosting, no domain, no bill.
-
-    Write it for someone who found the app in the store and wants to know what it is before
-    installing. It is not the store listing (that is `store-listing.md`, which scripts parse) and it
-    is not the README (that is for someone reading the code).
--->
-
-**<One sentence about what it does.>** <And the constraint that makes it different — "Free, ad-free,
-and entirely on your own phone: no account, no sign-up, no server.">
+**Shows a reminder at the times you take your medicines, and which of today's doses you have marked as
+taken.** Free, ad-free, and entirely on your own phone: no account, no sign-up, no server.
 
 ## What it does
 
-- **<Feature>** — <what it is for, in the user's words, not the schema's>.
-- **<Feature>** — <…>.
+- **Keeps your list** — each medicine with its amount in your own words, a note if you want one, and one
+  or more times of day.
+- **Reminds you at each time** — a notification with Taken, Snooze and Skip on it. If you do not answer,
+  it reminds you once more after 30 minutes.
+- **Shows today** — every dose of the day and whether it is due, taken, skipped or missed. A missed one
+  can still be answered.
+- **Says what stands in the way** — if the phone blocks notifications, delays alarms or restricts the
+  app, Today says so and opens the setting.
 
-## <The honest limitation>
+## What it does not do
 
-<If the app is in a domain where people might over-trust it — health, finance, safety — say plainly
-what it does not do. This section costs nothing and is the one people remember.>
+Take your meds is not a medical device and does not diagnose, treat, cure, or prevent any medical
+condition. It gives no medical advice, and it checks nothing about the medicines you enter. Ask a doctor
+or pharmacist about them.
+
+It cannot promise that every reminder arrives. A phone that is switched off or that stops apps to save
+battery can delay one or hold it back. It knows what you marked, not what you took.
+
+## Not on Google Play yet
+
+The app is in testing. It reminds every day at the times you set; chosen weekdays, medicines taken only
+when needed and a history of earlier days are not there yet.
 
 ## Your data stays on your device
 
-There is no backend to send anything to. Everything lives in the app's private storage on your phone,
-and Android's own backup goes to your own Google account. The details are in the
+There is no backend to send anything to, and the app does not request the internet permission.
+Everything lives in the app's private storage on your phone, and Android's own backup, if you have it
+on, keeps a copy in your own Google account. The details are in the
 
 **[Privacy Policy](privacy-policy.md)**.
 
