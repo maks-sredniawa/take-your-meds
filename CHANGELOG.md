@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/maks-sredniawa/take-your-meds/compare/v0.5.0...v0.5.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* draw the Reminder's icon in the app's green ([2126c26](https://github.com/maks-sredniawa/take-your-meds/commit/2126c267406a456be632a5f016593b2cfc995288))
+* say a Xiaomi without autostart may hold a reminder back, not that it will ([8052c95](https://github.com/maks-sredniawa/take-your-meds/commit/8052c95c8c7e80db0f94639617852fe9742f693a))
+
 ## [0.5.0](https://github.com/maks-sredniawa/take-your-meds/compare/v0.4.1...v0.5.0) (2026-12-30)
 
 
