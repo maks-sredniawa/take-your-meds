@@ -187,14 +187,8 @@ private fun File.filesWorthKeeping(): Map<String, File> =
 private fun File.isCopyOf(sources: Map<String, File>): Boolean =
     listOf("", "-wal", "-journal").all { suffix ->
         val copy = File(path + suffix)
-        val source = sources[suffix]
-        if (source ==
-            null
-        ) {
-            !copy.exists()
-        } else {
-            copy.isFile && copy.holdsSameBytesAs(source, ifUnreadable = suffix.isEmpty())
-        }
+        val source = sources[suffix] ?: return@all !copy.exists()
+        copy.isFile && copy.holdsSameBytesAs(source, ifUnreadable = suffix.isEmpty())
     }
 
 /**
