@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.5.0](https://github.com/maks-sredniawa/take-your-meds/compare/v0.4.1...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* ask before a Medicine is deleted ([90f12d2](https://github.com/maks-sredniawa/take-your-meds/commit/90f12d20cba217052e3d9aa9acd17dbe930f1661))
+* name the phone settings that can hold reminders back, and say when Android restricts the app ([1a481e2](https://github.com/maks-sredniawa/take-your-meds/commit/1a481e2644dde47523fd7d6632dab2f4d530e435))
+* remind once more of an unanswered dose, then call it missed ([5fad5b5](https://github.com/maks-sredniawa/take-your-meds/commit/5fad5b578e6eb12270f41339e232f7881a0df8ba))
+* say what the app does and where the data stays, on one screen before Today ([664eaf4](https://github.com/maks-sredniawa/take-your-meds/commit/664eaf4f4eda35915815baf5a6d2585d33bd98d1))
+* say what the battery row opens when the app is restricted, and add the setup screen to the 0.5.0 notes ([62994c7](https://github.com/maks-sredniawa/take-your-meds/commit/62994c770b7a1f44d358d5d902e7cead424f5b41))
+* skip a dose from its reminder or from Today, and undo either answer ([420ee19](https://github.com/maks-sredniawa/take-your-meds/commit/420ee1916b8b59ae7b5c801cdbdf8bcabb88bf5e))
+
+
+### Bug Fixes
+
+* keep the data-from-another-version screen clear of the system bars and the cutout ([7045614](https://github.com/maks-sredniawa/take-your-meds/commit/7045614339e0c4e1a69cafef13ed483e51f13ef4))
+* keep the Polish word for skipping a dose out of the battery text ([c9128b9](https://github.com/maks-sredniawa/take-your-meds/commit/c9128b97c22af5e4b8e81de8873ddd208c2bee15))
+* keep what was typed in the Medicine editor when Android closes the app in the background ([ebc4849](https://github.com/maks-sredniawa/take-your-meds/commit/ebc48493c3cf5f96413cf2f2212b73f168f36da4))
+* offer removing the times on delete only when the Medicine has Times ([45984af](https://github.com/maks-sredniawa/take-your-meds/commit/45984afb4833f6f8717a614661a037a69951861e))
+* open the app's own battery page from the setup screen, restricted or not ([ff7c660](https://github.com/maks-sredniawa/take-your-meds/commit/ff7c6608ddf222ebc46bb00486da543667277a90))
+* remind of a snooze that ended while its dose was answered, once the answer is undone ([0c7879d](https://github.com/maks-sredniawa/take-your-meds/commit/0c7879dc5b768ec7a5fd6a4edc175994a9f3094b))
+* say a dose is snoozed until a time only when its reminder will come then ([6085f59](https://github.com/maks-sredniawa/take-your-meds/commit/6085f590f7bf7f359a842900f79ffa4746621a4b))
+
 ## [0.4.1](https://github.com/maks-sredniawa/take-your-meds/compare/v0.4.0...v0.4.1) (2026-11-17)
 
 
