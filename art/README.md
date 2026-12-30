@@ -83,7 +83,12 @@ Play shows the 1024×500 graphic in a **16:9 box with `object-fit: cover`** on t
 card, so 68px of each side never reaches a viewer. It is correct in every local preview and in the
 Console's uploader, and wrong only on the surface most people see. `make-feature-graphic.py` lays out
 against the cropped frame, prints the spans it measured, and **exits 1** when the copy is clipped or
-runs into the mark — shorten the tagline rather than moving the margin.
+runs into the capsules. A longer translation's tagline shrinks to fit, down to a floor; past that,
+shorten the tagline rather than moving the margin.
+
+The art is three capsules of the mark's shape, a day's Doses: one Taken, one Due in the amber, one
+still ahead. Play's asset guidance asks for an extension of the icon, not a second copy of it, and
+warns against near-black and near-white grounds, which is why the ground is the icon's own sage.
 
 A photographic ground is `art/feature-background.png` (cover-fitted, never stretched). Record where
 it came from in the provenance table below, like the concept image.
