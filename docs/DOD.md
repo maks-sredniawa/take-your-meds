@@ -38,8 +38,8 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
 
 ## Owed from phase 2, on a real phone
 
-- [ ] **A Xiaomi, with and without autostart** (`phase-2.md`, R8): the setup screen's two rows open the
-      right pages, and a Reminder comes in deep Doze with autostart on. Before the first closed release.
+- [ ] **A night on a Xiaomi without autostart** (`phase-2.md`, R8): a Reminder the next morning, off the
+      charger, in natural Doze. The rest of R8 passed, 2026-12-30. Before the first closed release.
 
 ## Before the first upload
 

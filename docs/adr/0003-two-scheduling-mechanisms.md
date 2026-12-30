@@ -82,3 +82,10 @@ passed with no alarm armed and re-armed the next, which then fired on its minute
 `adb install -r` `PackageReplacedReceiver` did the same; and the 0.2.0 → schema 2 upgrade opened
 through the receiver's migration (R3b). Revoking the grant removed the alarm and killed the process
 with no broadcast, as the 2026-11-11 amendment says (R4).
+
+## Amendment, 2026-12-30
+
+**Without autostart, HyperOS 3 on Android 16 did start the process** for the alarm's broadcast and for
+`BOOT_COMPLETED`, on a Redmi Note 14 Pro+ 5G (phase 2, R8). So the sentence above holds for the version it
+was read on, not for every Xiaomi, and the setup screen says the phone *may not* start the app. A whole
+night in natural Doze is still to be read there.
