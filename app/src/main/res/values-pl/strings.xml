@@ -103,7 +103,7 @@
     <string name="setup_title">Aby przypomnienia docierały</string>
     <string name="setup_intro">Aby oszczędzać baterię, telefon może zatrzymywać aplikacje, których nie ma na ekranie. Zatrzymana aplikacja nie może pokazać przypomnienia. Poniższe ustawienia mówią temu telefonowi, aby nie zatrzymywał Take your meds.</string>
     <string name="setup_autostart_title">Autostart</string>
-    <string name="setup_autostart_body">Gdy autostart jest wyłączony, ten telefon nie uruchamia Take your meds, kiedy nadchodzi pora przypomnienia. Przypomnienia mogą wtedy przychodzić wiele godzin później albo wcale.</string>
+    <string name="setup_autostart_body">Gdy autostart jest wyłączony, ten telefon może nie uruchomić Take your meds, kiedy nadejdzie pora przypomnienia. Przypomnienia mogą wtedy przychodzić wiele godzin później albo wcale.</string>
     <string name="setup_autostart_unknown">Ten telefon nie pozwala aplikacjom odczytać tego ustawienia, więc Take your meds nie może pokazać, czy jest włączone.</string>
     <string name="setup_autostart_action">Otwórz ustawienia autostartu</string>
     <string name="setup_autostart_action_hint">Otwiera ustawienia tego telefonu. Włącz Take your meds na liście.</string>

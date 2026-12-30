@@ -128,7 +128,7 @@
     <string name="setup_title">Keep reminders coming</string>
     <string name="setup_intro">To save battery, a phone can stop apps that are not on screen. A stopped app cannot show a reminder. The settings below tell this phone not to stop Take your meds.</string>
     <string name="setup_autostart_title">Autostart</string>
-    <string name="setup_autostart_body">With autostart off, this phone does not start Take your meds when a reminder is due. Reminders can then arrive hours late, or not at all.</string>
+    <string name="setup_autostart_body">With autostart off, this phone may not start Take your meds when a reminder is due. Reminders can then arrive hours late, or not at all.</string>
     <string name="setup_autostart_unknown">This phone does not let an app read this setting, so Take your meds cannot show whether it is on.</string>
     <string name="setup_autostart_action">Open autostart settings</string>
     <string name="setup_autostart_action_hint">Opens this phone\'s own settings. Switch on Take your meds in the list.</string>
