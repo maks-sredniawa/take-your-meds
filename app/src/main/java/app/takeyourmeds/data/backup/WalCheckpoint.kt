@@ -2,6 +2,7 @@ package app.takeyourmeds.data.backup
 
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
+import app.takeyourmeds.data.isUndamaged
 import app.takeyourmeds.data.keepCorruptDatabase
 import java.io.File
 import java.io.IOException
@@ -25,7 +26,8 @@ import java.io.IOException
  * Opening a second connection alongside Room's own is safe — that is what SQLite's locking is for —
  * and takes no `Context`, so the agent can call it.
  *
- * @throws IOException when the checkpoint is blocked or fails, before anything is staged (ADR-0005).
+ * @throws IOException when the checkpoint is blocked or fails, or the database is damaged, before
+ *   anything is staged (ADR-0005).
  */
 fun checkpointDatabaseTo(
     databaseFile: File,
@@ -42,6 +44,7 @@ private fun checkpoint(databaseFile: File) {
             SQLiteDatabase
                 .openDatabase(databaseFile.path, null, SQLiteDatabase.OPEN_READWRITE, keepCorruptDatabase)
                 .use { database ->
+                    if (!database.isUndamaged()) throw IOException("${databaseFile.name} is damaged")
                     // A PRAGMA that returns rows has to be run as a query; `execSQL` would refuse it.
                     database.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { result ->
                         result.moveToFirst() && result.getInt(0) == 0

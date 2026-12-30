@@ -26,8 +26,9 @@ fallback is gone from the release build entirely.
 **A launch gate reads the schema version before Room exists.** `user_version` lives in the file
 header, but Room runs in WAL mode, so a recent version can sit only in `-wal` while the header still
 says 0. `readUserVersion` therefore reads through a read-only SQLite connection whenever a `-wal`
-holds anything, and straight from the header only when there is no log; a file that is not a
-readable database counts as a mismatch, so it is copied aside rather than opened.
+holds anything, and straight from the header only when there is no log (no longer: see the
+amendment); a file that is not a readable database counts as a mismatch, so it is copied aside rather
+than opened.
 `schemaGateDecision` turns that into one of three answers:
 
 | | meaning |
@@ -71,3 +72,18 @@ A completely green migration suite says nothing about whether a real upgrade is 
 **The rule under *From 1.0* starts at the door, not at 1.0**: from the first closed release (Phase D),
 every schema version that reaches a device carries a tested forward migration, because a tester's Dose
 history is real. The app may still be on 0.x then.
+
+**The gate reads the whole file, not only its version, and nothing deletes a corrupt one.** Reproduced
+on Android 11: with a healthy header and damaged pages behind it the gate answered `Open`, and
+Android's default corruption handler, which Room uses, deleted the file. A damaged schema threw
+nothing at all, and the app carried on with an empty database and no copy. So:
+
+- `readUserVersion` always opens the file through SQLite and runs `PRAGMA quick_check`. A damaged file
+  is unreadable: it is copied aside and refused, and background work stays away from it. The header
+  shortcut described above is gone.
+- Room opens through `keepCorruptOpenHelperFactory`, which keeps the file. Damage that appears while
+  the app runs is an error then, and the gate's screen at the next launch.
+- A backup run fails on a damaged database, so the last good backup is not replaced (ADR-0005).
+
+The cost is one pass over the file at every process start. A partly readable database is refused
+whole: reminders built from half a schedule would look right and be wrong.
