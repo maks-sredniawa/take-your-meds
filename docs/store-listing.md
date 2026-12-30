@@ -196,3 +196,21 @@ Gdy telefon może wstrzymywać przypomnienia, Ustawienia pokazują, co zmienić.
 
 Nowy pierwszy ekran mówi, co robi aplikacja i że niczego nie wysyła. Zapisane leki zostają.
 ```
+
+### 0.5.1
+
+**English** — 234/500:
+
+```
+A reminder's icon now uses the app's green.
+
+On phones with an autostart setting, the screen that explains it now says that with autostart off the phone may not start the app when a reminder is due, instead of saying that it does not.
+```
+
+**Polish** — 250/500:
+
+```
+Ikona przypomnienia ma teraz zielony kolor aplikacji.
+
+Na telefonach z ustawieniem autostartu ekran, który je opisuje, mówi teraz, że przy wyłączonym autostarcie telefon może nie uruchomić aplikacji w porze przypomnienia, a nie, że jej nie uruchamia.
+```
