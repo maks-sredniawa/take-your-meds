@@ -86,7 +86,8 @@ Every reading an emulator can show is taken (`phase-1.md`, *Readings*). This one
       in the same sitting** — the reasons are in front of you then and gone a week later. It moves in
       the same commit as the privacy policy, every time. Re-read *Target audience* after the content
       rating is submitted. All of it entered and sent for review 2026-12-30,
-      rejected the same day: a health app needs an organization account.
+      rejected twice the same day: a health app needs an organization account. An appeal is open, and
+      uploads to internal testing fail until it is settled.
 - [ ] **`LICENSE` and `README.md`.** Bootstrap wrote a source-available notice and a *Contributing*
       that refuses pull requests, or with `--licence reserved` a notice that grants nothing and a
       placeholder. Keep both or replace both; they must agree.
