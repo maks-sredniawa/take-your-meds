@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/maks-sredniawa/take-your-meds/compare/v0.6.0...v0.6.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* do not take an earlier copy for the same data when its log cannot be read ([496d806](https://github.com/maks-sredniawa/take-your-meds/commit/496d8060683d6a28b410e39f7ad5ef5b6f99c931))
+* show the refusal screen when no copy can be made, and offer another try ([e79fefa](https://github.com/maks-sredniawa/take-your-meds/commit/e79fefacbe2db8b436c2f54a0461be2c3df87695))
+
 ## [0.6.0](https://github.com/maks-sredniawa/take-your-meds/compare/v0.5.2...v0.6.0) (2026-12-30)
 
 
